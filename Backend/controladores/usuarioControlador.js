@@ -35,16 +35,22 @@ export const inicioSesionCliente = async (req, res) => {
         const clienteEncontrado = await usuarioDao.inicioSesionCliente({ email });
 
         if (!clienteEncontrado) {
-            return res.status(404).json({ message: "Cliente no encontrado. " });
+            return res.status(404).json({
+                message: "Cliente no encontrado. "
+            });
         }
 
-        if(contrasenia === clienteEncontrado.contrasenia) {
-            return res.status(200).json({ message: "Contraseña valida." });
+        if (contrasenia === clienteEncontrado.contrasenia) {
+            return res.status(200).json({
+                message: "Contraseña valida, con nombre y rol de: " + clienteEncontrado.nombre + " " + clienteEncontrado.rol,
+                rol: clienteEncontrado.rol,
+                nombre: clienteEncontrado.nombre
+            });
         } else {
-            return res.status(401).json({ message: "Contraseña incorrecta." }); 
+            return res.status(401).json({ message: "Contraseña incorrecta." });
         }
 
-        
+
     } catch (error) {
         console.error("Error en el login backend:", error);
         res.status(500).json({ message: "Error en el servidor al iniciar sesión." });
