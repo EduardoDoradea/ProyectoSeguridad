@@ -1,10 +1,10 @@
-const pool = require('../baseDatos/configSQL');
+import { pool } from "../configSQL.js";
 
 // Consultas de SQL a la Base de datos de login y register de los usuarios en la pag web 
 
 // REGISTRO DE USUARIO CLIENTE/COMPRADOR
 
-const registrarUsuarioCliente = async (registroCliente) => {
+export const registrarUsuarioCliente = async (registroCliente) => {
     try {
         const { nombre, email, contrasenia, telefono } = registroCliente;
         const rol = "cliente";
@@ -30,7 +30,7 @@ const registrarUsuarioCliente = async (registroCliente) => {
     }
 };
 
-const inicioSesionCliente = async (sesionCliente) => {
+export const inicioSesionCliente = async (sesionCliente) => {
     try {
         const { email } = sesionCliente;
 
@@ -53,12 +53,11 @@ const inicioSesionCliente = async (sesionCliente) => {
 
         console.log("Usuario encontrado en la BD. Listo para verificar credenciales.");
 
-        return resultado;
+        // ESTO NO ESTA HASHEADO COMPRUEBA LA CONTRASENIA EN TEXTO PLANO BASICAMENTE
+        return resultado.rows[0];
 
     } catch (error) {
         console.error("Error crítico en el inicio de sesion cliente:", error.message);
         throw error;
     }
 };
-
-module.exports = { registrarUsuarioCliente, inicioSesionCliente };
