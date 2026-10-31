@@ -1,15 +1,13 @@
 const { Pool } = require('pg');
 
-// Configuración de la conexión a la base de datos local
 const pool = new Pool({
     user: 'postgres',           
     host: 'localhost',          
     database: 'proyecto_seguridad',
-    password: 'azed4406/bdoradea', 
-    port: 5432,                 
+    password: '...', // COLOCAR LA PASS DE LA BD 
+    port: 666,  // CREAR VARIABLES DE ENTORNO PARA DATOS CRITICOS O OCULTARLO CON GIT IGNORE                
 });
 
-// Prueba de conexión rápida para verificar que funciona
 pool.query('SELECT NOW()', (err, res) => {
     if (err) {
         console.error('Error al conectar con la base de datos PostgreSQL:', err.stack);
@@ -18,5 +16,4 @@ pool.query('SELECT NOW()', (err, res) => {
     }
 });
 
-// Exportamos el pool para usarlo en los controladores y poder hacer Inyección SQL
 module.exports = pool;

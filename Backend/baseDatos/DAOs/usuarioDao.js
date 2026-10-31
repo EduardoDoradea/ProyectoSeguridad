@@ -1,0 +1,64 @@
+const pool = require('../baseDatos/configSQL');
+
+// Consultas de SQL a la Base de datos de login y register de los usuarios en la pag web 
+
+// REGISTRO DE USUARIO CLIENTE/COMPRADOR
+
+const registrarUsuarioCliente = async (registroCliente) => {
+    try {
+        const { nombre, email, contrasenia, telefono } = registroCliente;
+        const rol = "cliente";
+
+        const query = `
+            INSERT INTO usuario (nombre, email, contrasenia, telefono, rol) 
+            VALUES ($1, $2, $3, $4, $5) 
+            RETURNING *;
+        `;
+
+        const values = [nombre, email, contrasenia, telefono, rol]; 
+        // OJO FALTA HASHEAR LA CONTRASENIA DEL USUARIO HAY QUE PREGUNTAR SI SE PUEDE UTILIZAR BYCRIPT O CRYPTO
+
+        const resultado = await pool.query(query, values);
+
+        console.log(`Usuario insertado con éxito. Filas afectadas: ${resultado.rowCount}`);
+
+        return resultado.rows[0];
+
+    } catch (error) {
+        console.error("Error crítico en registrarUsuario:", error.message);
+        throw error;
+    }
+};
+
+const inicioSesionCliente = async (sesionCliente) => {
+    try {
+        const { email } = sesionCliente;
+
+        const query = `
+        SELECT nombre, email, contrasenia, rol
+        FROM usuario
+        WHERE email = $1
+        `;
+        // EN EL CONTROLADOR REALIZAR LA RESPECTIVA VERIFICACION 
+        // POR MEDIO DEL HASH DE LA CONTRASENIA
+
+        const values = [email];
+
+        const resultado = await pool.query(query, values);
+
+        if (resultado.rowCount === 0) {
+            console.log("Intento de inicio de sesión: Correo no encontrado.");
+            return null; 
+        }
+
+        console.log("Usuario encontrado en la BD. Listo para verificar credenciales.");
+
+        return resultado;
+
+    } catch (error) {
+        console.error("Error crítico en el inicio de sesion cliente:", error.message);
+        throw error;
+    }
+};
+
+module.exports = { registrarUsuarioCliente, inicioSesionCliente };
