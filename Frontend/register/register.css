@@ -1,0 +1,202 @@
+/* ============================================================
+   Aternos — estilos de registro / auth
+   Son los mismos del login (login.css); los duplicamos acá
+   porque cada carpeta es una vista autocontenida.
+   ============================================================ */
+
+:root {
+  --fondo: #f6f7f9;
+  --superficie: #ffffff;
+  --borde: #e4e7ec;
+  --texto: #1a1f29;
+  --texto-suave: #626b7a;
+  --primario: #2563eb;
+  --primario-hover: #1d4ed8;
+  --violeta: #7c3aed;
+  --gradiente: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+  --gradiente-hover: linear-gradient(135deg, #1d4ed8 0%, #6d28d9 100%);
+  --peligro: #dc2626;
+  --peligro-fondo: #fef2f2;
+  --peligro-borde: #fecaca;
+  --radio: 10px;
+  --sombra: 0 1px 3px rgba(16, 24, 40, 0.08), 0 1px 2px rgba(16, 24, 40, 0.04);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Inter", system-ui, sans-serif;
+  background: var(--fondo);
+  color: var(--texto);
+  min-height: 100vh;
+  display: flex;
+}
+
+/* ---------- Layout centrado ---------- */
+.auth {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 32px 16px;
+}
+
+.logo {
+  font-size: 22px;
+  font-weight: 800;
+  background: var(--gradiente);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  text-decoration: none;
+  letter-spacing: -0.4px;
+}
+
+/* ---------- Tarjeta del formulario ---------- */
+.tarjeta {
+  width: min(400px, 100%);
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+  padding: 32px 28px;
+}
+
+.tarjeta h1 {
+  font-size: 22px;
+  font-weight: 800;
+  margin: 0 0 6px;
+}
+
+.subtitulo {
+  color: var(--texto-suave);
+  font-size: 14px;
+  margin: 0 0 22px;
+}
+
+/* ---------- Campos ---------- */
+form { display: flex; flex-direction: column; gap: 16px; }
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+label > span:first-child { color: var(--texto); }
+.opcional { font-weight: 400; color: var(--texto-suave); font-style: normal; }
+
+input {
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--texto);
+  background: var(--fondo);
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  padding: 10px 12px;
+  width: 100%;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+input:focus {
+  border-color: var(--primario);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+  background: var(--superficie);
+}
+
+input.invalido {
+  border-color: var(--peligro);
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+}
+
+/* Contraseña con botón mostrar/ocultar */
+.campo-pass { position: relative; }
+
+.campo-pass input { padding-right: 42px; }
+
+.toggle-pass {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+  padding: 6px;
+  line-height: 1;
+  border-radius: 6px;
+}
+
+.toggle-pass:hover { background: var(--borde); }
+
+/* ---------- Botones ---------- */
+.btn-primario {
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--gradiente);
+  border: none;
+  border-radius: 8px;
+  padding: 11px 16px;
+  cursor: pointer;
+  transition: opacity 0.15s, box-shadow 0.15s;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3);
+}
+
+.btn-primario:hover { opacity: 0.9; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4); }
+.btn-primario:disabled { opacity: 0.6; cursor: not-allowed; box-shadow: none; }
+.btn-full { width: 100%; margin-top: 4px; }
+
+/* ---------- Mensajes de error/estado ---------- */
+.mensaje {
+  font-size: 13.5px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+}
+
+.oculto { display: none !important; }
+
+.mensaje-error {
+  color: var(--peligro);
+  border: 1px solid var(--peligro-borde);
+  background: var(--peligro-fondo);
+}
+
+.mensaje-info {
+  color: var(--texto-suave);
+  border: 1px solid var(--borde);
+  background: var(--fondo);
+}
+
+/* ---------- Links ---------- */
+.cambio-vista {
+  text-align: center;
+  font-size: 13.5px;
+  color: var(--texto-suave);
+  margin: 18px 0 0;
+}
+
+.cambio-vista a {
+  color: var(--primario);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.cambio-vista a:hover { text-decoration: underline; }
+
+.volver {
+  color: var(--texto-suave);
+  font-size: 13.5px;
+  text-decoration: none;
+}
+
+.volver:hover { color: var(--texto); }

@@ -1,0 +1,304 @@
+/* ============================================================
+   Aternos — estilos de la tienda pública
+   Tema: gradiente moderno azul → violeta.
+   ============================================================ */
+
+:root {
+  --fondo: #f6f7f9;
+  --superficie: #ffffff;
+  --borde: #e4e7ec;
+  --texto: #1a1f29;
+  --texto-suave: #626b7a;
+  --primario: #2563eb;
+  --primario-hover: #1d4ed8;
+  --violeta: #7c3aed;
+  --violeta-hover: #6d28d9;
+  --gradiente: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+  --gradiente-hover: linear-gradient(135deg, #1d4ed8 0%, #6d28d9 100%);
+  --exito: #16a34a;
+  --alerta: #d97706;
+  --peligro: #dc2626;
+  --peligro-fondo: #fef2f2;
+  --radio: 10px;
+  --sombra: 0 1px 3px rgba(16, 24, 40, 0.08), 0 1px 2px rgba(16, 24, 40, 0.04);
+  --sombra-card: 0 4px 16px rgba(37, 99, 235, 0.08), 0 1px 3px rgba(16, 24, 40, 0.06);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Inter", system-ui, sans-serif;
+  background: var(--fondo);
+  color: var(--texto);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.contenedor {
+  width: min(1120px, 92%);
+  margin: 0 auto;
+}
+
+/* ---------- Barra superior ---------- */
+.topbar {
+  background: var(--gradiente);
+  border-bottom: none;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  box-shadow: 0 2px 12px rgba(37, 99, 235, 0.25);
+}
+
+.topbar-inner {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  padding: 14px 0;
+}
+
+.logo {
+  font-size: 20px;
+  font-weight: 800;
+  color: #fff;
+  text-decoration: none;
+  letter-spacing: -0.4px;
+}
+
+.nav {
+  display: flex;
+  gap: 4px;
+  flex: 1;
+}
+
+.nav-link {
+  color: rgba(255, 255, 255, 0.75);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 8px 12px;
+  border-radius: 8px;
+  transition: color 0.15s, background 0.15s;
+}
+
+.nav-link:hover { color: #fff; background: rgba(255, 255, 255, 0.12); }
+.nav-link.activa { color: #fff; font-weight: 600; background: rgba(255, 255, 255, 0.18); }
+
+.nav-acciones {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Chip de sesión activa */
+.chip-sesion {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.chip-sesion strong { color: #fff; }
+
+.rol {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: #7c3aed;
+  background: #fff;
+  border: none;
+  border-radius: 999px;
+  padding: 3px 9px;
+}
+
+.btn-salir {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 8px;
+  padding: 7px 12px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.btn-salir:hover { background: rgba(255, 255, 255, 0.25); }
+
+.btn-primario {
+  background: #fff;
+  color: var(--primario);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 9px 16px;
+  border-radius: 8px;
+  transition: background 0.15s, box-shadow 0.15s;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+}
+
+.btn-primario:hover { background: #f0f4ff; box-shadow: 0 2px 8px rgba(0,0,0,0.12); }
+
+/* ---------- Hero ---------- */
+.hero {
+  text-align: center;
+  padding: 56px 0 36px;
+}
+
+.hero h1 {
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: -0.7px;
+  margin: 0 0 10px;
+  background: var(--gradiente);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero p {
+  color: var(--texto-suave);
+  font-size: 15px;
+  margin: 0;
+}
+
+/* ---------- Grilla ---------- */
+main { flex: 1; padding-bottom: 64px; }
+
+.grilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 20px;
+}
+
+/* ---------- Tarjeta de producto ---------- */
+.producto {
+  display: flex;
+  flex-direction: column;
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra-card);
+  overflow: hidden;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.producto:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 16px 36px rgba(37, 99, 235, 0.14), 0 4px 12px rgba(124, 58, 237, 0.08);
+}
+
+.producto-imagen {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: var(--fondo);
+  overflow: hidden;
+}
+
+.producto-imagen img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.producto-imagen-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #c3c9d3;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.producto-cuerpo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  flex: 1;
+}
+
+.producto-nombre {
+  font-size: 15px;
+  font-weight: 600;
+  margin: 0;
+  line-height: 1.35;
+}
+
+.producto-descripcion {
+  font-size: 13.5px;
+  color: var(--texto-suave);
+  line-height: 1.5;
+  margin: 0;
+  flex: 1;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.producto-datos {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.producto-precio {
+  font-size: 16px;
+  font-weight: 800;
+}
+
+/* Etiqueta de stock (int desde la BD) */
+.stock {
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid;
+  white-space: nowrap;
+}
+
+.stock-disponible { color: var(--exito);   border-color: #bbf7d0; background: #f0fdf4; }
+.stock-bajo       { color: var(--alerta);  border-color: #fde68a; background: #fffbeb; }
+.stock-agotado    { color: var(--peligro); border-color: #fecaca; background: #fef2f2; }
+
+/* ---------- Estado vacío ---------- */
+.vacio {
+  text-align: center;
+  padding: 56px 0;
+  color: var(--texto-suave);
+}
+
+.vacio h2 {
+  color: var(--texto);
+  font-size: 17px;
+  font-weight: 700;
+  margin: 0 0 8px;
+}
+
+.vacio p { margin: 0; font-size: 14px; }
+.oculto { display: none !important; }
+
+/* ---------- Footer ---------- */
+.pie {
+  border-top: 1px solid var(--borde);
+  background: var(--superficie);
+  padding: 18px 0;
+  color: var(--texto-suave);
+  font-size: 13px;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 640px) {
+  .topbar-inner { flex-wrap: wrap; gap: 10px; }
+  .nav { order: 3; width: 100%; flex-wrap: wrap; }
+  .hero h1 { font-size: 24px; }
+}
