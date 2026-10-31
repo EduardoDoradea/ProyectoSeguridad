@@ -1,0 +1,183 @@
+/* ============================================================
+   Aternos — estilos de la vista administrador
+   Misma paleta que la tienda (../index/index.css); en esta vista
+   vive su propia copia para no depender de CSS compartido.
+   ============================================================ */
+
+:root {
+  --fondo: #f6f7f9;
+  --superficie: #ffffff;
+  --borde: #e4e7ec;
+  --texto: #1a1f29;
+  --texto-suave: #626b7a;
+  --primario: #2563eb;
+  --primario-hover: #1d4ed8;
+  --primario-fondo: #eef2ff;
+  --violeta: #7c3aed;
+  --gradiente: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+  --gradiente-hover: linear-gradient(135deg, #1d4ed8 0%, #6d28d9 100%);
+  --info: #1d4ed8;
+  --info-fondo: #eff6ff;
+  --info-borde: #bfdbfe;
+  --peligro: #dc2626;
+  --peligro-borde: #fecaca;
+  --peligro-fondo: #fef2f2;
+  --radio: 10px;
+  --sombra: 0 1px 3px rgba(16, 24, 40, 0.08), 0 1px 2px rgba(16, 24, 40, 0.04);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Inter", system-ui, sans-serif;
+  background: var(--fondo);
+  color: var(--texto);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.contenedor { width: min(900px, 92%); margin: 0 auto; }
+
+/* ---------- Barra superior ---------- */
+.topbar {
+  background: var(--gradiente);
+  border-bottom: none;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  box-shadow: 0 2px 12px rgba(37, 99, 235, 0.25);
+}
+
+.topbar-inner {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 14px 0;
+}
+
+.logo {
+  font-size: 20px;
+  font-weight: 800;
+  color: #fff;
+  text-decoration: none;
+  letter-spacing: -0.4px;
+}
+
+.nav { display: flex; gap: 4px; flex: 1; }
+
+.nav-link {
+  color: rgba(255, 255, 255, 0.75);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 8px 12px;
+  border-radius: 8px;
+  transition: color 0.15s, background 0.15s;
+}
+
+.nav-link:hover { color: #fff; background: rgba(255, 255, 255, 0.12); }
+.nav-link.activa { color: #fff; font-weight: 600; background: rgba(255, 255, 255, 0.18); }
+
+.nav-acciones { display: flex; align-items: center; gap: 10px; }
+
+/* Chip de sesión + rol */
+.chip-sesion {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.chip-sesion strong { color: #fff; }
+
+.rol {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: #7c3aed;
+  background: #fff;
+  border: none;
+  border-radius: 999px;
+  padding: 3px 9px;
+}
+
+.btn-salir {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 8px;
+  padding: 7px 12px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.btn-salir:hover { background: rgba(255, 255, 255, 0.25); }
+
+/* ---------- Contenido ---------- */
+main { flex: 1; padding: 36px 0 60px; }
+
+h1 { font-size: 24px; font-weight: 800; margin: 0 0 6px; letter-spacing: -0.4px; }
+h2 { font-size: 17px; font-weight: 700; margin: 0 0 12px; }
+.subtitulo { color: var(--texto-suave); font-size: 14.5px; margin: 0; }
+
+.panel {
+  width: min(640px, 100%);
+  margin-top: 28px;
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+  padding: 26px;
+}
+
+.panel + .panel { margin-top: 20px; }
+
+/* ---------- Mensajes ---------- */
+.mensaje {
+  font-size: 13.5px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid;
+  margin-top: 18px;
+}
+
+.mensaje-info { color: var(--info); border-color: var(--info-borde); background: var(--info-fondo); }
+
+.oculto { display: none !important; }
+
+/* ---------- Resumen ---------- */
+.lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--fondo);
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  padding: 12px 16px;
+  font-size: 14px;
+}
+
+.item-nombre { font-weight: 600; }
+.item-detalle { color: var(--texto-suave); font-size: 12.5px; text-align: right; }
+
+/* ---------- Estado vacío ---------- */
+.vacio { text-align: center; padding: 32px 0; color: var(--texto-suave); }
+.vacio h2 { color: var(--texto); font-size: 16px; margin: 0 0 8px; }
+.vacio p { margin: 0; font-size: 14px; }
+.panel .vacio { padding: 24px 0; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 640px) {
+  .topbar-inner { flex-wrap: wrap; gap: 10px; }
+  .nav { order: 3; width: 100%; flex-wrap: wrap; }
+}

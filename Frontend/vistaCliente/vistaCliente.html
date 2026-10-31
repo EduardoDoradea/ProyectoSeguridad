@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aternos — Vista cliente</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="vistaCliente.css" />
+</head>
+<body>
+
+  <!-- ============================================================
+       VISTA CLIENTE — comunicación:
+       - requiere sesión con rol "cliente" (si no, ../login/)
+       - ../index/ → catálogo público para comprar
+       - compras/facturas: al conectar backend, consultar
+         facturaDao.js + detalle_factura.js del Backend.DAOs
+       ============================================================ -->
+
+  <header class="topbar">
+    <div class="contenedor topbar-inner">
+      <a class="logo" href="../index/index.html">Aternos</a>
+
+      <nav class="nav">
+        <a href="../index/index.html" class="nav-link">Tienda</a>
+        <a href="vistaCliente.html" class="nav-link activa" aria-current="page">Mi cuenta</a>
+      </nav>
+
+      <div id="chipSesion" class="nav-acciones"></div>
+    </div>
+  </header>
+
+  <main>
+    <div class="contenedor">
+      <h1 id="saludo">Mi cuenta</h1>
+      <p class="subtitulo">Tu panel de compras.</p>
+
+      <!-- Se llena cuando el backend devuelva las facturas del usuario -->
+      <div class="panel">
+        <div class="vacio">
+          <h2>Aún no tenés compras registradas</h2>
+          <p>Cuando compres, tus facturas van a aparecer acá.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="vistaCliente.js"></script>
+</body>
+</html>

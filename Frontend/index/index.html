@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aternos — Productos en venta</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="index.css" />
+</head>
+<body>
+
+  <!-- ============================================================
+       La tienda se comunica con:
+       - ../login/      → inicio de sesión
+       - ../register/   → registro de usuarios
+       - ../vistaVenta/ → acá el vendedor publica sus productos
+       - ../vistaCliente/ → vista de compra del cliente logueado
+       - ../vistaAdmin/ → administración
+       ============================================================ -->
+
+  <header class="topbar">
+    <div class="contenedor topbar-inner">
+      <a class="logo" href="index.html">Aternos</a>
+
+      <nav class="nav">
+        <a href="index.html" class="nav-link activa" aria-current="page">Productos</a>
+        <a href="../vistaVenta/vistaVenta.html" class="nav-link">Vender</a>
+      </nav>
+
+      <div class="nav-acciones" id="navSesion">
+        <a href="../login/login.html" class="nav-link">Iniciar sesión</a>
+        <a href="../register/register.html" class="btn-primario">Registrarse</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="contenedor">
+    <section class="hero">
+      <h1>Productos en venta</h1>
+      <p>Lo que publiquen los vendedores en su panel aparece acá.</p>
+    </section>
+
+    <!-- Cada producto = una tarjeta generada por index.js -->
+    <section id="grilla" class="grilla" aria-live="polite"></section>
+
+    <!-- Sin productos (se oculta cuando la grilla tiene contenido) -->
+    <div id="vacio" class="vacio">
+      <h2>Todavía no hay productos publicados</h2>
+      <p>Van a aparecer automáticamente cuando un vendedor publique uno desde su panel.</p>
+      <p style="margin-top: 10px; font-size: 13.5px;">
+        <a href="../vistaVenta/vistaVenta.html" style="color: var(--primario); font-weight: 600; text-decoration: none;">
+          Probalos abriendo el panel de venta →
+        </a>
+      </p>
+    </div>
+  </main>
+
+  <footer class="pie">
+    <div class="contenedor">
+      <span>© 2026 Aternos — todos los productos son de nuestros vendedores.</span>
+    </div>
+  </footer>
+
+  <script src="index.js"></script>
+</body>
+</html>

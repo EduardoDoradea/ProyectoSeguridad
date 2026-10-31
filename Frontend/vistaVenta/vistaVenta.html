@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aternos — Vista venta</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="vistaVenta.css" />
+</head>
+<body>
+
+  <!-- ============================================================
+       VISTA VENTA — acá el VENDEDOR publica sus productos.
+       Comunicación:
+       - requiere sesión con rol "vendedor" (si no, ../login/)
+       - lo publicado aparece en ../index/ (tienda pública).
+         Con backend: POST → registrarProducto (productoDao.js)
+         y el index lo leerá con GET /api/productos.
+       ============================================================ -->
+
+  <header class="topbar">
+    <div class="contenedor topbar-inner">
+      <a class="logo" href="../index/index.html">Aternos</a>
+
+      <nav class="nav">
+        <a href="../index/index.html" class="nav-link">Tienda</a>
+        <a href="vistaVenta.html" class="nav-link activa" aria-current="page">Panel de venta</a>
+      </nav>
+
+      <div id="chipSesion" class="nav-acciones"></div>
+    </div>
+  </header>
+
+  <main>
+    <div class="contenedor">
+      <h1>Panel de venta</h1>
+      <p class="subtitulo">Publicá productos; aparecen al instante en la tienda.</p>
+
+      <!-- Aviso si entra sin sesión de vendedor -->
+      <div id="avisoAcceso" class="mensaje mensaje-info oculto"></div>
+
+      <!-- ===== Publicar producto ===== -->
+      <section class="panel">
+        <form id="formPublicar" novalidate>
+          <!-- <fieldset legend> acordate: el backend necesita 'id_vendedor',
+                que con sesión real vendrá de la sesión (cookie/token). -->
+          <label>
+            <span>Nombre</span>
+            <input type="text" id="nombre" placeholder="Ej: Servidor Nether x30 días" required />
+          </label>
+
+          <label>
+            <span>Descripción</span>
+            <textarea id="descripcion" rows="3" placeholder="Descripción corta del producto" required></textarea>
+          </label>
+
+          <div class="fila">
+            <label>
+              <span>Stock</span>
+              <input type="number" id="stock" min="0" value="10" required />
+            </label>
+            <label>
+              <span>Precio ($)</span>
+              <input type="number" id="precio" min="0" step="0.01" value="99.99" required />
+            </label>
+          </div>
+
+          <label>
+            <span>URL de imagen <em class="opcional">(opcional)</em></span>
+            <input type="url" id="imagen" placeholder="https://..." />
+          </label>
+
+          <button type="submit" class="btn-primario">Publicar producto</button>
+        </form>
+
+        <div id="mensaje" class="mensaje oculto" role="status"></div>
+      </section>
+
+      <!-- ===== Mis productos publicados ===== -->
+      <section style="margin-top: 32px;">
+        <h2 style="font-size: 18px; margin: 0 0 12px;">Mis productos publicados</h2>
+        <ul id="misProductos" class="lista"></ul>
+        <div id="vacioMis" class="vacio oculto">
+          <p>Todavía no publicaste nada. Usa el formulario de arriba 😄</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="vistaVenta.js"></script>
+</body>
+</html>

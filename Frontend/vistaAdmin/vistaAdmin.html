@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aternos — Vista admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="vistaAdmin.css" />
+</head>
+<body>
+
+  <!-- ============================================================
+       VISTA ADMIN — comunicación:
+       - requiere sesión con rol "admin" (si no, ../login/)
+       - datos a mostrar con backend: usuarios (usuarioDao.js),
+         productos (productoDao.js) y facturas (facturaDao.js)
+       ============================================================ -->
+
+  <header class="topbar">
+    <div class="contenedor topbar-inner">
+      <a class="logo" href="../index/index.html">Aternos</a>
+
+      <nav class="nav">
+        <a href="../index/index.html" class="nav-link">Tienda</a>
+        <a href="vistaAdmin.html" class="nav-link activa" aria-current="page">Administración</a>
+      </nav>
+
+      <div id="chipSesion" class="nav-acciones"></div>
+    </div>
+  </header>
+
+  <main>
+    <div class="contenedor">
+      <h1>Administración</h1>
+      <p class="subtitulo">Resumen general del sistema.</p>
+
+      <div id="avisoAcceso" class="mensaje mensaje-info oculto"></div>
+
+      <!-- Resumen provisional: lectura directa de los datos simulados -->
+      <section class="panel">
+        <h2 style="font-size: 17px; margin: 0 0 12px;">Estado actual (modo simulado)</h2>
+        <ul class="lista">
+          <li class="item">
+            <div class="item-info">
+              <span class="item-nombre">Productos publicados</span>
+              <span class="item-detalle">clave "aternos_productos"</span>
+            </div>
+            <span id="conteoProductos" class="item-detalle">…</span>
+          </li>
+          <li class="item">
+            <div class="item-info">
+              <span class="item-nombre">Sesión activa</span>
+              <span class="item-detalle">quién está mirando este panel</span>
+            </div>
+            <span id="sesionActual" class="item-detalle">…</span>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Se llena cuando que exista el backend (usuarioDao/facturaDao) -->
+      <div class="panel" style="margin-top: 20px;">
+        <div class="vacio">
+          <h2>Gestión de usuarios y facturas pendiente</h2>
+          <p>Cuando conectemos el backend, acá se van a listar usuarios, facturas y logs.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="vistaAdmin.js"></script>
+</body>
+</html>
