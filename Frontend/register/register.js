@@ -17,6 +17,7 @@
    ============================================================ */
 
 const form = document.getElementById("formRegistro");
+
 const campos = {
   nombre: document.getElementById("nombre"),
   email: document.getElementById("email"),
@@ -24,28 +25,20 @@ const campos = {
   confirmar: document.getElementById("confirmar"),
   telefono: document.getElementById("telefono"),
 };
+
 const mensaje = document.getElementById("mensaje");
 const botonEnviar = form.querySelector("button[type=submit]");
 
-/* ---------- Sesión (SIMULADA, localStorage) ----------
-   TODO (backend): al conectar el servidor no hace falta crear
-   sesión acá; el registro haría POST y redirigiría a ../login/ */
-const CLAVE_SESION = "aternos_sesion";
-
-function guardarSesion(nombre, rol) {
-  localStorage.setItem(CLAVE_SESION, JSON.stringify({ nombre, rol }));
-}
-
 /* ---------- Mostrar / ocultar contraseña (los dos campos) ---------- */
-[[ document.getElementById("togglePass"), campos.contrasenia ],
- [ document.getElementById("toggleConfirmar"), campos.confirmar ]]
-.forEach(([btn, input]) => {
-  btn.addEventListener("click", () => {
-    const oculta = input.type === "password";
-    input.type = oculta ? "text" : "password";
-    btn.setAttribute("aria-label", oculta ? "Ocultar contraseña" : "Mostrar contraseña");
+[[document.getElementById("togglePass"), campos.contrasenia],
+[document.getElementById("toggleConfirmar"), campos.confirmar]]
+  .forEach(([btn, input]) => {
+    btn.addEventListener("click", () => {
+      const oculta = input.type === "password";
+      input.type = oculta ? "text" : "password";
+      btn.setAttribute("aria-label", oculta ? "Ocultar contraseña" : "Mostrar contraseña");
+    });
   });
-});
 
 /* ---------- Mensajes ---------- */
 function mostrarError(texto) {
@@ -63,6 +56,23 @@ function marcarInvalidos(...nombres) {
     input.classList.toggle("invalido", nombres.includes(nombre));
   }
 }
+
+/* ---------- Formato automático del teléfono ---------- */
+
+campos.telefono.addEventListener("input", function () {
+    // Obtener únicamente los números
+    let numero = this.value.replace(/\D/g, "");
+
+    // Permitir solamente 8 dígitos
+    numero = numero.substring(0, 8);
+
+    // Agregar guion después del cuarto dígito
+    if (numero.length > 4) {
+        numero = numero.substring(0, 4) + "-" + numero.substring(4);
+    }
+
+    this.value = numero;
+});
 
 /* ---------- Validación ---------- */
 function validar() {
@@ -94,11 +104,11 @@ function validar() {
     mostrarError("Las contraseñas no coinciden.");
     return null;
   }
-  if (telefono !== "" && !/^[\d\s()+-]{6,20}$/.test(telefono)) {
+  if (telefono !== "" && !/^\d{4}-\d{4}$/.test(telefono)) {
     marcarInvalidos("telefono");
-    mostrarError("El teléfono no parece válido (ej: 8888-8888).");
+    mostrarError("El teléfono debe tener 8 dígitos (ej: 8888-8888).");
     return null;
-  }
+}
 
   marcarInvalidos();
   return { nombre, email, contrasenia: pass, telefono };
@@ -115,27 +125,18 @@ form.addEventListener("submit", async (e) => {
   // Si el teléfono va vacío, enviar null (el backend es opcional)
   if (datos.telefono === "") datos.telefono = null;
 
-  // >> TODO (backend): descomentar esto y borrar la SIMULACIÓN de abajo <<
-  //
-  // botonEnviar.disabled = true;
-  // try {
-  //   const res = await fetch("/api/auth/register", {
-  //     method: "POST",
-  //     headers: { "Content-Type": "application/json" },
-  //     body: JSON.stringify(datos),   // { nombre, email, contrasenia, telefono }
-  //   });
-  //   if (!res.ok) throw new Error();
-  //   // Cuenta creada → el usuario inicia sesión (el backend asigna rol "cliente"):
-  //   window.location.href = "../login/login.html?registrado=1";
-  // } catch {
-  //   botonEnviar.disabled = false;
-  //   mostrarError("No se pudo crear la cuenta (email duplicado o servidor apagado).");
-  // }
-
-  // >>> SIMULACIÓN <<< (sin backend): creamos la cuenta "en memoria"
-  // (guardamos algo solo para que las vistas privadas sepan que
-  // recién pasaste por el registro) y auto-iniciamos sesión como cliente.
   botonEnviar.disabled = true;
-  guardarSesion(datos.nombre, "cliente");
-  window.location.href = "../vistaCliente/vistaCliente.html";
+  try {
+    const res = await fetch("http://localhost:3000/api/usuario/registro", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(datos),   // { nombre, email, contrasenia, telefono }
+    });
+    if (!res.ok) throw new Error();
+    // Cuenta creada → el usuario inicia sesión (el backend asigna rol "cliente"):
+    window.location.href = "../login/login.html?registrado=1";
+  } catch {
+    botonEnviar.disabled = false;
+    mostrarError("No se pudo crear la cuenta (email duplicado o servidor apagado).");
+  }
 });

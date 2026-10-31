@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,6 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="login.css" />
 </head>
+
 <body>
 
   <!-- ============================================================
@@ -34,29 +36,16 @@
       <form id="formLogin" novalidate>
         <label>
           <span>Email</span>
-          <input type="email" id="email" name="email"
-                 placeholder="tu@email.com" autocomplete="email" required />
+          <input type="email" id="email" name="email" placeholder="tu@email.com" autocomplete="email" required />
         </label>
 
         <label>
           <span>Contraseña</span>
           <div class="campo-pass">
-            <input type="password" id="contrasenia" name="contrasenia"
-                   placeholder="Tu contraseña" autocomplete="current-password" required />
+            <input type="password" id="contrasenia" name="contrasenia" placeholder="Tu contraseña"
+              autocomplete="current-password" required />
             <button type="button" id="togglePass" class="toggle-pass" aria-label="Mostrar contraseña">👁</button>
           </div>
-        </label>
-
-        <!-- SIMULACIÓN: con backend conectado, el rol lo define la BD.
-             Mientras tanto se elige acá para probar la navegación
-             vista-rol correcta. -->
-        <label id="bloqueRol">
-          <span>Rol (simulación mientras no hay backend)</span>
-          <select id="rol">
-            <option value="cliente" selected>Cliente</option>
-            <option value="vendedor">Vendedor</option>
-            <option value="admin">Administrador</option>
-          </select>
         </label>
 
         <button type="submit" class="btn-primario btn-full">Iniciar sesión</button>
@@ -72,4 +61,5 @@
 
   <script src="login.js"></script>
 </body>
+
 </html>
