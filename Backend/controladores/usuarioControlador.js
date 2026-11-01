@@ -1,4 +1,7 @@
 import * as usuarioDao from "../baseDatos/DAOs/usuarioDao.js";
+import jwt from "jsonwebtoken";
+
+// CONTROLADOR DE REGISTRO E INICIO DE SESION DEL CLIENTE 
 
 export const registroCliente = async (req, res) => {
     try {
@@ -41,15 +44,23 @@ export const inicioSesionCliente = async (req, res) => {
         }
 
         if (contrasenia === clienteEncontrado.contrasenia) {
+
+            //creacion del token con el email y el rol 
+            const jsonWebToken = jwt.sign(
+                { email: clienteEncontrado.email, rol: clienteEncontrado.rol },
+                process.env.JWT_SECRET,
+                { expiresIn: "8h" }
+            );
+
             return res.status(200).json({
                 message: "Contraseña valida, con nombre y rol de: " + clienteEncontrado.nombre + " " + clienteEncontrado.rol,
                 rol: clienteEncontrado.rol,
-                nombre: clienteEncontrado.nombre
+                nombre: clienteEncontrado.nombre,
+                token: jsonWebToken
             });
         } else {
             return res.status(401).json({ message: "Contraseña incorrecta." });
         }
-
 
     } catch (error) {
         console.error("Error en el login backend:", error);
