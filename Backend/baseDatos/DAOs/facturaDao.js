@@ -1,1 +1,104 @@
-const pool = require('../baseDatos/configSQL');
+import { pool } from "../configSQL.js";
+
+// Consulta  para mostrar los métodos de pago realizados
+export const mostrarMetodosPago = async () => {
+    try {
+        const query = 'SELECT "idMetodoPago", "tipo" FROM "metodoPago" ORDER BY "idMetodoPago" ASC;';
+        const resultado = await pool.query(query);
+        return resultado.rows;
+    } catch (error) {
+        console.error("Error en mostrar métodos de pago en la base de datos:", error);
+        throw error;
+    }
+};
+
+// Generacion de la factura con sus detalles y descuenta las unidades del inventario 
+export const insertarFactura = async ({ FK_idUsuario, FK_idMetodoPago, totalPagar, productos }) => {
+    const client = await pool.connect();
+    try {
+        await client.query('BEGIN'); // Inicia la transacción
+
+        // Inserta la cabecera de la factura
+        const queryFactura = `
+            INSERT INTO "factura" ("totalPagar", "fecha", "FK_idUsuario", "FK_idMetodoPago")
+            VALUES ($1, NOW(), $2, $3)
+            RETURNING "idFactura", "totalPagar", "fecha", "FK_idUsuario", "FK_idMetodoPago";
+        `;
+        const resFactura = await client.query(queryFactura, [totalPagar, FK_idUsuario, FK_idMetodoPago]);
+        const nuevaFactura = resFactura.rows[0];
+        const idFacturaGenerada = nuevaFactura.idFactura;
+
+        // Inserta cada ítem comprado en la tabla detalleFactura
+        const queryDetalle = `
+            INSERT INTO "detalleFactura" ("cantidadProducto", "precioProducto", "FK_idProducto", "FK_idFactura")
+            VALUES ($1, $2, $3, $4);
+        `;
+
+        for (const item of productos) {
+            await client.query(queryDetalle, [
+                item.cantidadProducto,
+                item.precioProducto,
+                item.FK_idProducto,
+                idFacturaGenerada
+            ]);
+
+            // Descuenta las unidades del inventario
+            await client.query(
+                'UPDATE "producto" SET stock = stock - $1 WHERE "idProducto" = $2;',
+                [item.cantidadProducto, item.FK_idProducto]
+            );
+        }
+
+        await client.query('COMMIT'); // Guarda todos los cambios en la BD
+        return nuevaFactura;
+    } catch (error) {
+        await client.query('ROLLBACK'); // Deshace todos los cambios si ocurre un error 
+        console.error("Error en insertar factura en la base de datos:", error);
+        throw error;
+    } finally {
+        client.release(); // Libera el cliente de la conexion 
+    }
+};
+
+// 3. Consulta para ver la factura completa 
+export const mostrarFacturaPorId = async ({ idFactura }) => {
+    try {
+        const queryCabecera = `
+            SELECT 
+                f."idFactura",
+                f."totalPagar",
+                f."fecha",
+                f."FK_idUsuario",
+                u."nombre" AS "nombreCliente",
+                u."email" AS "emailCliente",
+                m."tipo" AS "metodoPago"
+            FROM "factura" f
+            JOIN "usuario" u ON f."FK_idUsuario" = u."idUsuario"
+            JOIN "metodoPago" m ON f."FK_idMetodoPago" = m."idMetodoPago"
+            WHERE f."idFactura" = $1;
+        `;
+        const resCabecera = await pool.query(queryCabecera, [idFactura]);
+
+        if (resCabecera.rows.length === 0) return null;
+
+        const queryDetalles = `
+            SELECT 
+                d."idDetalleFactura",
+                d."cantidadProducto",
+                d."precioProducto",
+                p."nombre" AS "nombreProducto"
+            FROM "detalleFactura" d
+            JOIN "producto" p ON d."FK_idProducto" = p."idProducto"
+            WHERE d."FK_idFactura" = $1;
+        `;
+        const resDetalles = await pool.query(queryDetalles, [idFactura]);
+
+        return {
+            factura: resCabecera.rows[0],
+            detalles: resDetalles.rows
+        };
+    } catch (error) {
+        console.error("Error en mostrar factura por id en la base de datos:", error);
+        throw error;
+    }
+};
