@@ -1,0 +1,14 @@
+import { Router } from "express";
+import { verificarToken } from '../middleware/jwt.js'
+import * as controladorProducto from "../controladores/productoControlador.js";
+
+const router = Router();
+
+// Rutas para Producto
+router.get('/productos', controladorProducto.getProductos);
+
+// Rutas para el administrador metodos CRUD de productos
+router.delete('/eliminarProducto/:idProducto', verificarToken, controladorProducto.deleteProducto);
+router.post('/insertarProducto', verificarToken, controladorProducto.postProducto);
+
+export default router;
