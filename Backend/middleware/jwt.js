@@ -1,6 +1,6 @@
 import jwt from "jsonwebtoken";
 
-export const verifyToken = (req, res, next) => {
+export const verificarToken = (req, res, next) => {
     // 1. Buscamos el header "Authorization"
     const authHeader = req.headers.authorization;
     if (!authHeader) return res.status(401).json({ message: "Acceso denegado. No hay token." });

@@ -57,7 +57,7 @@ export const inicioSesionCliente = async (sesionCliente) => {
         return resultado.rows[0];
 
     } catch (error) {
-        console.error("Error crítico en el inicio de sesion cliente:", error.message);
+        console.error("Error crítico en el inicio de sesion cliente:", error);
         throw error;
     }
 };
@@ -80,16 +80,17 @@ export const mostrarUsuarios = async () => {
         return resultado.rows;
 
     } catch (error) {
-        console.error("Error en mostrar usuarios en la base de datos:", error.message);
+        console.error("Error en mostrar usuarios en la base de datos:", error);
         throw error;
     }
 };
 
-export const eliminarUsuario = async (correo) => {
+export const eliminarUsuario = async (correoUsuario) => {
     try {
-        const email = correo;
+        const { email } = correoUsuario;
 
-        const query = `DELETE FROM usuario
+        const query = `
+        DELETE FROM usuario
         WHERE email = $1`;
 
         const values = [email];
@@ -98,10 +99,37 @@ export const eliminarUsuario = async (correo) => {
 
         console.log(`Usuario eliminado con éxito. Filas afectadas: ${resultado.rowCount}`);
 
-        return resultado.rows[0];
+        return resultado.rowCount;
 
     } catch (error) {
-        console.error("Error en eliminar usuario en la base de datos:", error.message);
+        console.error("Error en eliminar usuario en la base de datos:", error);
+        throw error;
+    }
+};
+
+export const buscarUsuario = async (correoUsuario) => {
+    try {
+        const { email } = correoUsuario;
+
+        const query = `
+        SELECT 
+        nombre, 
+        email, 
+        telefono, 
+        rol
+        FROM usuario
+        WHERE email = $1`;
+
+        const values = [email];
+
+        const resultado = await pool.query(query, values);
+
+        console.log(`Usuario encontrado con éxito. Filas encontradas: ${resultado.rowCount}`);
+
+        return resultado.rows;
+
+    } catch (error) {
+        console.error("Error en buscar usuario en la base de datos:", error);
         throw error;
     }
 };

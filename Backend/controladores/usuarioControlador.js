@@ -53,7 +53,7 @@ export const inicioSesionCliente = async (req, res) => {
             );
 
             return res.status(200).json({
-                message: "Contraseña valida, con nombre y rol de: " + clienteEncontrado.nombre + " " + clienteEncontrado.rol,
+                message: "Login exitoso ",
                 rol: clienteEncontrado.rol,
                 nombre: clienteEncontrado.nombre,
                 token: jsonWebToken
@@ -65,5 +65,77 @@ export const inicioSesionCliente = async (req, res) => {
     } catch (error) {
         console.error("Error en el login backend:", error);
         res.status(500).json({ message: "Error en el servidor al iniciar sesión." });
+    }
+}
+
+// CONTROLADORES DE USUARIO MOSTRAR TODOS, ELIMINAR Y BUSCAR USUARIOS ESTO ES PARA EL ADMINISTRADOR DEL SISTEMA
+
+export const getClientes = async (req, res) => {
+    try {
+        if (req.user.rol !== "admin") {
+            return res.status(403).json({ error: "No tienes acceso para ver los usuarios." });
+        }
+
+        console.log("--- DEBUG MOSTRAR CLIENTES ---");
+
+        const usuarios = await usuarioDao.mostrarUsuarios();
+
+        res.status(200).json({ mensaje: "Usuarios encontrados exitosamente.", usuarios });
+
+    } catch (error) {
+        console.error("Error en encontrar usuarios:", error);
+        res.status(500).json({ error: "No se pudo encontrar los usuarios." });
+    }
+}
+
+export const deleteCliente = async (req, res) => {
+    try {
+        if (req.user.rol !== "admin") {
+            return res.status(403).json({ error: "No tienes acceso para eliminar el usuario." });
+        }
+
+        const { email } = req.body;
+        console.log("Email recibido del front:", email);
+
+        console.log("--- DEBUG ELIMINAR CLIENTE ---");
+
+        const usuarioEliminado = await usuarioDao.eliminarUsuario({ email });
+
+        res.status(200).json({
+            mensaje: "Usuario eliminado exitosamente.",
+            usuarioEliminado
+        });
+
+    } catch (error) {
+        console.error("Error en eliminar usuario:", error);
+        res.status(500).json({ error: "No se pudo encontrar el usuario para eliminar." });
+    }
+}
+
+export const getClienteByEmail = async (req, res) => {
+    try {
+        if (req.user.rol !== "admin") {
+            return res.status(403).json({ error: "No tienes acceso para buscar el usuario." });
+        }
+
+        const { email } = req.body;
+        console.log("Email recibido del front:", email);
+
+        console.log("--- DEBUG BUSCAR CLIENTE ---");
+
+        const usuarioEmail = await usuarioDao.buscarUsuario({ email });
+
+        if (!usuarioEmail) {
+            return res.status(404).json({ error: "Usuario no encontrado." });
+        }
+
+        res.status(200).json({
+            mensaje: "Usuario encontrado exitosamente.",
+            usuarioEmail
+        });
+
+    } catch (error) {
+        console.error("Error en encontrar usuarios:", error);
+        res.status(500).json({ error: "No se pudo encontrar el usuario." });
     }
 }
