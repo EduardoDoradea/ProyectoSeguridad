@@ -12,6 +12,7 @@ app.use(cors());
 
 app.use(express.json()); 
 app.use(express.urlencoded({ extended: true }));
+app.use('/uploads', express.static('uploads'));
 
 // para mandar a llamar las rutas y sus metodos http
 app.use('/api/usuario', usuarioRuta);

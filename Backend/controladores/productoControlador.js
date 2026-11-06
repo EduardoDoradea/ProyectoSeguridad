@@ -7,7 +7,12 @@ export const getProductos = async (req, res) => {
 
         const productos = await productoDao.mostrarProductos();
 
-        res.status(200).json({ mensaje: "Productos encontrados exitosamente.", productos });
+        const productosConUrl = productos.map(producto => ({
+            ...producto,
+            imagen: `http://localhost:3000/uploads/${producto.imagen}`
+        }));
+
+        res.status(200).json({ mensaje: "Productos encontrados exitosamente.", productos: productosConUrl });
 
     } catch (error) {
         console.error("Error en encontrar productos:", error);
@@ -42,8 +47,21 @@ export const deleteProducto = async (req, res) => {
 export const postProducto = async (req, res) => {
     try {
         console.log("--- DEBUG INSERTAR PRODUCTO ---");
+        
+        console.log("Datos del texto (req.body):", req.body); 
+        console.log("Datos de la imagen (req.file):", req.file);
 
-        const registroProducto = req.body;
+        if (!req.file) {
+            return res.status(400).json({ message: "La imagen es obligatoria y debe ser PNG o JPG." });
+        }
+        
+        const registroProducto = {
+            nombre: req.body.nombre,
+            descripcion: req.body.descripcion,
+            stock: req.body.stock,
+            precio: req.body.precio,
+            imagen: req.file.filename 
+        };
 
         const productoInsertado = await productoDao.insertarProducto(registroProducto);
 
