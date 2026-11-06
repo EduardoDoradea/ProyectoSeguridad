@@ -1,5 +1,6 @@
 import * as usuarioDao from "../baseDatos/DAOs/usuarioDao.js";
 import jwt from "jsonwebtoken";
+import {hashPassword, comparePassword } from "../utils/hash.js";
 
 // CONTROLADOR DE REGISTRO E INICIO DE SESION DEL CLIENTE 
 
@@ -11,9 +12,11 @@ export const registroCliente = async (req, res) => {
 
         console.log("Password recibida del front:", contrasenia);
 
+        const contraseniaHasheada = await hashPassword(contrasenia);
+
         const registroCliente = {
             ...restoDatos,
-            contrasenia: contrasenia
+            contrasenia: contraseniaHasheada
         };
 
         await usuarioDao.registrarUsuarioCliente(registroCliente);
@@ -43,7 +46,9 @@ export const inicioSesionCliente = async (req, res) => {
             });
         }
 
-        if (contrasenia === clienteEncontrado.contrasenia) {
+        const esValida = await comparePassword(contrasenia, clienteEncontrado.contrasenia);
+
+        if (esValida) {
 
             //creacion del token con el email y el rol 
             const jsonWebToken = jwt.sign(
