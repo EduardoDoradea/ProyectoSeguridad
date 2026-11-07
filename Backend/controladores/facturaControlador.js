@@ -63,11 +63,13 @@ export const getFacturaById = async (req, res) => {
         const idUsuarioSesion = req.user?.idusuario || req.user?.idUsuario;
         const rolUsuarioSesion = req.user?.rol;
 
-        // Se verifica si la factura pertenece al usuario en sesión
-        const idDuenioFactura = resultado.fk_idusuario || resultado.FK_idUsuario || resultado.idusuario;
+        // Se busca el ID del dueño dentro del objeto factura retornado por el DAO
+        const idDuenioFactura = resultado.factura?.FK_idUsuario || resultado.factura?.fk_idusuario;
+        
+        // Se valida si quien consulta es el dueño legítimo
         const esDuenio = idUsuarioSesion && idDuenioFactura && (idDuenioFactura === idUsuarioSesion);
 
-        // Si no es admin y tampoco es el dueño de la factura, se bloquea el acceso
+        // Si no es admin y tampoco es el dueño de la factura, se bloquea el acceso con 403
         if (rolUsuarioSesion !== "admin" && !esDuenio) {
             return res.status(403).json({ 
                 error: "Acceso denegado: no cuentas con los permisos suficientes para ver esta factura." 
