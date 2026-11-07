@@ -1,6 +1,6 @@
 import * as facturaDao from "../baseDatos/DAOs/facturaDao.js";
 
-// Esta puesto el endpoint para obtener los metodos de pago disponibles 
+// Endpoint para obtener los métodos de pago disponibles 
 export const getMetodosPago = async (req, res) => {
     try {
         console.log("--- DEBUG MOSTRAR METODOS DE PAGO ---");
@@ -12,13 +12,21 @@ export const getMetodosPago = async (req, res) => {
     }
 };
 
-// Este endpoint permite registrar una factura y sus detalles, además de descontar el stock de los productos comprados
+// Endpoint que permite registrar una factura y sus detalles, descontando stock
+// Eliminamos la verificación de rol, ya que cualquier usuario autenticado puede registrar una factura
 export const postFactura = async (req, res) => {
     try {
         console.log("--- DEBUG REGISTRAR FACTURA ---");
-        const { FK_idUsuario, FK_idMetodoPago, totalPagar, productos } = req.body;
+        const { FK_idMetodoPago, totalPagar, productos } = req.body;
 
-        if (!FK_idUsuario || !FK_idMetodoPago || !totalPagar || !productos || productos.length === 0) {
+        // Se extrae el ID del usuario directamente del token autenticado por el middleware
+        const FK_idUsuario = req.user?.idusuario || req.user?.idUsuario;
+
+        if (!FK_idUsuario) {
+            return res.status(401).json({ error: "Usuario no autenticado o token inválido." });
+        }
+
+        if (!FK_idMetodoPago || !totalPagar || !productos || productos.length === 0) {
             return res.status(400).json({ error: "Datos de factura o productos incompletos." });
         }
 
@@ -39,9 +47,8 @@ export const postFactura = async (req, res) => {
     }
 };
 
-// El endpoint que nos permite obtener una factura competa por su ID, incluyendo detalles y método de pago.
-/* De igual manera introducimos la vulnerabilidad de IDOR 
- en la cual cualquier usuario puede consultar la factura de otro usuario si conoce el ID de la factura. */
+// Endpoint que permite consultar una factura por su ID
+// Control de Acceso: Solo el administrador o el dueño de la factura tienen autorización
 export const getFacturaById = async (req, res) => {
     try {
         console.log("--- DEBUG MOSTRAR FACTURA POR ID ---");
@@ -51,6 +58,20 @@ export const getFacturaById = async (req, res) => {
 
         if (!resultado) {
             return res.status(404).json({ error: "Factura no encontrada." });
+        }
+
+        const idUsuarioSesion = req.user?.idusuario || req.user?.idUsuario;
+        const rolUsuarioSesion = req.user?.rol;
+
+        // Se verifica si la factura pertenece al usuario en sesión
+        const idDuenioFactura = resultado.fk_idusuario || resultado.FK_idUsuario || resultado.idusuario;
+        const esDuenio = idUsuarioSesion && idDuenioFactura && (idDuenioFactura === idUsuarioSesion);
+
+        // Si no es admin y tampoco es el dueño de la factura, se bloquea el acceso
+        if (rolUsuarioSesion !== "admin" && !esDuenio) {
+            return res.status(403).json({ 
+                error: "Acceso denegado: no cuentas con los permisos suficientes para ver esta factura." 
+            });
         }
 
         res.status(200).json({
