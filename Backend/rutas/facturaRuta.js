@@ -1,11 +1,14 @@
 import { Router } from "express";
 import * as facturaControlador from "../controladores/facturaControlador.js";
-import { autenticarToken } from "../middleware/jwt.js"; // Verifica que se llame así tu middleware
+import { verificarToken } from "../middleware/jwt.js";
 
 const router = Router();
 
+// Endpoint público para ver los métodos de pago disponibles
 router.get("/metodos-pago", facturaControlador.getMetodosPago);
-router.post("/crear", autenticarToken, facturaControlador.postFactura);
-router.get("/:idFactura", autenticarToken, facturaControlador.getFacturaById);
+
+// Endpoints protegidos con token
+router.post("/crear", verificarToken, facturaControlador.postFactura);
+router.get("/:idFactura", verificarToken, facturaControlador.getFacturaById);
 
 export default router;
