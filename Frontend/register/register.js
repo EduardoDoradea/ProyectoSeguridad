@@ -127,12 +127,10 @@ form.addEventListener("submit", async (e) => {
 
   botonEnviar.disabled = true;
   try {
-    const res = await fetch("http://localhost:3000/api/usuario/registro", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(datos),   // { nombre, email, contrasenia, telefono }
-    });
-    if (!res.ok) throw new Error();
+  await apiFetch("/usuario/registro", {
+  method: "POST",
+  body: JSON.stringify(datos)
+});
     // Cuenta creada → el usuario inicia sesión (el backend asigna rol "cliente"):
     window.location.href = "../login/login.html?registrado=1";
   } catch {

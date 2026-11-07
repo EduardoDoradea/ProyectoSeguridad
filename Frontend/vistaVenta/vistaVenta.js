@@ -56,83 +56,129 @@ function verificarAcceso() {
   }
 }
 
-/* ---------- Publicar ---------- */
-form.addEventListener("submit", (e) => {
+
+/* ---------- Publicar producto en el backend ---------- */
+form.addEventListener("submit", async (e) => {
   e.preventDefault();
 
-  const producto = {
-    // SIMULACIÓN: id y vendedor salen del navegador;
-    // con backend el id lo genera la BD y el vendedor viene de la sesión.
-    id: Date.now(),
-    vendedor: obtenerSesion()?.nombre ?? "vendedor (sin sesión)",
-    nombre: document.getElementById("nombre").value.trim(),
-    descripcion: document.getElementById("descripcion").value.trim(),
-    stock: parseInt(document.getElementById("stock").value, 10) || 0,
-    precio: parseFloat(document.getElementById("precio").value) || 0,
-    imagen: document.getElementById("imagen").value.trim(),
-  };
+  const sesion = obtenerSesion();
 
-  if (!producto.nombre || !producto.descripcion) {
-    mostrar("Falta completar el nombre o la descripción.", "error");
+  if (!sesion || !sesion.token) {
+    mostrar("Iniciá sesión nuevamente. No se encontró el token de acceso.", "error");
     return;
   }
 
-  const productos = leerProductos();
-  productos.push(producto);
-  localStorage.setItem("aternos_productos", JSON.stringify(productos));
+  if (sesion.rol !== "vendedor") {
+    mostrar("Solo un vendedor puede publicar productos.", "error");
+    return;
+  }
 
-  // TODO (backend): fetch POST /api/productos con el producto.
+  const nombre = document.getElementById("nombre").value.trim();
+  const descripcion = document.getElementById("descripcion").value.trim();
+  const stock = document.getElementById("stock").value;
+  const precio = document.getElementById("precio").value;
+  const imagen = document.getElementById("imagen").files[0];
 
-  form.reset();
-  document.getElementById("stock").value = 10;
-  document.getElementById("precio").value = "99.99";
-  mostrar(`«${producto.nombre}» publicado. Ya se ve en la tienda.`, "exito");
-  pintarMisProductos();
+  if (!nombre || !descripcion || !imagen) {
+    mostrar("Completá todos los campos y seleccioná una imagen.", "error");
+    return;
+  }
+
+  const formulario = new FormData();
+  formulario.append("nombre", nombre);
+  formulario.append("descripcion", descripcion);
+  formulario.append("stock", stock);
+  formulario.append("precio", precio);
+  formulario.append("imagenProducto", imagen);
+
+  try {
+    const respuesta = await apiFetch("/producto/insertarProducto", {
+      method: "POST",
+      body: formulario
+    });
+
+    form.reset();
+    document.getElementById("stock").value = 10;
+    document.getElementById("precio").value = "99.99";
+
+    mostrar(respuesta.mensaje || "Producto publicado exitosamente.", "exito");
+
+  } catch (error) {
+    console.error("Error al publicar:", error);
+    mostrar(error.message || "No se pudo publicar el producto.", "error");
+  }
 });
 
+
 /* ---------- Listado propio ---------- */
-function leerProductos() {
+
+/* ---------- Listado propio desde PostgreSQL ---------- */
+
+async function pintarMisProductos() {
+  lista.innerHTML = "";
+  vacioMis.classList.add("oculto");
+
   try {
-    return JSON.parse(localStorage.getItem("aternos_productos")) ?? [];
-  } catch {
-    return [];
+    const respuesta = await apiFetch("/producto/misProductos");
+
+    const productos = respuesta.productos || [];
+
+    vacioMis.classList.toggle("oculto", productos.length > 0);
+
+    productos.forEach((p) => {
+      const item = document.createElement("li");
+      item.className = "item";
+
+      item.innerHTML = `
+        <div class="item-info">
+          <span class="item-nombre">${escapeHtml(p.nombre)}</span>
+          <span class="item-detalle">
+            Stock: ${escapeHtml(p.stock)} ·
+            $${Number(p.precio).toFixed(2)}
+          </span>
+        </div>
+        <div class="acciones">
+          <button
+            type="button"
+            class="btn-mini peligrozo"
+            aria-label="Eliminar ${escapeHtml(p.nombre)}">
+            Eliminar
+          </button>
+        </div>
+      `;
+
+      item.querySelector("button").addEventListener("click", async () => {
+        const confirmar = confirm(
+          `¿Seguro que deseas eliminar "${p.nombre}"?`
+        );
+
+        if (!confirmar) return;
+
+        try {
+          await apiFetch(
+            `/producto/eliminarProducto/${p.idProducto}`,
+            { method: "DELETE" }
+          );
+
+          mostrar("Producto eliminado exitosamente.", "exito");
+
+          await pintarMisProductos();
+
+        } catch (error) {
+          console.error("Error al eliminar producto:", error);
+          mostrar(error.message, "error");
+        }
+      });
+
+      lista.appendChild(item);
+    });
+
+  } catch (error) {
+    console.error("Error al cargar mis productos:", error);
+    mostrar("No se pudieron cargar tus productos.", "error");
   }
 }
 
-function pintarMisProductos() {
-  lista.innerHTML = "";
-
-  const productos = leerProductos();
-  vacioMis.classList.toggle("oculto", productos.length > 0);
-
-  productos.forEach((p) => {
-    const item = document.createElement("li");
-    item.className = "item";
-    item.innerHTML = `
-      <div class="item-info">
-        <span class="item-nombre">${escapeHtml(p.nombre)}</span>
-        <span class="item-detalle">Stock: ${escapeHtml(p.stock)} · $${Number(p.precio).toFixed(2)} · por ${escapeHtml(p.vendedor)}</span>
-      </div>
-      <div class="acciones">
-        <button type="button" class="btn-mini peligrozo" aria-label="Eliminar ${escapeHtml(p.nombre)}">Eliminar</button>
-      </div>`;
-
-    item.querySelector("button").addEventListener("click", () => {
-      // SIMULACIÓN (y estructuralmente igual que un DELETE):
-      const resto = leerProductos().filter((q) => q.id !== p.id);
-      localStorage.setItem("aternos_productos", JSON.stringify(resto));
-      pintarMisProductos();
-      // TODO (backend): fetch DELETE /api/productos/:id
-    });
-
-    lista.appendChild(item);
-  });
-}
-
-/* ---------- Sincronización entre pestañas (comunicación en vivo) ---------- */
-window.addEventListener("storage", (e) => {
-  if (e.key === "aternos_productos") pintarMisProductos();
-});
 
 /* ---------- Mensajes ---------- */
 function mostrar(texto, tipo) {

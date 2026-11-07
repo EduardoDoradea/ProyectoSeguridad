@@ -73,9 +73,9 @@ form.addEventListener("submit", async (e) => {
       body: JSON.stringify(datos),
     });
     if (!res.ok) throw new Error();
-    const { rol, nombre } = await res.json();
+    const { rol, nombre, token } = await res.json();
 
-    guardarSesion(nombre, rol);
+guardarSesion(nombre, rol, token);
 
     window.location.href = rutaSegunRol(rol);
   } catch {
@@ -94,8 +94,12 @@ function rutaSegunRol(rol) {
 }
 
 // Agrega esta función que faltaba: esto se maneja con el localstorage del navegador
-function guardarSesion(nombre, rol) {
-  // Guarda los datos en la memoria del navegador
-  localStorage.setItem("usuario_nombre", nombre);
-  localStorage.setItem("usuario_rol", rol);
+function guardarSesion(nombre, rol, token) {
+  const sesion = {
+    nombre: nombre,
+    rol: rol,
+    token: token
+  };
+
+  localStorage.setItem("aternos_sesion", JSON.stringify(sesion));
 }
