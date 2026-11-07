@@ -37,14 +37,20 @@ function cerrarSesion() {
    Carga
    ============================================================ */
 
-function cargarProductos() {
-  // SIMULACIÓN: mismos datos que guarda vistaVenta.
+
+async function cargarProductos() {
   try {
-    productos = JSON.parse(localStorage.getItem("aternos_productos")) ?? [];
-  } catch {
+    const respuesta = await apiFetch("/producto/productos");
+
+    productos = respuesta.productos || [];
+
+    pintarProductos();
+
+  } catch (error) {
+    console.error("Error al cargar productos:", error);
     productos = [];
+    pintarProductos();
   }
-  pintarProductos();
 }
 
 /* ============================================================
@@ -118,8 +124,4 @@ function escapeHtml(texto) {
 
 // Comunicación en vivo: si el vendedor publica/borra desde otra
 // pestaña, la tienda se refresca sola.
-window.addEventListener("storage", (e) => {
-  if (e.key === "aternos_productos") cargarProductos();
-});
-
 cargarProductos();
