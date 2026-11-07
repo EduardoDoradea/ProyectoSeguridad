@@ -66,10 +66,10 @@
             </label>
           </div>
 
-          <label>
-            <span>URL de imagen <em class="opcional">(opcional)</em></span>
-            <input type="url" id="imagen" placeholder="https://..." />
-          </label>
+            <label>
+              <span>Imagen del producto (PNG o JPG)</span>
+              <input type="file" id="imagen" accept=".png,.jpg,.jpeg,image/png,image/jpeg" required />
+            </label>
 
           <button type="submit" class="btn-primario">Publicar producto</button>
         </form>
@@ -87,7 +87,7 @@
       </section>
     </div>
   </main>
-
+  <script src="../api.js"></script>
   <script src="vistaVenta.js"></script>
 </body>
 </html>
