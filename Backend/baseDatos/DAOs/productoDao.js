@@ -1,16 +1,19 @@
 import { pool } from "../configSQL.js";
 
-// 
+// MOSTRAR TODOS LOS PRODUCTOS PARA QUE SE VEAN EN LA WEB
 export const mostrarProductos = async () => {
     try {
         const query = `SELECT 
-        "idProducto",
-        nombre, 
-        descripcion,
-        stock, 
-        precio, 
-        imagen 
-        FROM producto`;
+        p."idProducto",
+        p.nombre, 
+        p.descripcion,
+        p.stock, 
+        p.precio, 
+        p.imagen, 
+        SPLIT_PART(u.email, '@', 1) AS carnet_vendedor
+        FROM producto AS p
+        INNER JOIN usuario AS u 
+        ON u."idUsuario" = p."idVendedor"`;
 
         const resultado = await pool.query(query);
 
@@ -24,18 +27,18 @@ export const mostrarProductos = async () => {
     }
 };
 
-
+// ESTA FUNCION SOLO PUEDE UTILIZARLA EL VENDEDOR Y ADMINISTRADOR PARA PODER INSERTAR UN PRODUCTO
 export const insertarProducto = async (datosProducto) => {
     try {
-        const { nombre, descripcion, stock, precio, imagen } = datosProducto;
+        const { nombre, descripcion, stock, precio, imagen, idVendedor } = datosProducto;
 
         const query = `
-            INSERT INTO producto (nombre, descripcion, stock, precio, imagen) 
-            VALUES ($1, $2, $3, $4, $5) 
+            INSERT INTO producto (nombre, descripcion, stock, precio, imagen, idVendedor) 
+            VALUES ($1, $2, $3, $4, $5, $6) 
             RETURNING *;
         `;
 
-        const values = [nombre, descripcion, stock, precio, imagen];
+        const values = [nombre, descripcion, stock, precio, imagen, idVendedor];
 
         const resultado = await pool.query(query, values);
 
@@ -49,7 +52,7 @@ export const insertarProducto = async (datosProducto) => {
     }
 };
 
-
+// ESTA FUNCION ES PARA ELIMINAR EL PRODUCTO DE ADMINISTRADOR
 export const eliminarProducto = async (idProductoEliminar) => {
     try {
         const { idProducto } = idProductoEliminar;

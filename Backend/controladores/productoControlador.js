@@ -46,6 +46,9 @@ export const deleteProducto = async (req, res) => {
 
 export const postProducto = async (req, res) => {
     try {
+        if (req.user.rol !== "vendedor") {
+            return res.status(403).json({ error: "No tienes acceso para eliminar el producto." });
+        }
         console.log("--- DEBUG INSERTAR PRODUCTO ---");
         
         console.log("Datos del texto (req.body):", req.body); 
@@ -60,7 +63,8 @@ export const postProducto = async (req, res) => {
             descripcion: req.body.descripcion,
             stock: req.body.stock,
             precio: req.body.precio,
-            imagen: req.file.filename 
+            imagen: req.file.filename,
+            idVendedor: req.user.idUsuario
         };
 
         const productoInsertado = await productoDao.insertarProducto(registroProducto);

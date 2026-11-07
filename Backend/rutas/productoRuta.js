@@ -8,7 +8,7 @@ const router = Router();
 // Rutas para Producto
 router.get('/productos', controladorProducto.getProductos);
 
-// Rutas para el administrador metodos CRUD de productos
+// Rutas para el administrador y metodos CRUD de productos
 router.delete('/eliminarProducto/:idProducto', verificarToken, controladorProducto.deleteProducto);
 router.post('/insertarProducto', verificarToken, upload.single('imagenProducto'), controladorProducto.postProducto);
 
