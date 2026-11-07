@@ -102,6 +102,7 @@ form.addEventListener("submit", async (e) => {
     document.getElementById("precio").value = "99.99";
 
     mostrar(respuesta.mensaje || "Producto publicado exitosamente.", "exito");
+    await pintarMisProductos();
 
   } catch (error) {
     console.error("Error al publicar:", error);
@@ -195,4 +196,9 @@ function escapeHtml(texto) {
 /* ---------- Arranque ---------- */
 verificarAcceso();
 pintarChipSesion();
-pintarMisProductos();
+
+const sesion = obtenerSesion();
+
+if (sesion && sesion.token && sesion.rol === "vendedor") {
+  pintarMisProductos();
+}

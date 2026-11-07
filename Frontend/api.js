@@ -1,5 +1,10 @@
 
 const API_URL = "http://localhost:3000/api";
+    const PANEL_POR_ROL = {
+        vendedor: "../vistaVenta/vistaVenta.html",
+        admin: "../vistaAdmin/vistaAdmin.html",
+        cliente: "../vistaCliente/vistaCliente.html",
+};
 
 async function apiFetch(ruta, opciones = {}) {
     // Recuperar la sesión del usuario
@@ -37,5 +42,20 @@ async function apiFetch(ruta, opciones = {}) {
         );
     }
 
+
     return datos;
+}
+
+// Deja pasar solo al rol indicado; a los demás los manda a su propia pantalla.
+function exigirRol(rolPermitido) {
+    const sesion = JSON.parse(localStorage.getItem("aternos_sesion") || "null");
+        if (!sesion || !sesion.token) {
+    window.location.replace("../login/login.html");
+    return false;
+    }
+    if (sesion.rol !== rolPermitido) {
+    window.location.replace(PANEL_POR_ROL[sesion.rol] || "../index/index.html");
+    return false;
+    }
+    return true;
 }
