@@ -7,16 +7,14 @@ import { pool } from "../configSQL.js";
 export const registrarUsuarioCliente = async (registroCliente) => {
     try {
         const { nombre, email, contrasenia, telefono } = registroCliente;
-        const rol = "cliente";
 
         const query = `
-            INSERT INTO usuario (nombre, email, contrasenia, telefono, rol) 
-            VALUES ($1, $2, $3, $4, $5) 
+            INSERT INTO usuario (nombre, email, contrasenia, telefono) 
+            VALUES ($1, $2, $3, $4) 
             RETURNING *;
         `;
 
-        const values = [nombre, email, contrasenia, telefono, rol];
-        // OJO FALTA HASHEAR LA CONTRASENIA DEL USUARIO HAY QUE PREGUNTAR SI SE PUEDE UTILIZAR BYCRIPT O CRYPTO
+        const values = [nombre, email, contrasenia, telefono];
 
         const resultado = await pool.query(query, values);
 
