@@ -120,7 +120,7 @@ async function pintarMisProductos() {
   vacioMis.classList.add("oculto");
 
   try {
-    const respuesta = await apiFetch("/producto/productosVendedores");
+    const respuesta = await apiFetch("/producto/productosVendedor");
 
     const productos = respuesta.productos || [];
 
