@@ -1,11 +1,7 @@
 /* ============================================================
    Aternos — vista admin
-   SIMULADO: lee los datos de localStorage. TODO (backend):
-   listar usuarios (usuarioDao.js), productos (productoDao.js)
-   y facturas (facturaDao.js) por APIs.
    ============================================================ */
 
-/* ---------- Sesión (SIMULADA) ---------- */
 const CLAVE_SESION = "aternos_sesion";
 
 function obtenerSesion() {
@@ -22,11 +18,22 @@ function pintarChipSesion() {
   const contenedor = document.getElementById("chipSesion");
   if (!contenedor) return;
   const sesion = obtenerSesion();
-  contenedor.innerHTML = sesion
-    ? `<span class="chip-sesion"><strong>${escapeHtml(sesion.nombre)}</strong>
-         <span class="rol">${escapeHtml(sesion.rol)}</span></span>
-       <button class="btn-salir" onclick="cerrarSesion()">Salir</button>`
-    : `<a class="nav-link" href="../login/login.html">Iniciar sesión</a>`;
+
+  if (sesion) {
+    if (sesion.rol !== "admin") {
+      window.location.href = "../index/index.html";
+      return;
+    }
+    contenedor.innerHTML = `
+      <span class="chip-sesion">
+        <strong>${escapeHtml(sesion.nombre)}</strong>
+        <span class="rol">${escapeHtml(sesion.rol.toUpperCase())}</span>
+      </span>
+      <button class="btn-salir" onclick="cerrarSesion()">Salir</button>
+    `;
+  } else {
+    window.location.href = "../login/login.html";
+  }
 }
 
 function escapeHtml(texto) {
@@ -35,29 +42,336 @@ function escapeHtml(texto) {
   return div.innerHTML;
 }
 
-function iniciar() {
-  const sesion = obtenerSesion();
-  if (sesion) {
-    document.getElementById("sesionActual").textContent =
-      `${sesion.nombre} (${sesion.rol})`;
-  } else {
-    document.getElementById("sesionActual").textContent = "sin sesión (modo simulado)";
+// Alternar entre los paneles de info
+function mostrarPanel(idPanel, botonClicado) {
+  const paneles = document.querySelectorAll('.dashboard-panel');
+  paneles.forEach(panel => panel.classList.add('oculto'));
+
+  const botones = document.querySelectorAll('.btn-gestionar');
+  botones.forEach(btn => btn.classList.remove('activo'));
+
+  document.getElementById(idPanel).classList.remove('oculto');
+  botonClicado.classList.add('activo');
+
+  if (idPanel === 'panel-usuarios') {
+    cargarUsuarios();
+  } else if (idPanel === 'panel-productos') {
+    cargarProductos();
+  } else if (idPanel === 'panel-facturas') {
+    cargarFacturas();
   }
-  refrescar();
 }
 
-function refrescar() {
-  let productos = [];
+// ==========================================
+// INICIALIZACIÓN DEL DASHBOARD
+// ==========================================
+
+async function inicializarDashboard() {
+  pintarChipSesion();
+
+  // Cargar contador de usuarios
   try {
-    productos = JSON.parse(localStorage.getItem("aternos_productos")) ?? [];
-  } catch { /* clave inexistente o corrupta */ }
-  document.getElementById("conteoProductos").textContent = productos.length;
+    const resUsu = await apiFetch("/usuario/usuarios");
+    document.getElementById("conteoUsuarios").textContent = resUsu.usuarios.length;
+  } catch (error) { console.error(error); }
+
+  // Cargar contador de productos
+  try {
+    const resProd = await apiFetch("/producto/productos");
+    document.getElementById("conteoProductos").textContent = resProd.productos.length;
+  } catch (error) { console.error(error); }
 }
 
-// Sincronización en vivo si otra pestaña publica/elimina productos
-window.addEventListener("storage", (e) => {
-  if (e.key === "aternos_productos") refrescar();
-});
+// Ejecutar al cargar la página
+inicializarDashboard();
 
-iniciar();
-pintarChipSesion();
+// ==========================================
+// LÓGICA DE USUARIOS
+// ==========================================
+
+async function cargarUsuarios() {
+  const listaUsuarios = document.getElementById("listaUsuarios");
+  const conteoUsuarios = document.getElementById("conteoUsuarios");
+
+  listaUsuarios.innerHTML = `<div class="vacio"><p>Cargando usuarios...</p></div>`;
+
+  try {
+    const respuesta = await apiFetch("/usuario/usuarios");
+    const usuarios = respuesta.usuarios;
+
+    conteoUsuarios.textContent = usuarios.length;
+
+    if (usuarios.length === 0) {
+      listaUsuarios.innerHTML = `<div class="vacio"><p>No hay usuarios registrados en el sistema.</p></div>`;
+      return;
+    }
+
+    listaUsuarios.innerHTML = "";
+    usuarios.forEach(usuario => {
+      const item = document.createElement('div');
+      item.className = 'item';
+      item.innerHTML = `
+                <div>
+                    <div class="item-nombre">${escapeHtml(usuario.nombre)}</div>
+                    <div class="item-detalle">${escapeHtml(usuario.email)} • <span class="rol rol-pequeno">${escapeHtml(usuario.rol)}</span></div>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                    <button class="btn-salir" style="background: var(--primario); color: white; border: none; padding: 5px 10px;" onclick="editarUsuarioVisual('${escapeHtml(usuario.email)}')">Editar</button>
+                    <button class="btn-salir btn-peligro" onclick="eliminarUsuario('${escapeHtml(usuario.email)}')">Eliminar</button>
+                </div>
+            `;
+      listaUsuarios.appendChild(item);
+    });
+
+  } catch (error) {
+    console.error("Error cargando usuarios:", error);
+    listaUsuarios.innerHTML = `<div class="vacio"><p style="color: var(--peligro);">Error al cargar los usuarios. Revisa la consola.</p></div>`;
+  }
+}
+
+async function eliminarUsuario(email) {
+  if (!confirm(`¿Estás seguro de que deseas eliminar al usuario con correo ${email}?`)) {
+    return;
+  }
+
+  try {
+    await apiFetch("/usuario/eliminarUsuario", {
+      method: "DELETE",
+      body: JSON.stringify({ email })
+    });
+
+    cargarUsuarios();
+
+  } catch (error) {
+    console.error("Error al eliminar:", error);
+    alert(`Error: ${error.message}`);
+  }
+}
+
+// Opciones visuales para botones pendientes del backend
+
+function buscarUsuarioVisual() {
+  const inputBuscar = document.getElementById("inputBuscarUsuario");
+  const email = inputBuscar.value.trim();
+  if (!email) {
+    alert("Por favor, ingresa un correo para buscar.");
+    return;
+  }
+  alert(`[Modo Visual] Aquí se filtrará la tabla para mostrar únicamente al usuario con el correo: ${email}.\n(Disponible cuando se ajuste la ruta en el backend).`);
+  inputBuscar.value = "";
+}
+
+function editarUsuarioVisual(email) {
+  alert(`[Modo Visual] Aquí se abrirá el formulario para editar los datos del usuario: ${email}.\n(Disponible cuando se cree la ruta en el backend).`);
+}
+
+function abrirModalNuevoUsuario() {
+  alert(`[Modo Visual] Aquí se abrirá el formulario para crear un nuevo usuario con un rol específico.\n(Disponible cuando se cree la ruta en el backend).`);
+}
+
+// ==========================================
+// LÓGICA DE PRODUCTOS
+// ==========================================
+
+async function cargarProductos() {
+  const listaProductos = document.getElementById("listaAdminProductos");
+  const conteoProductos = document.getElementById("conteoProductos");
+
+  listaProductos.innerHTML = `<div class="vacio"><p>Cargando inventario...</p></div>`;
+
+  try {
+    const respuesta = await apiFetch("/producto/productos");
+    const productos = respuesta.productos;
+
+    conteoProductos.textContent = productos.length;
+
+    if (productos.length === 0) {
+      listaProductos.innerHTML = `<div class="vacio"><p>No hay productos publicados en la tienda.</p></div>`;
+      return;
+    }
+
+    listaProductos.innerHTML = "";
+    productos.forEach(prod => {
+      const item = document.createElement('div');
+      item.className = 'item';
+
+      const id = prod.idProducto
+
+      item.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <img src="${escapeHtml(prod.imagen)}" alt="img" style="width: 45px; height: 45px; object-fit: cover; border-radius: 6px; border: 1px solid var(--borde);">
+                    <div>
+                        <div class="item-nombre">${escapeHtml(prod.nombre)}</div>
+                        <div class="item-detalle" style="text-align: left;">Stock: ${escapeHtml(prod.stock)} • $${escapeHtml(prod.precio)}</div>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                    <button class="btn-salir" style="background: var(--primario); color: white; border: none; padding: 5px 10px;" onclick="editarProductoVisual('${id}')">Editar</button>
+                    <button class="btn-salir btn-peligro" onclick="eliminarProducto('${id}')">Eliminar</button>
+                </div>
+            `;
+      listaProductos.appendChild(item);
+    });
+
+  } catch (error) {
+    console.error("Error cargando productos:", error);
+    listaProductos.innerHTML = `<div class="vacio"><p style="color: var(--peligro);">Error al cargar los productos. Revisa la consola.</p></div>`;
+  }
+}
+
+async function eliminarProducto(idProducto) {
+  if (!confirm(`¿Estás seguro de que deseas eliminar el producto #${idProducto}?`)) {
+    return;
+  }
+
+  try {
+    await apiFetch(`/producto/eliminarProducto/${idProducto}`, {
+      method: "DELETE"
+    });
+
+    cargarProductos();
+
+  } catch (error) {
+    console.error("Error al eliminar:", error);
+    alert(`Error: ${error.message}`);
+  }
+}
+
+// Opciones visuales para botones pendientes del backend
+
+function buscarProductoVisual() {
+  const inputBuscar = document.getElementById("inputBuscarProducto");
+  const query = inputBuscar.value.trim();
+  if (!query) {
+    alert("Por favor, ingresa un producto para buscar.");
+    return;
+  }
+  alert(`[Modo Visual] Aquí se buscará y mostrará el producto: ${query}.\n(Disponible cuando se cree la ruta en el backend).`);
+  inputBuscar.value = "";
+}
+
+function editarProductoVisual(idProducto) {
+  alert(`[Modo Visual] Aquí se abrirá el formulario para editar el producto con ID: ${idProducto}.\n(Disponible cuando se cree la ruta en el backend).`);
+}
+
+function abrirModalNuevoProducto() {
+  alert(`[Modo Visual] Aquí se abrirá el formulario para registrar un nuevo producto en el inventario.\n(Disponible cuando se cree la ruta en el backend).`);
+}
+
+// ==========================================
+// LÓGICA DE FACTURAS
+// ==========================================
+
+async function cargarFacturas() {
+  const listaFacturas = document.getElementById("listaAdminFacturas");
+
+  listaFacturas.innerHTML = `<div class="vacio"><p>Intentando cargar facturas...</p></div>`;
+
+  try {
+    // Esta ruta AÚN NO EXISTE en el backend. Dará un error 404, y caerá al catch.
+    const respuesta = await apiFetch("/factura/facturas");
+
+  } catch (error) {
+    console.error("Error cargando facturas (Ruta no existe aún):", error);
+    listaFacturas.innerHTML = `
+      <div class="vacio">
+        <p style="color: var(--peligro); font-weight: bold;">[Modo Visual]</p>
+        <p>Aquí se cargará la lista de todas las facturas procesadas.</p>
+        <p style="font-size: 12px; margin-top: 10px;">(Disponible cuando se cree la ruta en el backend).</p>
+      </div>
+    `;
+  }
+}
+
+async function buscarFacturaVisual() {
+  const inputBuscar = document.getElementById("inputBuscarFactura");
+  const id = inputBuscar.value.trim();
+  if (!id) {
+    alert("Por favor, ingresa un ID de factura para buscar.");
+    return;
+  }
+
+  const listaFacturas = document.getElementById("listaAdminFacturas");
+  listaFacturas.innerHTML = `<div class="vacio"><p>Buscando factura #${id}...</p></div>`;
+
+  try {
+    const respuesta = await apiFetch(`/factura/${id}`);
+    const data = respuesta.resultado;
+
+    const fac = data.factura || data;
+
+    listaFacturas.innerHTML = "";
+    const item = document.createElement('div');
+    item.className = 'item';
+
+    const datosFacturaStr = encodeURIComponent(JSON.stringify(data));
+
+    item.innerHTML = `
+        <div>
+            <div class="item-nombre">Factura #${escapeHtml(fac.idFactura)}</div>
+            <div class="item-detalle">Total: $${escapeHtml(fac.totalPagar)} • Cliente ID: ${escapeHtml(fac.FK_idUsuario || fac.fk_idusuario)}</div>
+        </div>
+        <div style="display: flex; gap: 8px;">
+            <button class="btn-salir" style="background: var(--primario); color: white; border: none; padding: 5px 10px;" onclick="abrirModalFactura('${datosFacturaStr}')">Ver detalles</button>
+        </div>
+    `;
+    listaFacturas.appendChild(item);
+    inputBuscar.value = "";
+
+  } catch (error) {
+    console.error("Error al buscar factura:", error);
+    listaFacturas.innerHTML = `<div class="vacio"><p style="color: var(--peligro);">No se encontró la factura #${id} o no tienes permisos (Error 404/403).</p></div>`;
+  }
+}
+
+// Funciones para manejar el Modal
+function abrirModalFactura(datosStr) {
+  const data = JSON.parse(decodeURIComponent(datosStr));
+  const fac = data.factura || data;
+  const detalles = data.detalles || [];
+
+  const cuerpo = document.getElementById("modalCuerpoFactura");
+
+  let html = `
+    <div style="margin-bottom: 15px; font-size: 14px; line-height: 1.5;">
+      <p><strong>Cliente:</strong> ${escapeHtml(fac.nombreCliente)} (${escapeHtml(fac.emailCliente)})</p>
+      <p><strong>Fecha de compra:</strong> ${new Date(fac.fecha).toLocaleString()}</p>
+      <p><strong>Método de pago:</strong> ${escapeHtml(fac.metodoPago)}</p>
+      <p><strong>Total pagado:</strong> <span style="color: var(--primario); font-weight: bold;">$${escapeHtml(fac.totalPagar)}</span></p>
+    </div>
+
+    <h3 style="font-size: 16px; margin-bottom: 8px; border-bottom: 1px solid var(--borde); padding-bottom: 4px;">Productos comprados</h3>
+    
+    <table class="tabla-detalles">
+      <thead>
+        <tr>
+          <th>Producto</th>
+          <th>Cant</th>
+          <th>Subtotal</th>
+        </tr>
+      </thead>
+      <tbody>
+  `;
+
+  if (detalles.length > 0) {
+    detalles.forEach(d => {
+      html += `
+          <tr>
+            <td>${escapeHtml(d.nombreProducto)}</td>
+            <td>${escapeHtml(d.cantidadProducto)}</td>
+            <td>$${escapeHtml(d.precioProducto)}</td>
+          </tr>
+        `;
+    });
+  } else {
+    html += `<tr><td colspan="3">No hay detalles registrados para esta factura.</td></tr>`;
+  }
+
+  html += `</tbody></table>`;
+
+  cuerpo.innerHTML = html;
+  document.getElementById("modalFactura").classList.remove("oculto");
+}
+function cerrarModalFactura() {
+  document.getElementById("modalFactura").classList.add("oculto");
+}

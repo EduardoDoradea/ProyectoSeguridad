@@ -107,21 +107,40 @@ function escapeHtml(texto) {
 
 /* ---------- Arranque ---------- */
 
-// Chip de sesión: si hay sesión activa mostramos usuario + rol y
-// "Salir"; sin sesión dejamos los links de Iniciar sesión / Registrarse.
+// Chip de sesión y control de acceso en la barra de navegación
 (function pintarSesionEnTienda() {
   const contenedor = document.getElementById("navSesion");
   const sesion = obtenerSesion();
+
+  const btnAdmin = document.getElementById("navBtnAdmin");
+  const btnVenta = document.getElementById("navBtnVenta");
+  const btnCuenta = document.getElementById("navBtnCuenta");
+  const btnCarrito = document.getElementById("navBtnCarrito"); // Capturamos el carrito
+
   if (!sesion) return;
 
-  contenedor.innerHTML = `
+  let accionesHtml = `
     <span class="chip-sesion">
       <strong>${escapeHtml(sesion.nombre)}</strong>
-      <span class="rol">${escapeHtml(sesion.rol)}</span>
+      <span class="rol">${escapeHtml(sesion.rol.toUpperCase())}</span>
     </span>
-    <button class="btn-salir" onclick="cerrarSesion()">Salir</button>`;
+    <button class="btn-salir" onclick="cerrarSesion()">Salir</button>
+  `;
+
+  /* ---------- Lógica de roles ---------- */
+  if (sesion.rol.toLowerCase() === "comprador" || sesion.rol === "cliente") {
+    if (btnCuenta) btnCuenta.style.display = "inline-block";
+    if (btnCarrito) btnCarrito.style.display = "inline-block"; // Encendemos el carrito
+  } 
+  else if (sesion.rol === "admin") {
+    if (btnAdmin) btnAdmin.style.display = "inline-block";
+  } 
+  else if (sesion.rol === "vendedor") {
+    if (btnVenta) btnVenta.style.display = "inline-block";
+  }
+
+  contenedor.innerHTML = accionesHtml;
 })();
 
-// Comunicación en vivo: si el vendedor publica/borra desde otra
-// pestaña, la tienda se refresca sola.
+// Comunicación en vivo
 cargarProductos();

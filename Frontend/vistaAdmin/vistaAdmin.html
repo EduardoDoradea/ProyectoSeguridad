@@ -1,20 +1,19 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Aternos — Vista admin</title>
+  <title>Aternos — Dashboard</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="vistaAdmin.css" />
 </head>
+
 <body>
 
   <!-- ============================================================
-       VISTA ADMIN — comunicación:
-       - requiere sesión con rol "admin" (si no, ../login/)
-       - datos a mostrar con backend: usuarios (usuarioDao.js),
-         productos (productoDao.js) y facturas (facturaDao.js)
+       VISTA ADMIN — Dashboard Principal
        ============================================================ -->
 
   <header class="topbar">
@@ -32,42 +31,127 @@
 
   <main>
     <div class="contenedor">
-      <h1>Administración</h1>
-      <p class="subtitulo">Resumen general del sistema.</p>
+      <h1>Dashboard de Administración</h1>
+      <p class="subtitulo">Resumen general del sistema y accesos rápidos.</p>
 
       <div id="avisoAcceso" class="mensaje mensaje-info oculto"></div>
 
-      <!-- Resumen provisional: lectura directa de los datos simulados -->
-      <section class="panel">
-        <h2 style="font-size: 17px; margin: 0 0 12px;">Estado actual (modo simulado)</h2>
-        <ul class="lista">
-          <li class="item">
-            <div class="item-info">
-              <span class="item-nombre">Productos publicados</span>
-              <span class="item-detalle">clave "aternos_productos"</span>
-            </div>
-            <span id="conteoProductos" class="item-detalle">…</span>
-          </li>
-          <li class="item">
-            <div class="item-info">
-              <span class="item-nombre">Sesión activa</span>
-              <span class="item-detalle">quién está mirando este panel</span>
-            </div>
-            <span id="sesionActual" class="item-detalle">…</span>
-          </li>
-        </ul>
+      <!-- Tarjetas de resumen en 3 columnas -->
+      <section class="dashboard-grid">
+        <div class="card-resumen">
+          <div class="card-header">
+            <h3>Usuarios</h3>
+          </div>
+          <div class="card-body">
+            <p id="conteoUsuarios" class="card-dato">0</p>
+            <p class="card-desc">Registrados en el sistema</p>
+            <button onclick="mostrarPanel('panel-usuarios', this)" class="btn-gestionar">Ver usuarios</button>
+          </div>
+        </div>
+
+        <div class="card-resumen">
+          <div class="card-header">
+            <h3>Productos</h3>
+          </div>
+          <div class="card-body">
+            <p id="conteoProductos" class="card-dato">0</p>
+            <p class="card-desc">Publicados en tienda</p>
+            <button onclick="mostrarPanel('panel-productos', this)" class="btn-gestionar">Ver productos</button>
+          </div>
+        </div>
+
+        <div class="card-resumen">
+          <div class="card-header">
+            <h3>Facturas</h3>
+          </div>
+          <div class="card-body">
+            <p id="conteoFacturas" class="card-dato">0</p>
+            <p class="card-desc">Transacciones procesadas</p>
+            <button onclick="mostrarPanel('panel-facturas', this)" class="btn-gestionar">Ver facturas</button>
+          </div>
+        </div>
       </section>
 
-      <!-- Se llena cuando que exista el backend (usuarioDao/facturaDao) -->
-      <div class="panel" style="margin-top: 20px;">
-        <div class="vacio">
-          <h2>Gestión de usuarios y facturas pendiente</h2>
-          <p>Cuando conectemos el backend, acá se van a listar usuarios, facturas y logs.</p>
+      <!-- Paneles de información (Ocultos por defecto) -->
+
+      <!-- Panel de usuarios -->
+      <section id="panel-usuarios" class="panel dashboard-panel oculto">
+        <div class="panel-header header-busqueda">
+          <h2>Gestión de usuarios</h2>
+          <div class="acciones-busqueda">
+            <div class="grupo-buscar">
+              <input type="email" id="inputBuscarUsuario" placeholder="Buscar por correo exacto..."
+                class="input-busqueda">
+              <button class="btn-secundario" onclick="buscarUsuarioVisual()">Buscar</button>
+              <button class="btn-secundario" onclick="cargarUsuarios()">Ver todos</button>
+            </div>
+            <button class="btn-primario" onclick="abrirModalNuevoUsuario()">+ Nuevo usuario</button>
+          </div>
         </div>
-      </div>
+        <div id="listaUsuarios" class="lista">
+          <div class="vacio">
+            <p>Aquí se cargará la lista de usuarios desde el backend.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Panel de productos -->
+      <section id="panel-productos" class="panel dashboard-panel oculto">
+        <div class="panel-header header-busqueda">
+          <h2>Gestión de productos</h2>
+          <div class="acciones-busqueda">
+            <div class="grupo-buscar">
+              <input type="text" id="inputBuscarProducto" placeholder="Buscar producto..." class="input-busqueda">
+              <button class="btn-secundario" onclick="buscarProductoVisual()">Buscar</button>
+              <button class="btn-secundario" onclick="cargarProductos()">Ver todos</button>
+            </div>
+            <button class="btn-primario" onclick="abrirModalNuevoProducto()">+ Nuevo producto</button>
+          </div>
+        </div>
+        <div id="listaAdminProductos" class="lista">
+          <div class="vacio">
+            <p>Aquí se cargará el inventario total.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Panel de facturas -->
+      <section id="panel-facturas" class="panel dashboard-panel oculto">
+        <div class="panel-header header-busqueda">
+          <h2>Gestión de facturas</h2>
+          <div class="acciones-busqueda">
+            <div class="grupo-buscar">
+              <input type="text" id="inputBuscarFactura" placeholder="Buscar por ID de factura..."
+                class="input-busqueda">
+              <button class="btn-secundario" onclick="buscarFacturaVisual()">Buscar</button>
+              <button class="btn-secundario" onclick="cargarFacturas()">Ver todas</button>
+            </div>
+          </div>
+        </div>
+        <div id="listaAdminFacturas" class="lista">
+          <div class="vacio">
+            <p>Aquí se cargarán las transacciones procesadas.</p>
+          </div>
+        </div>
+      </section>
+
     </div>
   </main>
+
   <script src="../api.js"></script>
   <script src="vistaAdmin.js"></script>
+
+  <!-- Modal para detalle de factura -->
+  <div id="modalFactura" class="modal oculto">
+    <div class="modal-contenido">
+      <div class="modal-header">
+        <h2>Detalle de la Factura</h2>
+        <button class="btn-cerrar" onclick="cerrarModalFactura()">Cerrar</button>
+      </div>
+      <div id="modalCuerpoFactura" class="modal-body">
+      </div>
+    </div>
+  </div>
 </body>
+
 </html>
