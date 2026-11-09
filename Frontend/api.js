@@ -49,13 +49,28 @@ async function apiFetch(ruta, opciones = {}) {
 // Deja pasar solo al rol indicado; a los demás los manda a su propia pantalla.
 function exigirRol(rolPermitido) {
     const sesion = JSON.parse(localStorage.getItem("aternos_sesion") || "null");
-        if (!sesion || !sesion.token) {
-    window.location.replace("../login/login.html");
-    return false;
+
+    if (!sesion || !sesion.token) {
+        window.location.replace("../login/login.html");
+        return false;
     }
-    if (sesion.rol !== rolPermitido) {
-    window.location.replace(PANEL_POR_ROL[sesion.rol] || "../index/index.html");
-    return false;
+
+    const rolesEquivalentes = {
+        comprador: "cliente",
+        cliente: "cliente",
+        vendedor: "vendedor",
+        admin: "admin"
+    };
+
+    const rolActual = rolesEquivalentes[sesion.rol?.toLowerCase()];
+    const rolEsperado = rolesEquivalentes[rolPermitido.toLowerCase()];
+
+    if (rolActual !== rolEsperado) {
+        window.location.replace(
+            PANEL_POR_ROL[rolActual] || "../index/index.html"
+        );
+        return false;
     }
+
     return true;
 }

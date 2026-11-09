@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aternos — Carrito</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="carrito.css" />
+</head>
+<body>
+
+    <header class="topbar">
+    <div class="topbar-inner">
+        <a class="logo" href="../index/index.html">Aternos</a>
+
+        <nav class="nav">
+        <a href="../index/index.html" class="nav-link">Tienda</a>
+        <a href="carrito.html" class="nav-link activa" aria-current="page" aria-label="Ver carrito">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-right: 4px;">
+            <circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+            </svg>
+            Carrito <span id="contadorCarrito" class="contador-carrito"></span>
+        </a>
+        <a href="../vistaCliente/vistaCliente.html" class="nav-link">Mi cuenta</a>
+    </nav>
+
+    <div id="chipSesion" class="nav-acciones"></div>
+    </div>
+    </header>
+
+<!-- hidden: la página no se ve hasta que exigirRol("cliente") confirma el acceso -->
+        <main hidden>
+    <div class="contenedor">
+    <h1>Mi carrito</h1>
+    <p class="subtitulo">Revisa tus productos antes de comprar.</p>
+
+    <div id="mensaje" class="mensaje oculto" role="status"></div>
+
+    <!-- Carrito sin productos -->
+    <div id="carritoVacio" class="panel vacio oculto">
+        <h2>Tu carrito está vacío</h2>
+        <p>Agrega productos desde la tienda y aparecerán aquí.</p>
+        <a class="btn-enlace" href="../index/index.html">Ir a la tienda</a>
+        </div>
+
+    <!-- Carrito con productos -->
+    <div id="carritoContenido" class="carrito-layout oculto">
+        <ul id="listaCarrito" class="lista-carrito" aria-live="polite"></ul>
+
+        <aside class="resumen">
+            <h2>Resumen</h2>
+            <div class="resumen-fila"><span>Unidades</span><span id="resumenUnidades">0</span></div>
+            <div class="resumen-fila total"><span>Total</span><span id="resumenTotal">$0.00</span></div>
+
+            <label class="bloque">
+            <span>Método de pago</span>
+            <select id="metodoPago" class="campo"></select>
+        </label>
+
+            <button type="button" id="btnComprar" class="btn-primario" disabled>Finalizar compra</button>
+            <button type="button" id="btnVaciar" class="btn-secundario">Vaciar carrito</button>
+        </aside>
+    </div>
+
+    <!-- Compra realizada -->
+    <div id="compraExitosa" class="panel oculto">
+        <h2>¡Compra realizada!</h2>
+        <p id="textoFactura" class="subtitulo"></p>
+        <p style="margin-top: 16px;">
+        <a class="btn-enlace" href="../index/index.html">Seguir comprando</a>
+        <a class="btn-enlace claro" href="../vistaCliente/vistaCliente.html">Mi cuenta</a>
+        </p>
+    </div>
+    </div>
+</main>
+
+<script src="../api.js"></script>
+<script src="carritoDatos.js"></script>
+<script src="carrito.js"></script>
+</body>
+</html>
