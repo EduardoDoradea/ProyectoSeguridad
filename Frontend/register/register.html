@@ -1,89 +1,160 @@
+
 <!DOCTYPE html>
 <html lang="es">
 
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
   <title>Aternos — Crear cuenta</title>
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
   <link rel="stylesheet" href="register.css" />
 </head>
 
 <body>
 
-  <!-- ============================================================
-       Formulario de registro de USUARIO CLIENTE.
-       Campos según Backend/baseDatos/DAOs/usuarioDao.js:
-       nombre, email, contrasenia, telefono (el backend asigna
-       rol = "cliente" y faltará hashear la contraseña, ver su nota).
-       "confirmarContrasenia" es solo para validar en cliente.
-
-       Comunicación:
-       - POST al backend → registrarUsuarioCliente() (usuarioDao.js)
-         y detrás de "Cuenta creada" → ../login/ (ver TODO del JS).
-         SIMULADO (sin backend): valida los datos, auto-inicia
-         sesión como "cliente" y redirige a ../vistaCliente/.
-       - ../login/       → iniciar sesión
-       - ../index/       → volver a la tienda
-       ============================================================ -->
-
   <main class="auth">
-    <a class="logo" href="../index/index.html">Aternos</a>
+
+    <a class="logo" href="../index/index.html">
+      Aternos <span class="logo-marca">._.</span>
+    </a>
 
     <section class="tarjeta">
+
       <h1>Crear cuenta</h1>
-      <p class="subtitulo">Registrate como cliente para comprar en la tienda.</p>
+
+      <p class="subtitulo">
+        Registrate como cliente para comprar en la tienda.
+      </p>
 
       <div id="mensaje" class="mensaje oculto" role="alert"></div>
 
       <form id="formRegistro" novalidate>
+
         <label>
           <span>Nombre</span>
-          <input type="text" id="nombre" name="nombre" placeholder="Tu nombre" autocomplete="name" required />
+
+          <input
+            type="text"
+            id="nombre"
+            name="nombre"
+            placeholder="Tu nombre"
+            autocomplete="name"
+            required
+          />
         </label>
 
         <label>
           <span>Email</span>
-          <input type="email" id="email" name="email" placeholder="tu@email.com" autocomplete="email" required />
+
+          <input
+            type="email"
+            id="email"
+            name="email"
+            placeholder="tu@email.com"
+            autocomplete="email"
+            required
+          />
         </label>
 
         <label>
           <span>Contraseña</span>
+
           <div class="campo-pass">
-            <input type="password" id="contrasenia" name="contrasenia" placeholder="Mínimo 8 caracteres"
-              autocomplete="new-password" minlength="8" required />
-            <button type="button" id="togglePass" class="toggle-pass" aria-label="Mostrar contraseña">👁</button>
+
+            <input
+              type="password"
+              id="contrasenia"
+              name="contrasenia"
+              placeholder="Mínimo 8 caracteres"
+              autocomplete="new-password"
+              minlength="8"
+              required
+            />
+
+            <button
+              type="button"
+              id="togglePass"
+              class="toggle-pass"
+              aria-label="Mostrar contraseña"
+            >
+              👁
+            </button>
+
           </div>
         </label>
 
         <label>
           <span>Confirmar contraseña</span>
+
           <div class="campo-pass">
-            <input type="password" id="confirmar" name="confirmarContrasenia" placeholder="Repetí tu contraseña"
-              autocomplete="new-password" required />
-            <button type="button" id="toggleConfirmar" class="toggle-pass" aria-label="Mostrar contraseña">👁</button>
+
+            <input
+              type="password"
+              id="confirmar"
+              name="confirmarContrasenia"
+              placeholder="Repetí tu contraseña"
+              autocomplete="new-password"
+              required
+            />
+
+            <button
+              type="button"
+              id="toggleConfirmar"
+              class="toggle-pass"
+              aria-label="Mostrar contraseña"
+            >
+              👁
+            </button>
+
           </div>
         </label>
 
         <label>
-          <span>Teléfono <em class="opcional">(opcional)</em></span>
-          <input type="tel" id="telefono" name="telefono" placeholder="Ej: 8888-8888" autocomplete="tel"
-            inputmode="tel" maxlength="9" />
+          <span>
+            Teléfono <em class="opcional">(opcional)</em>
+          </span>
+
+          <input
+            type="tel"
+            id="telefono"
+            name="telefono"
+            placeholder="Ej: 8888-8888"
+            autocomplete="tel"
+            inputmode="tel"
+            maxlength="9"
+          />
         </label>
 
-        <button type="submit" class="btn-primario btn-full">Crear cuenta</button>
+        <button type="submit" class="btn-primario">
+          Crear cuenta
+        </button>
+
       </form>
 
       <p class="cambio-vista">
-        ¿Ya tenés cuenta? <a href="../login/login.html">Iniciá sesión</a>
+        ¿Ya tenés cuenta?
+        <a href="../login/login.html">Iniciá sesión</a>
       </p>
+
     </section>
 
-    <a class="volver" href="../index/index.html">← Volver a la tienda</a>
+    <a class="volver" href="../index/index.html">
+      ← Volver a la tienda
+    </a>
+
   </main>
+
   <script src="../api.js"></script>
   <script src="register.js"></script>
-</body>
 
+</body>
 </html>
