@@ -55,10 +55,37 @@ function mostrarPanel(idPanel, botonClicado) {
 
   if (idPanel === 'panel-usuarios') {
     cargarUsuarios();
+  } else if (idPanel === 'panel-productos') {
+    cargarProductos();
   }
 }
 
-// --- Lógica de Usuarios ---
+// ==========================================
+// INICIALIZACIÓN DEL DASHBOARD
+// ==========================================
+
+async function inicializarDashboard() {
+  pintarChipSesion();
+
+  // Cargar contador de usuarios
+  try {
+    const resUsu = await apiFetch("/usuario/usuarios");
+    document.getElementById("conteoUsuarios").textContent = resUsu.usuarios.length;
+  } catch (error) { console.error(error); }
+
+  // Cargar contador de productos
+  try {
+    const resProd = await apiFetch("/producto/productos");
+    document.getElementById("conteoProductos").textContent = resProd.productos.length;
+  } catch (error) { console.error(error); }
+}
+
+// Ejecutar al cargar la página
+inicializarDashboard();
+
+// ==========================================
+// LÓGICA DE USUARIOS
+// ==========================================
 
 async function cargarUsuarios() {
   const listaUsuarios = document.getElementById("listaUsuarios");
@@ -119,49 +146,112 @@ async function eliminarUsuario(email) {
   }
 }
 
+// Opciones visuales para botones pendientes del backend
+
+function buscarUsuarioVisual() {
+  const inputBuscar = document.getElementById("inputBuscarUsuario");
+  const email = inputBuscar.value.trim();
+  if (!email) {
+    alert("Por favor, ingresa un correo para buscar.");
+    return;
+  }
+  alert(`[Modo Visual] Aquí se filtrará la tabla para mostrar únicamente al usuario con el correo: ${email}.\n(Disponible cuando se ajuste la ruta en el backend).`);
+  inputBuscar.value = "";
+}
+
 function editarUsuarioVisual(email) {
   alert(`[Modo Visual] Aquí se abrirá el formulario para editar los datos del usuario: ${email}.\n(Disponible cuando se cree la ruta en el backend).`);
 }
 
-function buscarUsuarioVisual() {
-    const inputBuscar = document.getElementById("inputBuscarUsuario");
-    const email = inputBuscar.value.trim();
-    
-    if (!email) {
-        alert("Por favor, ingresa un correo para buscar.");
-        return;
-    }
-
-    alert(`[Simulación Buscar]\nAquí se filtrará la tabla para mostrar únicamente al usuario con el correo:\n${email}\n\n(Disponible cuando se ajuste la ruta en el backend).`);
-    
-    inputBuscar.value = "";
-}
-
 function abrirModalNuevoUsuario() {
-  const nombre = prompt("Ingrese el nombre del nuevo usuario:");
-  if (!nombre) return;
-  const email = prompt("Ingrese el correo electrónico:");
-  if (!email) return;
-  const contrasenia = prompt("Ingrese la contraseña temporal:");
-  if (!contrasenia) return;
-  const rol = prompt("Ingrese el rol (admin / vendedor / comprador):", "comprador");
-  if (!rol) return;
-
-  alert(`[Simulación Admin]\nUsuario a crear:\n- Nombre: ${nombre}\n- Email: ${email}\n- Rol: ${rol}\n\nDisponible cuando se cree la ruta de creacion de usuarios por el admin en el backend`);
+  alert(`[Modo Visual] Aquí se abrirá el formulario para crear un nuevo usuario con un rol específico.\n(Disponible cuando se cree la ruta en el backend).`);
 }
 
-async function inicializarDashboard() {
-    pintarChipSesion();
-    
-    try {
-        const respuesta = await apiFetch("/usuario/usuarios");
-        const usuarios = respuesta.usuarios;
-        
-        document.getElementById("conteoUsuarios").textContent = usuarios.length;
-    } catch (error) {
-        console.error("No se pudieron cargar los usuarios al iniciar:", error);
+// ==========================================
+// LÓGICA DE PRODUCTOS
+// ==========================================
+
+async function cargarProductos() {
+  const listaProductos = document.getElementById("listaAdminProductos");
+  const conteoProductos = document.getElementById("conteoProductos");
+
+  listaProductos.innerHTML = `<div class="vacio"><p>Cargando inventario...</p></div>`;
+
+  try {
+    const respuesta = await apiFetch("/producto/productos");
+    const productos = respuesta.productos;
+
+    conteoProductos.textContent = productos.length;
+
+    if (productos.length === 0) {
+      listaProductos.innerHTML = `<div class="vacio"><p>No hay productos publicados en la tienda.</p></div>`;
+      return;
     }
+
+    listaProductos.innerHTML = "";
+    productos.forEach(prod => {
+      const item = document.createElement('div');
+      item.className = 'item';
+
+      const id = prod.idProducto
+
+      item.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <img src="${escapeHtml(prod.imagen)}" alt="img" style="width: 45px; height: 45px; object-fit: cover; border-radius: 6px; border: 1px solid var(--borde);">
+                    <div>
+                        <div class="item-nombre">${escapeHtml(prod.nombre)}</div>
+                        <div class="item-detalle" style="text-align: left;">Stock: ${escapeHtml(prod.stock)} • $${escapeHtml(prod.precio)}</div>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                    <button class="btn-salir" style="background: var(--primario); color: white; border: none; padding: 5px 10px;" onclick="editarProductoVisual('${id}')">Editar</button>
+                    <button class="btn-salir btn-peligro" onclick="eliminarProducto('${id}')">Eliminar</button>
+                </div>
+            `;
+      listaProductos.appendChild(item);
+    });
+
+  } catch (error) {
+    console.error("Error cargando productos:", error);
+    listaProductos.innerHTML = `<div class="vacio"><p style="color: var(--peligro);">Error al cargar los productos. Revisa la consola.</p></div>`;
+  }
 }
 
-// Ejecutar al cargar la página
-inicializarDashboard();
+async function eliminarProducto(idProducto) {
+  if (!confirm(`¿Estás seguro de que deseas eliminar el producto #${idProducto}?`)) {
+    return;
+  }
+
+  try {
+    await apiFetch(`/producto/eliminarProducto/${idProducto}`, {
+      method: "DELETE"
+    });
+
+    cargarProductos();
+
+  } catch (error) {
+    console.error("Error al eliminar:", error);
+    alert(`Error: ${error.message}`);
+  }
+}
+
+// Opciones visuales para botones pendientes del backend
+
+function buscarProductoVisual() {
+  const inputBuscar = document.getElementById("inputBuscarProducto");
+  const query = inputBuscar.value.trim();
+  if (!query) {
+    alert("Por favor, ingresa un producto para buscar.");
+    return;
+  }
+  alert(`[Modo Visual] Aquí se buscará y mostrará el producto: ${query}.\n(Disponible cuando se cree la ruta en el backend).`);
+  inputBuscar.value = "";
+}
+
+function editarProductoVisual(idProducto) {
+  alert(`[Modo Visual] Aquí se abrirá el formulario para editar el producto con ID: ${idProducto}.\n(Disponible cuando se cree la ruta en el backend).`);
+}
+
+function abrirModalNuevoProducto() {
+  alert(`[Modo Visual] Aquí se abrirá el formulario para registrar un nuevo producto en el inventario.\n(Disponible cuando se cree la ruta en el backend).`);
+}
