@@ -113,7 +113,7 @@ export const buscarUsuario = async (correoUsuario) => {
         telefono, 
         rol
         FROM usuario
-        WHERE WHERE SPLIT_PART(email, '@', 1) = $1`;
+        WHERE SPLIT_PART(email, '@', 1) = $1`;
 
         const values = [email];
 
