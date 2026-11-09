@@ -1,6 +1,5 @@
 import { Router } from "express";
-import { verificarToken } from '../middleware/jwt.js';
-import  { upload }  from '../middleware/multer.js';
+import { verificarToken } from '../middleware/jwt.js'
 import * as controladorProducto from "../controladores/productoControlador.js";
 
 const router = Router();
@@ -8,8 +7,11 @@ const router = Router();
 // Rutas para Producto
 router.get('/productos', controladorProducto.getProductos);
 
-// Rutas para el administrador y metodos CRUD de productos
+// Rutas del Vendedor
+router.get('/productosVendedor', verificarToken, controladorProducto.getProductosVendedor); 
+
+// Rutas para el administrador metodos CRUD de productos
 router.delete('/eliminarProducto/:idProducto', verificarToken, controladorProducto.deleteProducto);
-router.post('/insertarProducto', verificarToken, upload.single('imagenProducto'), controladorProducto.postProducto);
+router.post('/insertarProducto', verificarToken, controladorProducto.postProducto);
 
 export default router;

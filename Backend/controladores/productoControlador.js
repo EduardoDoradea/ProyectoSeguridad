@@ -20,6 +20,33 @@ export const getProductos = async (req, res) => {
     }
 }
 
+export const getProductosVendedor = async (req, res) => {
+    try {
+        if (req.user.rol !== "vendedor") {
+            return res.status(403).json({ error: "No tienes acceso para eliminar el producto." });
+        }
+        console.log("--- DEBUG MOSTRAR PRODUCTOS VENDEDOR ---");
+
+        const idVendedor = req.user.id;
+
+        const productos = await productoDao.mostrarProductosVendedor(idVendedor);
+
+        const productosConUrl = productos.map(producto => ({
+            ...producto,
+            imagen: `http://localhost:3000/uploads/${producto.imagen}`
+        }));
+
+        res.status(200).json({
+            mensaje: "Productos encontrados exitosamente.",
+            productos: productosConUrl
+        });
+
+    } catch (error) {
+        console.error("Error en encontrar productos del vendedor:", error);
+        res.status(500).json({ error: "No se pudo encontrar los productos." });
+    }
+}
+
 export const deleteProducto = async (req, res) => {
     try {
         if (req.user.rol !== "admin") {
@@ -50,14 +77,14 @@ export const postProducto = async (req, res) => {
             return res.status(403).json({ error: "No tienes acceso para eliminar el producto." });
         }
         console.log("--- DEBUG INSERTAR PRODUCTO ---");
-        
-        console.log("Datos del texto (req.body):", req.body); 
+
+        console.log("Datos del texto (req.body):", req.body);
         console.log("Datos de la imagen (req.file):", req.file);
 
         if (!req.file) {
             return res.status(400).json({ message: "La imagen es obligatoria y debe ser PNG o JPG." });
         }
-        
+
         const registroProducto = {
             nombre: req.body.nombre,
             descripcion: req.body.descripcion,
