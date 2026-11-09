@@ -2,7 +2,7 @@ import { pool } from "../configSQL.js";
 
 // Consultas de SQL a la Base de datos de login y register de los usuarios en la pag web 
 
-// REGISTRO DE USUARIO CLIENTE/COMPRADOR
+// REGISTRO DE USUARIO CLIENTE/COMPRADOR AUTH
 
 export const registrarUsuarioCliente = async (registroCliente) => {
     try {
@@ -33,12 +33,10 @@ export const inicioSesionCliente = async (sesionCliente) => {
         const { email } = sesionCliente;
 
         const query = `
-        SELECT nombre, email, contrasenia, rol
+        SELECT "idUsuario", nombre, email, contrasenia, rol
         FROM usuario
         WHERE email = $1
         `;
-        // EN EL CONTROLADOR REALIZAR LA RESPECTIVA VERIFICACION 
-        // POR MEDIO DEL HASH DE LA CONTRASENIA
 
         const values = [email];
 
@@ -51,7 +49,6 @@ export const inicioSesionCliente = async (sesionCliente) => {
 
         console.log("Usuario encontrado en la BD. Listo para verificar credenciales.");
 
-        // ESTO NO ESTA HASHEADO COMPRUEBA LA CONTRASENIA EN TEXTO PLANO BASICAMENTE
         return resultado.rows[0];
 
     } catch (error) {
@@ -116,7 +113,7 @@ export const buscarUsuario = async (correoUsuario) => {
         telefono, 
         rol
         FROM usuario
-        WHERE email = $1`;
+        WHERE WHERE SPLIT_PART(email, '@', 1) = $1`;
 
         const values = [email];
 

@@ -74,3 +74,31 @@ export const eliminarProducto = async (idProductoEliminar) => {
         throw error;
     }
 }
+
+// FUNCION PARA EXTRAER LOS PRODUCTOS DE UN VENDEDOR EN ESPECIFICO
+export const mostrarProductosVendedor = async (idVendedor) => {
+    try {
+        const query = `
+            SELECT 
+                p."idProducto",
+                p.nombre, 
+                p.descripcion,
+                p.stock, 
+                p.precio, 
+                p.imagen, 
+                p."idVendedor"
+            FROM producto AS p
+            WHERE p."idVendedor" = $1
+        `;
+
+        const values = [idVendedor];
+
+        const resultado = await pool.query(query, values);
+
+        return resultado.rows;
+
+    } catch (error) {
+        console.error("Error al obtener los productos del vendedor en la base de datos:", error);
+        throw error;
+    }
+}

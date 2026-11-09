@@ -1,6 +1,6 @@
 import * as usuarioDao from "../baseDatos/DAOs/usuarioDao.js";
 import jwt from "jsonwebtoken";
-import {hashPassword, comparePassword } from "../utils/hash.js";
+import { hashPassword, comparePassword } from "../utils/hash.js";
 
 // CONTROLADOR DE REGISTRO E INICIO DE SESION DEL CLIENTE 
 
@@ -52,9 +52,9 @@ export const inicioSesionCliente = async (req, res) => {
 
             //creacion del token con el email y el rol 
             const jsonWebToken = jwt.sign(
-                { email: clienteEncontrado.email, rol: clienteEncontrado.rol },
+                { idUsuario: clienteEncontrado.idUsuario, email: clienteEncontrado.email, rol: clienteEncontrado.rol },
                 process.env.JWT_SECRET,
-                { expiresIn: "8h" }
+                { expiresIn: "1h" }
             );
 
             return res.status(200).json({
