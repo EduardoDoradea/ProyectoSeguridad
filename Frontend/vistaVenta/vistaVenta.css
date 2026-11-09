@@ -264,3 +264,23 @@ input:focus, textarea:focus {
   .nav { order: 3; width: 100%; flex-wrap: wrap; }
   .fila { flex-direction: column; }
 }
+
+.item-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.producto-miniatura {
+  width: 55px;
+  height: 55px;
+  object-fit: cover;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+.item-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
