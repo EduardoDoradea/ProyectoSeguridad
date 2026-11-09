@@ -12,13 +12,19 @@ try {
 }
 
 function sesionEsCliente() {
-  try {
-    const sesion = JSON.parse(localStorage.getItem("aternos_sesion") || "null");
-    return !!sesion && (sesion.rol === "cliente" || sesion.rol === "comprador");
-  } catch {
-    return false;
-  }
+    try {
+        const sesion = JSON.parse(localStorage.getItem("aternos_sesion") || "null");
+
+        return !!sesion &&
+            sesion.rol?.toLowerCase() === "comprador" ||
+            !!sesion &&
+            sesion.rol?.toLowerCase() === "cliente";
+
+    } catch {
+        return false;
+    }
 }
+
 
 function claveCarrito() {
     const id = idUsuarioDeSesion();
