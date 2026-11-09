@@ -33,7 +33,7 @@ export const insertarProducto = async (datosProducto) => {
         const { nombre, descripcion, stock, precio, imagen, idVendedor } = datosProducto;
 
         const query = `
-            INSERT INTO producto (nombre, descripcion, stock, precio, imagen, idVendedor) 
+            INSERT INTO producto (nombre, descripcion, stock, precio, imagen, "idVendedor") 
             VALUES ($1, $2, $3, $4, $5, $6) 
             RETURNING *;
         `;
