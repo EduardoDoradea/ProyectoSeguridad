@@ -22,13 +22,28 @@ function cerrarSesion() {
 
 function pintarChipSesion() {
   const contenedor = document.getElementById("chipSesion");
-  if (!contenedor) return;
+  const btnCarrito = document.getElementById("navBtnCarrito"); 
   const sesion = obtenerSesion();
-  contenedor.innerHTML = sesion
-    ? `<span class="chip-sesion"><strong>${escapeHtml(sesion.nombre)}</strong>
-         <span class="rol">${escapeHtml(sesion.rol)}</span></span>
-       <button class="btn-salir" onclick="cerrarSesion()">Salir</button>`
-    : `<a class="nav-link" href="../login/login.html">Iniciar sesión</a>`;
+
+  if (sesion) {
+    if (contenedor) {
+      contenedor.innerHTML = `
+        <span class="chip-sesion">
+          <strong>${escapeHtml(sesion.nombre)}</strong>
+          <span class="rol">${escapeHtml(sesion.rol.toUpperCase())}</span>
+        </span>
+        <button class="btn-salir" onclick="cerrarSesion()">Salir</button>
+      `;
+    }
+
+    if (sesion.rol.toLowerCase() === "comprador" || sesion.rol === "cliente") {
+      if (btnCarrito) btnCarrito.style.display = "inline-block";
+    }
+  } else {
+    if (contenedor) {
+      contenedor.innerHTML = `<a class="nav-link" href="../login/login.html">Iniciar sesión</a>`;
+    }
+  }
 }
 
 function escapeHtml(texto) {
@@ -40,7 +55,9 @@ function escapeHtml(texto) {
 function iniciar() {
   const sesion = obtenerSesion();
   const saludo = document.getElementById("saludo");
-  saludo.textContent = sesion ? `¡Hola, ${sesion.nombre}!` : "Mi cuenta";
+  if (saludo) {
+      saludo.textContent = sesion ? `¡Hola, ${sesion.nombre}!` : "Mi cuenta";
+  }
   pintarChipSesion();
 }
 

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Aternos — Vista admin</title>
+  <title>Aternos — Dashboard</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="vistaAdmin.css" />
@@ -11,10 +11,7 @@
 <body>
 
   <!-- ============================================================
-       VISTA ADMIN — comunicación:
-       - requiere sesión con rol "admin" (si no, ../login/)
-       - datos a mostrar con backend: usuarios (usuarioDao.js),
-         productos (productoDao.js) y facturas (facturaDao.js)
+       VISTA ADMIN — Dashboard Principal
        ============================================================ -->
 
   <header class="topbar">
@@ -32,41 +29,57 @@
 
   <main>
     <div class="contenedor">
-      <h1>Administración</h1>
-      <p class="subtitulo">Resumen general del sistema.</p>
+      <h1>Dashboard de Administración</h1>
+      <p class="subtitulo">Resumen general del sistema y accesos rápidos.</p>
 
       <div id="avisoAcceso" class="mensaje mensaje-info oculto"></div>
 
-      <!-- Resumen provisional: lectura directa de los datos simulados -->
-      <section class="panel">
-        <h2 style="font-size: 17px; margin: 0 0 12px;">Estado actual (modo simulado)</h2>
-        <ul class="lista">
-          <li class="item">
-            <div class="item-info">
-              <span class="item-nombre">Productos publicados</span>
-              <span class="item-detalle">clave "aternos_productos"</span>
-            </div>
-            <span id="conteoProductos" class="item-detalle">…</span>
-          </li>
-          <li class="item">
-            <div class="item-info">
-              <span class="item-nombre">Sesión activa</span>
-              <span class="item-detalle">quién está mirando este panel</span>
-            </div>
-            <span id="sesionActual" class="item-detalle">…</span>
-          </li>
-        </ul>
+      <!-- Tarjetas de resumen en 3 columnas -->
+      <section class="dashboard-grid">
+        
+        <!-- Tarjeta Usuarios -->
+        <div class="card-resumen">
+          <div class="card-header">
+            <h3>Usuarios</h3>
+          </div>
+          <div class="card-body">
+            <p class="card-dato">--</p>
+            <p class="card-desc">Registrados en el sistema</p>
+            <!-- Enlace preparado para la futura vista de usuarios -->
+            <a href="vistaUsuarios.html" class="btn-gestionar">Ir a Gestión de Usuarios</a>
+          </div>
+        </div>
+
+        <!-- Tarjeta Productos -->
+        <div class="card-resumen">
+          <div class="card-header">
+            <h3>Productos</h3>
+          </div>
+          <div class="card-body">
+            <p id="conteoProductos" class="card-dato">0</p>
+            <p class="card-desc">Publicados en tienda</p>
+            <!-- Enlace preparado para la futura vista de productos -->
+            <a href="vistaProductos.html" class="btn-gestionar">Ir a Gestión de Productos</a>
+          </div>
+        </div>
+
+        <!-- Tarjeta Facturas -->
+        <div class="card-resumen">
+          <div class="card-header">
+            <h3>Facturas</h3>
+          </div>
+          <div class="card-body">
+            <p class="card-dato">--</p>
+            <p class="card-desc">Transacciones procesadas</p>
+            <!-- Enlace preparado para la futura vista de facturas -->
+            <a href="vistaFacturas.html" class="btn-gestionar">Ir a Historial de Facturas</a>
+          </div>
+        </div>
       </section>
 
-      <!-- Se llena cuando que exista el backend (usuarioDao/facturaDao) -->
-      <div class="panel" style="margin-top: 20px;">
-        <div class="vacio">
-          <h2>Gestión de usuarios y facturas pendiente</h2>
-          <p>Cuando conectemos el backend, acá se van a listar usuarios, facturas y logs.</p>
-        </div>
-      </div>
     </div>
   </main>
+  
   <script src="../api.js"></script>
   <script src="vistaAdmin.js"></script>
 </body>
