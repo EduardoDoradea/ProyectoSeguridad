@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,6 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="vistaAdmin.css" />
 </head>
+
 <body>
 
   <!-- ============================================================
@@ -36,21 +38,17 @@
 
       <!-- Tarjetas de resumen en 3 columnas -->
       <section class="dashboard-grid">
-        
-        <!-- Tarjeta Usuarios -->
         <div class="card-resumen">
           <div class="card-header">
             <h3>Usuarios</h3>
           </div>
           <div class="card-body">
-            <p class="card-dato">--</p>
+            <p id="conteoUsuarios" class="card-dato">0</p>
             <p class="card-desc">Registrados en el sistema</p>
-            <!-- Enlace preparado para la futura vista de usuarios -->
-            <a href="vistaUsuarios.html" class="btn-gestionar">Ir a Gestión de Usuarios</a>
+            <button onclick="mostrarPanel('panel-usuarios', this)" class="btn-gestionar">Ver Usuarios</button>
           </div>
         </div>
 
-        <!-- Tarjeta Productos -->
         <div class="card-resumen">
           <div class="card-header">
             <h3>Productos</h3>
@@ -58,29 +56,69 @@
           <div class="card-body">
             <p id="conteoProductos" class="card-dato">0</p>
             <p class="card-desc">Publicados en tienda</p>
-            <!-- Enlace preparado para la futura vista de productos -->
-            <a href="vistaProductos.html" class="btn-gestionar">Ir a Gestión de Productos</a>
+            <button onclick="mostrarPanel('panel-productos', this)" class="btn-gestionar">Ver Productos</button>
           </div>
         </div>
 
-        <!-- Tarjeta Facturas -->
         <div class="card-resumen">
           <div class="card-header">
             <h3>Facturas</h3>
           </div>
           <div class="card-body">
-            <p class="card-dato">--</p>
+            <p id="conteoFacturas" class="card-dato">0</p>
             <p class="card-desc">Transacciones procesadas</p>
-            <!-- Enlace preparado para la futura vista de facturas -->
-            <a href="vistaFacturas.html" class="btn-gestionar">Ir a Historial de Facturas</a>
+            <button onclick="mostrarPanel('panel-facturas', this)" class="btn-gestionar">Ver Facturas</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Paneles de Información (Ocultos por defecto) -->
+      <section id="panel-usuarios" class="panel dashboard-panel oculto">
+        <div class="panel-header header-busqueda">
+          <h2>Gestión de Usuarios</h2>
+          <div class="acciones-busqueda">
+            <!-- Barra de búsqueda limpia -->
+            <input type="email" id="inputBuscarUsuario" placeholder="Buscar por correo exacto..." class="input-busqueda">
+            <button class="btn-secundario" onclick="buscarUsuarioVisual()">Buscar</button>
+            <button class="btn-secundario" onclick="cargarUsuarios()">Ver Todos</button>
+            
+            <button class="btn-primario" onclick="abrirModalNuevoUsuario()">+ Nuevo Usuario</button>
+          </div>
+        </div>
+        <div id="listaUsuarios" class="lista">
+          <div class="vacio">
+            <p>Aquí se cargará la lista de usuarios desde el backend.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="panel-productos" class="panel dashboard-panel oculto">
+        <div class="panel-header">
+          <h2>Gestión de Productos</h2>
+        </div>
+        <div id="listaAdminProductos" class="lista">
+          <div class="vacio">
+            <p>Aquí se cargará el inventario total.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="panel-facturas" class="panel dashboard-panel oculto">
+        <div class="panel-header">
+          <h2>Historial de Facturas</h2>
+        </div>
+        <div id="listaFacturas" class="lista">
+          <div class="vacio">
+            <p>Aquí se mostrarán las transacciones de ventas.</p>
           </div>
         </div>
       </section>
 
     </div>
   </main>
-  
+
   <script src="../api.js"></script>
   <script src="vistaAdmin.js"></script>
 </body>
+
 </html>
