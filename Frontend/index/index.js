@@ -64,7 +64,16 @@ function pintarProductos() {
   productos.forEach((p) => grilla.appendChild(crearTarjeta(p)));
 }
 
-function crearTarjeta({ idProducto, nombre, descripcion, stock, precio, imagen }) {
+
+function crearTarjeta({
+  idProducto,
+  nombre,
+  descripcion,
+  stock,
+  precio,
+  imagen,
+  carnet_vendedor
+}) {
   const tarjeta = document.createElement("article");
   tarjeta.className = "producto";
 
@@ -72,6 +81,7 @@ function crearTarjeta({ idProducto, nombre, descripcion, stock, precio, imagen }
   const claseStock = agotado ? "stock-agotado"
                    : Number(stock) <= 5 ? "stock-bajo"
                    : "stock-disponible";
+
   const textoStock = agotado ? "Agotado"
                    : Number(stock) <= 5 ? `¡Solo ${stock}!`
                    : `Stock: ${stock}`;
@@ -84,32 +94,60 @@ function crearTarjeta({ idProducto, nombre, descripcion, stock, precio, imagen }
                   {className:'producto-imagen-placeholder', textContent:'Sin imagen'}))">`
         : `<div class="producto-imagen-placeholder">Sin imagen</div>`}
     </div>
+
     <div class="producto-cuerpo">
       <h3 class="producto-nombre">${escapeHtml(nombre)}</h3>
       <p class="producto-descripcion">${escapeHtml(descripcion)}</p>
+
+      <p class="producto-vendedor">
+        Vendedor: ${escapeHtml(carnet_vendedor || "Vendedor")}
+      </p>
+
       <div class="producto-datos">
         <span class="stock ${claseStock}">${textoStock}</span>
         <span class="producto-precio">${formatearPrecio(precio)}</span>
       </div>
     </div>`;
-    if (sesionEsCliente() && !agotado) {
+
+  if (sesionEsCliente() && !agotado) {
     const boton = document.createElement("button");
     boton.type = "button";
     boton.className = "btn-agregar";
     boton.textContent = "Agregar al carrito";
+
     boton.addEventListener("click", () => {
-      const resultado = agregarAlCarrito({ idProducto, nombre, precio, imagen, stock });
-      boton.textContent = resultado.ok ? "¡Agregado! ✓" : `Máximo disponible: ${resultado.maximo}`;
+      const resultado = agregarAlCarrito({
+        idProducto,
+        nombre,
+        precio,
+        imagen,
+        stock
+      });
+
+      boton.textContent = resultado.ok
+        ? "¡Agregado! ✓"
+        : `Máximo disponible: ${resultado.maximo}`;
+
       actualizarContadorCarrito();
-      setTimeout(() => { boton.textContent = "Agregar al carrito"; }, 1500);
+
+      setTimeout(() => {
+        boton.textContent = "Agregar al carrito";
+      }, 1500);
     });
+
     tarjeta.querySelector(".producto-cuerpo").appendChild(boton);
   }
+
   return tarjeta;
 }
 
+
 function formatearPrecio(precio) {
   return `$${Number(precio).toFixed(2)}`;
+}
+
+function obtenerNombreCorreo(correo) {
+  return correo ? correo.split("@")[0] : "Vendedor";
 }
 
 function escapeHtml(texto) {
