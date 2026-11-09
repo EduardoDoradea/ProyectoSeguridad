@@ -72,7 +72,9 @@
         </div>
       </section>
 
-      <!-- Paneles de Información (Ocultos por defecto) -->
+      <!-- Paneles de información (Ocultos por defecto) -->
+
+      <!-- Panel de usuarios -->
       <section id="panel-usuarios" class="panel dashboard-panel oculto">
         <div class="panel-header header-busqueda">
           <h2>Gestión de usuarios</h2>
@@ -93,6 +95,7 @@
         </div>
       </section>
 
+      <!-- Panel de productos -->
       <section id="panel-productos" class="panel dashboard-panel oculto">
         <div class="panel-header header-busqueda">
           <h2>Gestión de productos</h2>
@@ -112,13 +115,22 @@
         </div>
       </section>
 
+      <!-- Panel de facturas -->
       <section id="panel-facturas" class="panel dashboard-panel oculto">
-        <div class="panel-header">
-          <h2>Historial de facturas</h2>
+        <div class="panel-header header-busqueda">
+          <h2>Gestión de facturas</h2>
+          <div class="acciones-busqueda">
+            <div class="grupo-buscar">
+              <input type="text" id="inputBuscarFactura" placeholder="Buscar por ID de factura..."
+                class="input-busqueda">
+              <button class="btn-secundario" onclick="buscarFacturaVisual()">Buscar</button>
+              <button class="btn-secundario" onclick="cargarFacturas()">Ver todas</button>
+            </div>
+          </div>
         </div>
-        <div id="listaFacturas" class="lista">
+        <div id="listaAdminFacturas" class="lista">
           <div class="vacio">
-            <p>Aquí se mostrarán las transacciones de ventas.</p>
+            <p>Aquí se cargarán las transacciones procesadas.</p>
           </div>
         </div>
       </section>
@@ -128,6 +140,18 @@
 
   <script src="../api.js"></script>
   <script src="vistaAdmin.js"></script>
+
+  <!-- Modal para detalle de factura -->
+  <div id="modalFactura" class="modal oculto">
+    <div class="modal-contenido">
+      <div class="modal-header">
+        <h2>Detalle de la Factura</h2>
+        <button class="btn-cerrar" onclick="cerrarModalFactura()">Cerrar</button>
+      </div>
+      <div id="modalCuerpoFactura" class="modal-body">
+      </div>
+    </div>
+  </div>
 </body>
 
 </html>

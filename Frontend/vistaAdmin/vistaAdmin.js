@@ -57,6 +57,8 @@ function mostrarPanel(idPanel, botonClicado) {
     cargarUsuarios();
   } else if (idPanel === 'panel-productos') {
     cargarProductos();
+  } else if (idPanel === 'panel-facturas') {
+    cargarFacturas();
   }
 }
 
@@ -254,4 +256,122 @@ function editarProductoVisual(idProducto) {
 
 function abrirModalNuevoProducto() {
   alert(`[Modo Visual] Aquí se abrirá el formulario para registrar un nuevo producto en el inventario.\n(Disponible cuando se cree la ruta en el backend).`);
+}
+
+// ==========================================
+// LÓGICA DE FACTURAS
+// ==========================================
+
+async function cargarFacturas() {
+  const listaFacturas = document.getElementById("listaAdminFacturas");
+
+  listaFacturas.innerHTML = `<div class="vacio"><p>Intentando cargar facturas...</p></div>`;
+
+  try {
+    // Esta ruta AÚN NO EXISTE en el backend. Dará un error 404, y caerá al catch.
+    const respuesta = await apiFetch("/factura/facturas");
+
+  } catch (error) {
+    console.error("Error cargando facturas (Ruta no existe aún):", error);
+    listaFacturas.innerHTML = `
+      <div class="vacio">
+        <p style="color: var(--peligro); font-weight: bold;">[Modo Visual]</p>
+        <p>Aquí se cargará la lista de todas las facturas procesadas.</p>
+        <p style="font-size: 12px; margin-top: 10px;">(Disponible cuando se cree la ruta en el backend).</p>
+      </div>
+    `;
+  }
+}
+
+async function buscarFacturaVisual() {
+  const inputBuscar = document.getElementById("inputBuscarFactura");
+  const id = inputBuscar.value.trim();
+  if (!id) {
+    alert("Por favor, ingresa un ID de factura para buscar.");
+    return;
+  }
+
+  const listaFacturas = document.getElementById("listaAdminFacturas");
+  listaFacturas.innerHTML = `<div class="vacio"><p>Buscando factura #${id}...</p></div>`;
+
+  try {
+    const respuesta = await apiFetch(`/factura/${id}`);
+    const data = respuesta.resultado;
+
+    const fac = data.factura || data;
+
+    listaFacturas.innerHTML = "";
+    const item = document.createElement('div');
+    item.className = 'item';
+
+    const datosFacturaStr = encodeURIComponent(JSON.stringify(data));
+
+    item.innerHTML = `
+        <div>
+            <div class="item-nombre">Factura #${escapeHtml(fac.idFactura)}</div>
+            <div class="item-detalle">Total: $${escapeHtml(fac.totalPagar)} • Cliente ID: ${escapeHtml(fac.FK_idUsuario || fac.fk_idusuario)}</div>
+        </div>
+        <div style="display: flex; gap: 8px;">
+            <button class="btn-salir" style="background: var(--primario); color: white; border: none; padding: 5px 10px;" onclick="abrirModalFactura('${datosFacturaStr}')">Ver detalles</button>
+        </div>
+    `;
+    listaFacturas.appendChild(item);
+    inputBuscar.value = "";
+
+  } catch (error) {
+    console.error("Error al buscar factura:", error);
+    listaFacturas.innerHTML = `<div class="vacio"><p style="color: var(--peligro);">No se encontró la factura #${id} o no tienes permisos (Error 404/403).</p></div>`;
+  }
+}
+
+// Funciones para manejar el Modal
+function abrirModalFactura(datosStr) {
+  const data = JSON.parse(decodeURIComponent(datosStr));
+  const fac = data.factura || data;
+  const detalles = data.detalles || [];
+
+  const cuerpo = document.getElementById("modalCuerpoFactura");
+
+  let html = `
+    <div style="margin-bottom: 15px; font-size: 14px; line-height: 1.5;">
+      <p><strong>Cliente:</strong> ${escapeHtml(fac.nombreCliente)} (${escapeHtml(fac.emailCliente)})</p>
+      <p><strong>Fecha de compra:</strong> ${new Date(fac.fecha).toLocaleString()}</p>
+      <p><strong>Método de pago:</strong> ${escapeHtml(fac.metodoPago)}</p>
+      <p><strong>Total pagado:</strong> <span style="color: var(--primario); font-weight: bold;">$${escapeHtml(fac.totalPagar)}</span></p>
+    </div>
+
+    <h3 style="font-size: 16px; margin-bottom: 8px; border-bottom: 1px solid var(--borde); padding-bottom: 4px;">Productos comprados</h3>
+    
+    <table class="tabla-detalles">
+      <thead>
+        <tr>
+          <th>Producto</th>
+          <th>Cant</th>
+          <th>Subtotal</th>
+        </tr>
+      </thead>
+      <tbody>
+  `;
+
+  if (detalles.length > 0) {
+    detalles.forEach(d => {
+      html += `
+          <tr>
+            <td>${escapeHtml(d.nombreProducto)}</td>
+            <td>${escapeHtml(d.cantidadProducto)}</td>
+            <td>$${escapeHtml(d.precioProducto)}</td>
+          </tr>
+        `;
+    });
+  } else {
+    html += `<tr><td colspan="3">No hay detalles registrados para esta factura.</td></tr>`;
+  }
+
+  html += `</tbody></table>`;
+
+  cuerpo.innerHTML = html;
+  document.getElementById("modalFactura").classList.remove("oculto");
+}
+function cerrarModalFactura() {
+  document.getElementById("modalFactura").classList.add("oculto");
 }
