@@ -1,5 +1,6 @@
 import * as productoDao from "../baseDatos/DAOs/productoDao.js";
 
+
 export const getProductos = async (req, res) => {
     try {
 
