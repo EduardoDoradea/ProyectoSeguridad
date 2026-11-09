@@ -64,7 +64,7 @@ function pintarProductos() {
   productos.forEach((p) => grilla.appendChild(crearTarjeta(p)));
 }
 
-function crearTarjeta({ nombre, descripcion, stock, precio, imagen }) {
+function crearTarjeta({ idProducto, nombre, descripcion, stock, precio, imagen }) {
   const tarjeta = document.createElement("article");
   tarjeta.className = "producto";
 
@@ -92,6 +92,19 @@ function crearTarjeta({ nombre, descripcion, stock, precio, imagen }) {
         <span class="producto-precio">${formatearPrecio(precio)}</span>
       </div>
     </div>`;
+    if (sesionEsCliente() && !agotado) {
+    const boton = document.createElement("button");
+    boton.type = "button";
+    boton.className = "btn-agregar";
+    boton.textContent = "Agregar al carrito";
+    boton.addEventListener("click", () => {
+      const resultado = agregarAlCarrito({ idProducto, nombre, precio, imagen, stock });
+      boton.textContent = resultado.ok ? "¡Agregado! ✓" : `Máximo disponible: ${resultado.maximo}`;
+      actualizarContadorCarrito();
+      setTimeout(() => { boton.textContent = "Agregar al carrito"; }, 1500);
+    });
+    tarjeta.querySelector(".producto-cuerpo").appendChild(boton);
+  }
   return tarjeta;
 }
 
@@ -131,6 +144,7 @@ function escapeHtml(texto) {
   if (sesion.rol.toLowerCase() === "comprador" || sesion.rol === "cliente") {
     if (btnCuenta) btnCuenta.style.display = "inline-block";
     if (btnCarrito) btnCarrito.style.display = "inline-block"; // Encendemos el carrito
+      actualizarContadorCarrito();
   } 
   else if (sesion.rol === "admin") {
     if (btnAdmin) btnAdmin.style.display = "inline-block";
