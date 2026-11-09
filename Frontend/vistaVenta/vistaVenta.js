@@ -130,23 +130,33 @@ async function pintarMisProductos() {
       const item = document.createElement("li");
       item.className = "item";
 
-      item.innerHTML = `
-        <div class="item-info">
-          <span class="item-nombre">${escapeHtml(p.nombre)}</span>
-          <span class="item-detalle">
-            Stock: ${escapeHtml(p.stock)} ·
-            $${Number(p.precio).toFixed(2)}
-          </span>
-        </div>
-        <div class="acciones">
-          <button
-            type="button"
-            class="btn-mini peligrozo"
-            aria-label="Eliminar ${escapeHtml(p.nombre)}">
-            Eliminar
-          </button>
-        </div>
-      `;
+   item.innerHTML = `
+  <div class="item-info">
+    <img
+      class="producto-miniatura"
+      src="${escapeHtml(p.imagen || "")}"
+      alt="${escapeHtml(p.nombre)}"
+      onerror="this.style.display='none'"
+    />
+
+    <div class="item-texto">
+      <span class="item-nombre">${escapeHtml(p.nombre)}</span>
+      <span class="item-detalle">
+        Stock: ${escapeHtml(p.stock)} ·
+        $${Number(p.precio).toFixed(2)}
+      </span>
+    </div>
+  </div>
+
+  <div class="acciones">
+    <button
+      type="button"
+      class="btn-mini peligrozo"
+      aria-label="Eliminar ${escapeHtml(p.nombre)}">
+      Eliminar
+    </button>
+  </div>
+`;
 
       item.querySelector("button").addEventListener("click", async () => {
         const confirmar = confirm(
