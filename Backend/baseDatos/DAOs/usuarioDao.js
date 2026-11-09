@@ -80,6 +80,43 @@ export const mostrarUsuarios = async () => {
     }
 };
 
+export const actualizarUsuario = async (cliente) => {
+    try {
+        const { idUsuario, nombre, email, contrasenia, telefono } = cliente;
+
+        // 2. Usamos COALESCE para permitir actualizaciones parciales y agregamos el WHERE
+        const query = `
+            UPDATE usuario 
+            SET 
+                nombre = COALESCE($1, nombre),
+                email = COALESCE($2, email),
+                contrasenia = COALESCE($3, contrasenia),
+                telefono = COALESCE($4, telefono)
+            WHERE "idUsuario" = $5
+            RETURNING *;
+        `;
+
+        const values = [
+            nombre || null, 
+            email || null, 
+            contrasenia || null, 
+            telefono || null, 
+            idUsuario
+        ];
+
+        const resultado = await pool.query(query, values);
+
+        console.log(`Usuario actualizado con éxito. Filas afectadas: ${resultado.rowCount}`);
+
+        return resultado.rows[0];
+
+    } catch (error) {
+        console.error("Error crítico en actualizarUsuario:", error.message);
+        throw error;
+    }
+};
+
+
 export const eliminarUsuario = async (correoUsuario) => {
     try {
         const { email } = correoUsuario;

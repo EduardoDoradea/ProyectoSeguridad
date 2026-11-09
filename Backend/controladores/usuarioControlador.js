@@ -92,6 +92,45 @@ export const getClientes = async (req, res) => {
         res.status(500).json({ error: "No se pudo encontrar los usuarios." });
     }
 }
+export const putClientes = async (req, res) => {
+    try {
+        if (req.user.rol !== "admin") {
+            return res.status(403).json({ error: "No tienes acceso para modificar usuarios." });
+        }
+
+        const { idUsuario } = req.params;
+
+        const { contrasenia, ...restoDatos } = req.body;
+
+        console.log("--- DEBUG ACTUALIZAR CLIENTES ---", { idUsuario, ...req.body });
+
+        const actualizarCliente = {
+            idUsuario, 
+            ...restoDatos
+        };
+
+        if (contrasenia) {
+            actualizarCliente.contrasenia = await hashPassword(contrasenia);
+        } else {
+            actualizarCliente.contrasenia = null; 
+        }
+
+        const usuarioActualizado = await usuarioDao.actualizarUsuario(actualizarCliente);
+
+        if (!usuarioActualizado) {
+            return res.status(404).json({ error: "Usuario no encontrado." });
+        }
+
+        res.status(200).json({ 
+            mensaje: "Usuario actualizado exitosamente.", 
+            usuario: usuarioActualizado 
+        });
+
+    } catch (error) {
+        console.error("Error en actualizar usuario:", error);
+        res.status(500).json({ error: "No se pudo actualizar el usuario." });
+    }
+}
 
 export const deleteCliente = async (req, res) => {
     try {

@@ -27,7 +27,7 @@ export const getProductosVendedor = async (req, res) => {
         }
         console.log("--- DEBUG MOSTRAR PRODUCTOS VENDEDOR ---");
 
-        const idVendedor = req.user.id;
+        const idVendedor = req.user.idUsuario;
 
         const productos = await productoDao.mostrarProductosVendedor(idVendedor);
 
@@ -45,7 +45,7 @@ export const getProductosVendedor = async (req, res) => {
         console.error("Error en encontrar productos del vendedor:", error);
         res.status(500).json({ error: "No se pudo encontrar los productos." });
     }
-}
+};
 
 export const deleteProducto = async (req, res) => {
     try {
@@ -93,6 +93,13 @@ export const postProducto = async (req, res) => {
             imagen: req.file.filename,
             idVendedor: req.user.idUsuario
         };
+
+        const stockNum = Number(req.body.stock);
+        const precioNum = Number(req.body.precio);
+
+        if (stockNum < 0 || precioNum < 0) {
+            return res.status(403).json({ error: "No se pueden ingresar numeros negativos en stock ni precio." })
+        }
 
         const productoInsertado = await productoDao.insertarProducto(registroProducto);
 
