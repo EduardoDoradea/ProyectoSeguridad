@@ -52,6 +52,44 @@ export const insertarProducto = async (datosProducto) => {
     }
 };
 
+export const actualizarProducto = async (datosProductoActualizar) => {
+    try {
+        const { idProducto, nombre, descripcion, stock, precio, imagen, idVendedor } = datosProductoActualizar;
+
+        const query = `
+            UPDATE producto
+            SET 
+                nombre = COALESCE($1, nombre),
+                descripcion = COALESCE($2, descripcion),
+                stock = COALESCE($3, stock),
+                precio = COALESCE($4, precio),
+                imagen = COALESCE($5, imagen)
+            WHERE "idProducto" = $6
+            RETURNING *;
+        `;
+
+        const values = [
+            nombre || null, 
+            descripcion || null, 
+            stock || null, 
+            precio || null, 
+            imagen || null, 
+            idProducto, 
+        ];
+
+        const resultado = await pool.query(query, values);
+
+        console.log(`Producto actualizado con éxito. Filas afectadas: ${resultado.rowCount}`);
+
+        return resultado.rows[0];
+
+    } catch (error) {
+        console.error("Error crítico en actualizarProducto:", error.message);
+        throw error;
+    }
+};
+
+
 // ESTA FUNCION ES PARA ELIMINAR EL PRODUCTO DE ADMINISTRADOR
 export const eliminarProducto = async (idProductoEliminar) => {
     try {
