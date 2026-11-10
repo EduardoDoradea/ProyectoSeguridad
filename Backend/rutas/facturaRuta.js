@@ -9,8 +9,8 @@ router.get("/metodos-pago", facturaControlador.getMetodosPago);
 
 // Endpoints protegidos con token
 router.post("/crear", verificarToken, facturaControlador.postFactura);
-router.put("/actualizarEstadoFactura", verificarToken, facturaControlador.putEstadoFactura);
-router.get("/:idFactura", verificarToken, facturaControlador.getFacturaById);
+router.put("/actualizarEstadoFactura/:idFactura", verificarToken, facturaControlador.putEstadoFactura);
 router.get("/mostrarFacturas", verificarToken, facturaControlador.getFacturas);
+router.get("/:idFactura", verificarToken, facturaControlador.getFacturaById);
 
 export default router;

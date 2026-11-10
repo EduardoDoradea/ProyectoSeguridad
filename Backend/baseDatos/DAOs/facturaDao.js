@@ -151,26 +151,19 @@ export const mostrarFacturas = async () => {
     }
 };
 
-export const anularFactura = async (estadoFactura) => {
-try {
-
-    const { idFacturaDetalle, activo } = estadoFactura;
-
+export const cambiarEstadoFactura = async (idFactura, activo) => {
+    try {
         const queryDetalles = `
-            UPDATE detalleFactura
-            SET activo = $2
-            WHERE "idDetalleFactura" = $1
+            UPDATE "detalleFactura"
+            SET "activo" = $2
+            WHERE "FK_idFactura" = $1
+            RETURNING *;
         `;
 
-        const values = [
-            idFacturaDetalle,
-            activo
-        ];
-
+        const values = [idFactura, activo];
         const resDetalles = await pool.query(queryDetalles, values);
 
         return resDetalles.rows;
-
     } catch (error) {
         console.error("Error al actualizar el estado de factura:", error);
         throw error;
