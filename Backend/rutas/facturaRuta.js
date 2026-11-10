@@ -4,11 +4,16 @@ import { verificarToken } from "../middleware/jwt.js";
 
 const router = Router();
 
-// Endpoint público para ver los métodos de pago disponibles
+// Métodos de pago
 router.get("/metodos-pago", facturaControlador.getMetodosPago);
 
-// Endpoints protegidos con token
+// Registrar factura
 router.post("/crear", verificarToken, facturaControlador.postFactura);
+
+// Historial de compras
+router.get("/mis-compras", verificarToken, facturaControlador.getMisCompras);
+
+// Consultar factura por ID (debe quedar al final)
 router.get("/:idFactura", verificarToken, facturaControlador.getFacturaById);
 
 export default router;

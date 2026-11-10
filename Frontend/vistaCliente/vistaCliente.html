@@ -91,19 +91,31 @@
         </div>
 
         <!-- Se llena cuando el backend devuelva las facturas -->
-        <div class="vacio">
-          <div class="vacio-icono">◇</div>
+    <div id="cargandoCompras" class="vacio">
+  <h2>Cargando tus compras...</h2>
+  <p>Estamos consultando tu historial.</p>
+</div>
 
-          <h2>Aún no tenés compras registradas</h2>
+<div id="sinCompras" class="vacio" style="display: none;">
+  <div class="vacio-icono">◇</div>
 
-          <p>
-            Cuando realices una compra, tus facturas aparecerán aquí.
-          </p>
+  <h2>Aún no tenés compras registradas</h2>
 
-          <a href="../index/index.html" class="btn-tienda">
-            Explorar productos <span>→</span>
-          </a>
-        </div>
+  <p>
+    Cuando realices una compra, tus facturas aparecerán aquí.
+  </p>
+
+  <a href="../index/index.html" class="btn-tienda">
+    Explorar productos <span>→</span>
+  </a>
+</div>
+
+<div id="listaCompras" class="lista-compras"></div>
+
+<div id="errorCompras" class="vacio" style="display: none;">
+  <h2>No se pudo cargar tu historial</h2>
+  <p id="textoErrorCompras"></p>
+</div>
 
       </section>
 
