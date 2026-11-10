@@ -110,8 +110,13 @@ export const postProducto = async (req, res) => {
         });
 
     } catch (error) {
-        console.error("Error en registro:", error);
-        res.status(500).json({ error: "No se pudo insertar el producto." });
+        console.error("Error en producto:", error);
+
+        if (error.code === 'LIMIT_FILE_SIZE') {
+            return res.status(400).json({ error: "El archivo es demasiado grande. El límite máximo es 2MB." });
+        }
+
+        res.status(500).json({ error: "No se pudo procesar el producto." });
     }
 }
 export const putProducto = async (req, res) => {
@@ -158,8 +163,13 @@ export const putProducto = async (req, res) => {
         });
 
     } catch (error) {
-        console.error("Error al actualizar el producto:", error);
-        res.status(500).json({ error: "No se pudo actualizar el producto." });
+        console.error("Error en producto:", error);
+
+        if (error.code === 'LIMIT_FILE_SIZE') {
+            return res.status(400).json({ error: "El archivo es demasiado grande. El límite máximo es 2MB." });
+        }
+
+        res.status(500).json({ error: "No se pudo procesar el producto." });
     }
 };
 

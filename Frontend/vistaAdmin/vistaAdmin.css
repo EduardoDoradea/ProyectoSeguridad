@@ -806,3 +806,41 @@ h2 {
   display: flex;
   gap: 8px;
 }
+
+/* ---------- Input File (Seleccionar archivo) ---------- */
+
+input[type="file"] {
+  cursor: pointer;
+  padding: 10px;
+  background: #fafbfe;
+  border: 1px solid var(--borde);
+  border-radius: 9px;
+  color: var(--texto);
+  font-family: inherit;
+  outline: none;
+  transition: 0.2s;
+  width: 100%;
+}
+
+input[type="file"]:focus {
+  background: #fff;
+  border-color: var(--primario);
+  box-shadow: 0 0 0 3px rgba(102, 82, 223, 0.1);
+}
+
+input[type="file"]::file-selector-button {
+  background: var(--violeta-claro);
+  color: var(--primario);
+  border: none;
+  border-radius: 6px;
+  padding: 8px 11px;
+  margin-right: 12px;
+  font-family: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+input[type="file"]::file-selector-button:hover {
+  background: #dcd6ff;
+}
