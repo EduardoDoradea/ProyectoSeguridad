@@ -61,7 +61,7 @@ export const inicioSesionCliente = async (sesionCliente) => {
 export const mostrarUsuarios = async () => {
     try {
         const query = `SELECT 
-        "idUsuario"
+        "idUsuario",
         nombre, 
         email,
         telefono, 
@@ -98,10 +98,10 @@ export const actualizarUsuario = async (cliente) => {
         `;
 
         const values = [
-            nombre || null, 
-            email || null, 
-            contrasenia || null, 
-            telefono || null, 
+            nombre || null,
+            email || null,
+            contrasenia || null,
+            telefono || null,
             rol || null,
             idUsuario
         ];
@@ -147,6 +147,7 @@ export const buscarUsuario = async (correoUsuario) => {
 
         const query = `
         SELECT 
+        "idUsuario",
         nombre, 
         email, 
         telefono, 

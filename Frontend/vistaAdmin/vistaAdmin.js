@@ -110,16 +110,19 @@ async function cargarUsuarios() {
     usuarios.forEach(usuario => {
       const item = document.createElement('div');
       item.className = 'item';
+
+      const datosUsuarioStr = encodeURIComponent(JSON.stringify(usuario));
+
       item.innerHTML = `
-                <div>
-                    <div class="item-nombre">${escapeHtml(usuario.nombre)}</div>
-                    <div class="item-detalle">${escapeHtml(usuario.email)} • <span class="rol rol-pequeno">${escapeHtml(usuario.rol)}</span></div>
-                </div>
-                <div style="display: flex; gap: 8px;">
-                    <button class="btn-salir" style="background: var(--primario); color: white; border: none; padding: 5px 10px;" onclick="editarUsuarioVisual('${escapeHtml(usuario.email)}')">Editar</button>
-                    <button class="btn-salir btn-peligro" onclick="eliminarUsuario('${escapeHtml(usuario.email)}')">Eliminar</button>
-                </div>
-            `;
+        <div>
+            <div class="item-nombre">${escapeHtml(usuario.nombre)}</div>
+            <div class="item-detalle">${escapeHtml(usuario.email)} • <span class="rol rol-pequeno">${escapeHtml(usuario.rol)}</span></div>
+        </div>
+        <div class="item-acciones">
+            <button class="btn-salir" onclick="editarUsuarioVisual('${datosUsuarioStr}')">Editar</button>
+            <button class="btn-salir btn-peligro" onclick="eliminarUsuario('${escapeHtml(usuario.email)}')">Eliminar</button>
+        </div>
+      `;
       listaUsuarios.appendChild(item);
     });
 
@@ -149,24 +152,166 @@ async function eliminarUsuario(email) {
 }
 
 // Opciones visuales para botones pendientes del backend
-
-function buscarUsuarioVisual() {
+async function buscarUsuarioVisual() {
   const inputBuscar = document.getElementById("inputBuscarUsuario");
+  if (!inputBuscar) return;
   const email = inputBuscar.value.trim();
+
   if (!email) {
     alert("Por favor, ingresa un correo para buscar.");
     return;
   }
-  alert(`[Modo Visual] Aquí se filtrará la tabla para mostrar únicamente al usuario con el correo: ${email}.\n(Disponible cuando se ajuste la ruta en el backend).`);
-  inputBuscar.value = "";
-}
 
-function editarUsuarioVisual(email) {
-  alert(`[Modo Visual] Aquí se abrirá el formulario para editar los datos del usuario: ${email}.\n(Disponible cuando se cree la ruta en el backend).`);
+  const listaUsuarios = document.getElementById("listaUsuarios");
+  listaUsuarios.innerHTML = `<div class="vacio"><p>Buscando usuario...</p></div>`;
+
+  try {
+    const respuesta = await apiFetch("/usuario/buscarUsuario", {
+      method: "POST",
+      body: JSON.stringify({ email })
+    });
+
+    // Extraer y normalizar la data recibida del backend
+    let dataExtraida = respuesta.usuarioEmail || respuesta.usuario || respuesta.usuarios || respuesta;
+    let usuarios = Array.isArray(dataExtraida) ? dataExtraida : [dataExtraida];
+
+    // Validar que realmente haya extraído un usuario válido
+    if (!usuarios || usuarios.length === 0 || !usuarios[0].email) {
+      listaUsuarios.innerHTML = `<div class="vacio"><p>No se encontró ningún usuario con ese correo.</p></div>`;
+      return;
+    }
+
+    // Limpiar contenedor y renderizar los resultados
+    listaUsuarios.innerHTML = "";
+    usuarios.forEach(usuario => {
+      const item = document.createElement('div');
+      item.className = 'item';
+      const datosUsuarioStr = encodeURIComponent(JSON.stringify(usuario));
+
+      item.innerHTML = `
+        <div>
+            <div class="item-nombre">${escapeHtml(usuario.nombre)}</div>
+            <div class="item-detalle">${escapeHtml(usuario.email)} <span class="rol rol-pequeno">${escapeHtml(usuario.rol)}</span></div>
+        </div>
+        <div class="item-acciones">
+            <button class="btn-salir" onclick="editarUsuarioVisual('${datosUsuarioStr}')">Editar</button>
+            <button class="btn-salir btn-peligro" onclick="eliminarUsuario('${escapeHtml(usuario.email)}')">Eliminar</button>
+        </div>
+      `;
+      listaUsuarios.appendChild(item);
+    });
+
+  } catch (error) {
+    console.error("Error al buscar usuario:", error);
+    listaUsuarios.innerHTML = `<div class="vacio"><p style="color: var(--peligro);">No se encontró el usuario o hubo un error en la búsqueda.</p></div>`;
+  }
 }
 
 function abrirModalNuevoUsuario() {
-  alert(`[Modo Visual] Aquí se abrirá el formulario para crear un nuevo usuario con un rol específico.\n(Disponible cuando se cree la ruta en el backend).`);
+  const iconoTachado = `<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line>`;
+
+  // Resetear visualmente los campos de contraseña (ocultar texto y tachar icono)
+  document.getElementById("passUsu").type = "password";
+  document.getElementById("icono-ojo").innerHTML = iconoTachado;
+  document.getElementById("confirmPassUsu").type = "password";
+  document.getElementById("icono-ojo-confirm").innerHTML = iconoTachado;
+
+  // Preparar y limpiar el formulario para un registro en blanco
+  document.getElementById("tituloModalUsuario").textContent = "Nuevo usuario";
+  document.getElementById("formUsuario").reset();
+  document.getElementById("idUsuarioFijo").value = "";
+
+  // Configurar requerimientos obligatorios y mostrar el modal
+  document.getElementById("passUsu").required = true;
+  document.getElementById("confirmPassUsu").required = true;
+  document.getElementById("hintPass").textContent = "";
+  document.getElementById("modalUsuario").classList.remove("oculto");
+}
+
+function editarUsuarioVisual(datosUsuarioStr) {
+  const usuario = JSON.parse(decodeURIComponent(datosUsuarioStr));
+  const iconoTachado = `<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line>`;
+
+  // Resetear visualmente los campos de contraseña y limpiarlos por seguridad
+  document.getElementById("passUsu").type = "password";
+  document.getElementById("icono-ojo").innerHTML = iconoTachado;
+  document.getElementById("confirmPassUsu").type = "password";
+  document.getElementById("icono-ojo-confirm").innerHTML = iconoTachado;
+  document.getElementById("passUsu").value = "";
+  document.getElementById("confirmPassUsu").value = "";
+
+  // Cargar los datos actuales del usuario en el formulario
+  document.getElementById("tituloModalUsuario").textContent = "Editar usuario";
+  document.getElementById("idUsuarioFijo").value = usuario.idUsuario || usuario.idusuario;
+  document.getElementById("nombreUsu").value = usuario.nombre;
+  document.getElementById("emailUsu").value = usuario.email;
+  document.getElementById("telefonoUsu").value = usuario.telefono || "";
+  document.getElementById("rolUsu").value = usuario.rol.toLowerCase();
+
+  // Configurar requerimientos opcionales para edición y mostrar el modal
+  document.getElementById("passUsu").required = false;
+  document.getElementById("confirmPassUsu").required = false;
+  document.getElementById("hintPass").textContent = "(Dejar en blanco para mantener la actual)";
+  document.getElementById("modalUsuario").classList.remove("oculto");
+}
+
+function cerrarModalUsuario() {
+  document.getElementById("modalUsuario").classList.add("oculto");
+}
+
+async function guardarUsuario(event) {
+  event.preventDefault();
+
+  const idUsuario = document.getElementById("idUsuarioFijo").value;
+  const contrasenia = document.getElementById("passUsu").value;
+  const confirmContrasenia = document.getElementById("confirmPassUsu").value;
+
+  // Mínimo 8 caracteres
+  if (contrasenia && contrasenia.length < 8) {
+    alert("La contraseña debe tener al menos 8 caracteres.");
+    return;
+  }
+
+  // Validar que las contraseñas coincidan
+  if (contrasenia !== confirmContrasenia) {
+    alert("Las contraseñas no coinciden. Por favor, verifícalas.");
+    return;
+  }
+
+  const payload = {
+    nombre: document.getElementById("nombreUsu").value.trim(),
+    email: document.getElementById("emailUsu").value.trim(),
+    telefono: document.getElementById("telefonoUsu").value.trim(),
+    rol: document.getElementById("rolUsu").value
+  };
+
+  // Solo enviar la contraseña si el usuario escribió una nueva
+  if (contrasenia) payload.contrasenia = contrasenia;
+
+  try {
+    if (idUsuario) {
+      // Editar usuario existente
+      await apiFetch(`/usuario/actualizarUsuario/${idUsuario}`, {
+        method: "PUT",
+        body: JSON.stringify(payload)
+      });
+      alert("Usuario actualizado exitosamente.");
+    } else {
+      // Crear nuevo usuario
+      await apiFetch("/usuario/registro", {
+        method: "POST",
+        body: JSON.stringify(payload)
+      });
+      alert("Usuario creado exitosamente.");
+    }
+
+    cerrarModalUsuario();
+    cargarUsuarios();
+
+  } catch (error) {
+    console.error("Error al guardar usuario:", error);
+    alert(`Error al guardar: ${error.message || "Revisa la consola"}`);
+  }
 }
 
 // ==========================================
@@ -374,4 +519,67 @@ function abrirModalFactura(datosStr) {
 }
 function cerrarModalFactura() {
   document.getElementById("modalFactura").classList.add("oculto");
+}
+
+// ==========================================
+// TELÉFONO Y CONTRASEÑAS
+// ==========================================
+
+function formatearNumeroTelefono(input) {
+  // Eliminar cualquier carácter que no sea número
+  let numeros = input.value.replace(/\D/g, "");
+
+  // Limitar a un máximo de 8 dígitos reales
+  if (numeros.length > 8) {
+    numeros = numeros.substring(0, 8);
+  }
+
+  // Insertar el guion automáticamente si hay más de 4 números
+  if (numeros.length > 4) {
+    input.value = numeros.substring(0, 4) + "-" + numeros.substring(4);
+  } else {
+    input.value = numeros;
+  }
+}
+
+function togglePasswordModal() {
+  const inputPass = document.getElementById("passUsu");
+  const iconoOjo = document.getElementById("icono-ojo");
+
+  if (inputPass.type === "password") {
+    // Cambiar a texto visible y colocar icono ojo abierto
+    inputPass.type = "text";
+    iconoOjo.innerHTML = `
+      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+      <circle cx="12" cy="12" r="3"></circle>
+    `;
+  } else {
+    // Ocultar y colcar icono ojo tachado
+    inputPass.type = "password";
+    iconoOjo.innerHTML = `
+      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+      <line x1="1" y1="1" x2="23" y2="23"></line>
+    `;
+  }
+}
+
+function toggleConfirmPasswordModal() {
+  const inputPass = document.getElementById("confirmPassUsu");
+  const iconoOjo = document.getElementById("icono-ojo-confirm");
+
+  if (inputPass.type === "password") {
+    // Cambiar a texto visible y colocar icono ojo abierto
+    inputPass.type = "text";
+    iconoOjo.innerHTML = `
+      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+      <circle cx="12" cy="12" r="3"></circle>
+    `;
+  } else {
+    // Ocultar y colcar icono ojo tachado
+    inputPass.type = "password";
+    iconoOjo.innerHTML = `
+      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+      <line x1="1" y1="1" x2="23" y2="23"></line>
+    `;
+  }
 }
