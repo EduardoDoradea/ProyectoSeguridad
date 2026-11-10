@@ -105,7 +105,7 @@ export const mostrarFacturaPorId = async ({ idFactura }) => {
         console.error("Error en mostrar factura por id en la base de datos:", error);
         throw error;
     }
-    
+
 };
 
 // Obtener todas las compras de un usuario
@@ -132,7 +132,6 @@ export const mostrarComprasPorUsuario = async (idUsuario) => {
         console.error("Error al mostrar compras del usuario:", error);
         throw error;
     }
-};
 };
 
 

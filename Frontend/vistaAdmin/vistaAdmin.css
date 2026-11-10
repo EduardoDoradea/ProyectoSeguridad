@@ -1,4 +1,3 @@
-
 :root {
   --fondo: #f7f8fc;
   --superficie: #ffffff;
@@ -466,7 +465,7 @@ h2 {
 
 /* ---------- Acciones dentro de listas ---------- */
 
-.item > div:last-child {
+.item>div:last-child {
   flex-shrink: 0;
 }
 
@@ -513,7 +512,7 @@ h2 {
   line-height: 1.6;
 }
 
-.vacio p + p {
+.vacio p+p {
   margin-top: 7px;
 }
 
@@ -736,7 +735,7 @@ h2 {
     flex: 1;
   }
 
-  .acciones-busqueda > .btn-primario {
+  .acciones-busqueda>.btn-primario {
     width: 100%;
   }
 
@@ -745,13 +744,13 @@ h2 {
     flex-direction: column;
   }
 
-  .item > div:last-child {
+  .item>div:last-child {
     width: 100%;
     display: flex;
     flex-wrap: wrap;
   }
 
-  .item > div:last-child button {
+  .item>div:last-child button {
     flex: 1;
   }
 
@@ -772,4 +771,38 @@ h2 {
   .modal {
     padding: 10px;
   }
+}
+
+/* ---------- Formularios Modal ---------- */
+.grupo-form {
+  margin-bottom: 12px;
+}
+
+.grupo-form:last-of-type {
+  margin-bottom: 20px;
+}
+
+.label-form {
+  font-weight: 600;
+  font-size: 12px;
+  display: block;
+  margin-bottom: 5px;
+}
+
+.label-hint {
+  color: var(--texto-suave);
+  font-weight: normal;
+}
+
+.input-form {
+  width: 100%;
+}
+
+.btn-modal-submit {
+  width: 100%;
+}
+
+.item-acciones {
+  display: flex;
+  gap: 8px;
 }
