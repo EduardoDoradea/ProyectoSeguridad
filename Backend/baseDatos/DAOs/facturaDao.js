@@ -102,3 +102,77 @@ export const mostrarFacturaPorId = async ({ idFactura }) => {
         throw error;
     }
 };
+
+
+export const mostrarFacturas = async () => {
+    try {
+        const queryCabecera = `
+            SELECT 
+                f."idFactura",
+                f."totalPagar",
+                f."fecha",
+                u."nombre" AS "nombreCliente",
+                u."email" AS "emailCliente",
+                m."tipo" AS "metodoPago"
+            FROM "factura" f
+            JOIN "usuario" u ON f."FK_idUsuario" = u."idUsuario"
+            JOIN "metodoPago" m ON f."FK_idMetodoPago" = m."idMetodoPago"
+        `;
+        const resCabecera = await pool.query(queryCabecera);
+        const facturas = resCabecera.rows;
+
+        if (facturas.length === 0) return [];
+
+        const queryDetalles = `
+            SELECT 
+                d."idDetalleFactura",
+                d."cantidadProducto",
+                d."precioProducto",
+                d."FK_idFactura",
+                p."nombre" AS "nombreProducto"
+            FROM "detalleFactura" d
+            JOIN "producto" p ON d."FK_idProducto" = p."idProducto";
+        `;
+        const resDetalles = await pool.query(queryDetalles);
+        const todosLosDetalles = resDetalles.rows;
+
+        const facturasCompletas = facturas.map(factura => {
+            return {
+                ...factura,
+                detalles: todosLosDetalles.filter(detalle => detalle.FK_idFactura === factura.idFactura)
+            };
+        });
+
+        return facturasCompletas;
+
+    } catch (error) {
+        console.error("Error al mostrar todas las facturas:", error);
+        throw error;
+    }
+};
+
+export const anularFactura = async (estadoFactura) => {
+try {
+
+    const { idFacturaDetalle, activo } = estadoFactura;
+
+        const queryDetalles = `
+            UPDATE detalleFactura
+            SET activo = $2
+            WHERE "idDetalleFactura" = $1
+        `;
+
+        const values = [
+            idFacturaDetalle,
+            activo
+        ];
+
+        const resDetalles = await pool.query(queryDetalles, values);
+
+        return resDetalles.rows;
+
+    } catch (error) {
+        console.error("Error al actualizar el estado de factura:", error);
+        throw error;
+    }
+};
