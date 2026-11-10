@@ -74,8 +74,8 @@ export const deleteProducto = async (req, res) => {
 
 export const postProducto = async (req, res) => {
     try {
-        if (req.user.rol !== "vendedor") {
-            return res.status(403).json({ error: "No tienes acceso para eliminar el producto." });
+        if (req.user.rol !== "vendedor" && req.user.rol !== "admin") {
+            return res.status(403).json({ error: "No tienes acceso para insertar el producto." });
         }
         console.log("--- DEBUG INSERTAR PRODUCTO ---");
 

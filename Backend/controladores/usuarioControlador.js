@@ -130,7 +130,7 @@ export const putClientes = async (req, res) => {
         console.error("Error en actualizar usuario:", error);
         res.status(500).json({ error: "No se pudo actualizar el usuario." });
     }
-}
+};
 
 export const deleteCliente = async (req, res) => {
     try {
@@ -175,7 +175,7 @@ export const getClienteByEmail = async (req, res) => {
 
         res.status(200).json({
             mensaje: "Usuario encontrado exitosamente.",
-            usuarioEmail
+            usuarioEmail: usuarioEmail
         });
 
     } catch (error) {

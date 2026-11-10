@@ -57,7 +57,6 @@ export const inicioSesionCliente = async (sesionCliente) => {
     }
 };
 
-
 // FUNCIONES DE MOSTRAR TODOS LOS USUARIOS, ELIMINAR Y BUSCAR UN USUARIO PARA ADMIN
 export const mostrarUsuarios = async () => {
     try {
@@ -150,7 +149,7 @@ export const buscarUsuario = async (correoUsuario) => {
         telefono, 
         rol
         FROM usuario
-        WHERE SPLIT_PART(email, '@', 1) = $1`;
+        WHERE email = $1`;
 
         const values = [email];
 
