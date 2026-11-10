@@ -83,6 +83,12 @@ async function inicializarDashboard() {
     const resProd = await apiFetch("/producto/productos");
     document.getElementById("conteoProductos").textContent = resProd.productos.length;
   } catch (error) { console.error(error); }
+
+  // Cargar contador de facturas
+  try {
+    const resFac = await apiFetch("/factura/mostrarFacturas");
+    document.getElementById("conteoFacturas").textContent = resFac.facturas.length;
+  } catch (error) { console.error(error); }
 }
 
 // Ejecutar al cargar la página
@@ -526,20 +532,57 @@ async function guardarProducto(event) {
 
 async function cargarFacturas() {
   const listaFacturas = document.getElementById("listaAdminFacturas");
+  const conteoFacturas = document.getElementById("conteoFacturas");
 
-  listaFacturas.innerHTML = `<div class="vacio"><p>Intentando cargar facturas...</p></div>`;
+  listaFacturas.innerHTML = `<div class="vacio"><p>Cargando facturas...</p></div>`;
 
   try {
-    // Esta ruta AÚN NO EXISTE en el backend. Dará un error 404, y caerá al catch.
-    const respuesta = await apiFetch("/factura/facturas");
+    const respuesta = await apiFetch("/factura/mostrarFacturas");
+    const facturas = respuesta.facturas || [];
+
+    conteoFacturas.textContent = facturas.length;
+
+    if (facturas.length === 0) {
+      listaFacturas.innerHTML = `<div class="vacio"><p>No hay facturas registradas en el sistema.</p></div>`;
+      return;
+    }
+
+    listaFacturas.innerHTML = "";
+    facturas.forEach(fac => {
+      const item = document.createElement('div');
+      item.className = 'item';
+
+      const datosFacturaStr = encodeURIComponent(JSON.stringify(fac));
+
+      const esActiva = fac.activo === true || fac.activo === 1;
+
+      const claseEstado = esActiva ? "emitida" : "anulada";
+      const textoEstado = esActiva ? "Emitida" : "Anulada";
+      const etiquetaEstado = `<span class="etiqueta-estado ${claseEstado}">${textoEstado}</span>`;
+
+      const textoBotonEstado = esActiva ? "Anular" : "Emitir";
+      const claseBotonEstado = esActiva ? "btn-salir btn-peligro" : "btn-salir";
+
+      item.innerHTML = `
+        <div>
+            <div class="item-nombre" style="display: flex; align-items: center; gap: 10px;">
+              Factura #${escapeHtml(fac.idFactura)} ${etiquetaEstado}
+            </div>
+            <div class="item-detalle">Cliente: ${escapeHtml(fac.nombreCliente)} • Total: $${escapeHtml(fac.totalPagar)} • Pago: ${escapeHtml(fac.metodoPago)}</div>
+        </div>
+        <div style="display: flex; gap: 8px; align-items: center;">
+            <button class="btn-salir" style="background: var(--primario); color: white; border: none; padding: 5px 10px;" onclick="abrirModalFactura('${datosFacturaStr}')">Ver detalles</button>
+            <button class="${claseBotonEstado}" onclick="toggleEstadoFactura('${fac.idFactura}', ${!esActiva})">${textoBotonEstado}</button>
+        </div>
+      `;
+      listaFacturas.appendChild(item);
+    });
 
   } catch (error) {
-    console.error("Error cargando facturas (Ruta no existe aún):", error);
+    console.error("Error al cargar facturas:", error);
     listaFacturas.innerHTML = `
       <div class="vacio">
-        <p style="color: var(--peligro); font-weight: bold;">[Modo Visual]</p>
-        <p>Aquí se cargará la lista de todas las facturas procesadas.</p>
-        <p style="font-size: 12px; margin-top: 10px;">(Disponible cuando se cree la ruta en el backend).</p>
+        <p style="color: var(--peligro);">Error al cargar las facturas. Revisa la consola o tus permisos de administrador.</p>
       </div>
     `;
   }
@@ -698,6 +741,22 @@ function toggleConfirmPasswordModal() {
       <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
       <line x1="1" y1="1" x2="23" y2="23"></line>
     `;
+  }
+}
+
+async function toggleEstadoFactura(idFactura, nuevoEstado) {
+  const accionTexto = nuevoEstado ? "emitir" : "anular";
+  if (!confirm(`¿Estás seguro de que deseas ${accionTexto} la factura #${idFactura}?`)) return;
+
+  try {
+    await apiFetch(`/factura/actualizarEstadoFactura/${idFactura}`, {
+      method: "PUT",
+      body: JSON.stringify({ activo: nuevoEstado })
+    });
+    cargarFacturas();
+  } catch (error) {
+    console.error("Error al cambiar estado:", error);
+    alert(`Error: ${error.message}`);
   }
 }
 
