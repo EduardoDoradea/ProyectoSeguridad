@@ -90,7 +90,7 @@ export const actualizarProducto = async (datosProductoActualizar) => {
 };
 
 
-// ESTA FUNCION ES PARA ELIMINAR EL PRODUCTO DE ADMINISTRADOR
+// ESTA FUNCION ES PARA ELIMINAR EL PRODUCTO DE ADMINISTRADOR HAY QUE ARREGLAR ESTA FUNCION 
 export const eliminarProducto = async (idProductoEliminar) => {
     try {
         const { idProducto } = idProductoEliminar;
