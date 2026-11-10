@@ -74,6 +74,29 @@ campos.telefono.addEventListener("input", function () {
     this.value = numero;
 });
 
+/* ---------- Formato automático del email (Carnet UCA) ---------- */
+campos.email.addEventListener("input", function (e) {
+  //Extraer solo los números de lo que haya antes del @ (máximo 8 dígitos)
+  let numeros = this.value.split("@")[0].replace(/\D/g, "").substring(0, 8);
+
+  // Si el usuario está borrando (Backspace) dentro del dominio "@uca.edu.sv",
+  // borramos el 8vo dígito.
+  if (
+    e.inputType === "deleteContentBackward" &&
+    numeros.length === 8 &&
+    !this.value.endsWith("@uca.edu.sv")
+  ) {
+    numeros = numeros.slice(0, 7);
+  }
+
+  // 3. Al llegar a los 8 dígitos, autocompletar con @uca.edu.sv
+  if (numeros.length === 8) {
+    this.value = numeros + "@uca.edu.sv";
+  } else {
+    this.value = numeros;
+  }
+});
+
 /* ---------- Validación ---------- */
 function validar() {
   const nombre = campos.nombre.value.trim();
@@ -82,7 +105,7 @@ function validar() {
   const confirmar = campos.confirmar.value;
   const telefono = campos.telefono.value.trim();
 
-  const emailValido = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  const emailValido = /^0[0-9]{5}(?:[01][0-9]|2[0-6])@uca\.edu\.sv$/.test(email);
 
   if (nombre === "" || nombre.length < 3) {
     marcarInvalidos("nombre");
