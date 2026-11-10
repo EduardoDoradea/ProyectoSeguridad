@@ -50,6 +50,8 @@ export const postFactura = async (req, res) => {
 // Endpoint que permite consultar una factura por su ID
 // Control de Acceso: Solo el administrador o el dueño de la factura tienen autorización
 export const getFacturaById = async (req, res) => {
+    console.log("ENTRÓ A GET FACTURA BY ID");
+
     try {
         console.log("--- DEBUG MOSTRAR FACTURA POR ID ---");
         const { idFactura } = req.params;
@@ -85,6 +87,33 @@ export const getFacturaById = async (req, res) => {
         res.status(500).json({ error: "No se pudo consultar la factura." });
     }
 };
+// Obtener el historial de compras del usuario autenticado
+export const getMisCompras = async (req, res) => {
+    console.log("ENTRÓ A GET MIS COMPRAS");
+    try {
+        console.log("--- DEBUG MOSTRAR MIS COMPRAS ---");
+
+        const idUsuario = req.user?.idusuario || req.user?.idUsuario;
+
+        if (!idUsuario) {
+            return res.status(401).json({
+                error: "No se pudo identificar al usuario."
+            });
+        }
+
+        const compras = await facturaDao.mostrarComprasPorUsuario(idUsuario);
+
+        res.status(200).json({
+            mensaje: "Historial de compras obtenido exitosamente.",
+            compras
+        });
+
+    } catch (error) {
+        console.error("Error en mostrar mis compras:", error);
+
+        res.status(500).json({
+            error: "No se pudo obtener el historial de compras."
+        });
 
 export const getFacturas = async (req, res) => {
     try {

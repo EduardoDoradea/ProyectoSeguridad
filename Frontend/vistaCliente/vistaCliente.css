@@ -461,3 +461,85 @@ main {
     font-size: 9px;
   }
 }
+/* Historial de compras */
+
+.lista-compras {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.compra-card {
+    background: #ffffff;
+    border: 1px solid #e7e9f1;
+    border-radius: 16px;
+    padding: 22px;
+    box-shadow: 0 8px 24px rgba(20, 30, 60, 0.04);
+}
+
+.compra-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.compra-numero {
+    font-size: 17px;
+    font-weight: 800;
+    color: #172033;
+}
+
+.compra-fecha {
+    color: #788195;
+    font-size: 13px;
+    margin-top: 6px;
+}
+
+.compra-etiqueta {
+    background: #e9f8ef;
+    color: #23834b;
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.compra-detalles {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    border-top: 1px solid #edf0f5;
+    padding-top: 16px;
+}
+
+.compra-detalles div {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.compra-detalles span {
+    color: #788195;
+    font-size: 13px;
+}
+
+.compra-detalles strong {
+    color: #172033;
+    font-size: 14px;
+}
+
+.compra-detalles .compra-total {
+    color: #6652df;
+    font-size: 19px;
+    font-weight: 800;
+}
+
+@media (max-width: 600px) {
+    .compra-info,
+    .compra-detalles {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
