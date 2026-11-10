@@ -151,7 +151,6 @@ async function eliminarUsuario(email) {
   }
 }
 
-// Opciones visuales para botones pendientes del backend
 async function buscarUsuarioVisual() {
   const inputBuscar = document.getElementById("inputBuscarUsuario");
   if (!inputBuscar) return;
@@ -340,19 +339,20 @@ async function cargarProductos() {
       const item = document.createElement('div');
       item.className = 'item';
 
-      const id = prod.idProducto
+      const id = prod.idProducto;
+      const nombreEscapado = escapeHtml(prod.nombre);
 
       item.innerHTML = `
                 <div style="display: flex; align-items: center; gap: 15px;">
                     <img src="${escapeHtml(prod.imagen)}" alt="img" style="width: 45px; height: 45px; object-fit: cover; border-radius: 6px; border: 1px solid var(--borde);">
                     <div>
-                        <div class="item-nombre">${escapeHtml(prod.nombre)}</div>
+                        <div class="item-nombre">${nombreEscapado}</div>
                         <div class="item-detalle" style="text-align: left;">Stock: ${escapeHtml(prod.stock)} • $${escapeHtml(prod.precio)}</div>
                     </div>
                 </div>
                 <div style="display: flex; gap: 8px;">
-                    <button class="btn-salir" style="background: var(--primario); color: white; border: none; padding: 5px 10px;" onclick="editarProductoVisual('${id}')">Editar</button>
-                    <button class="btn-salir btn-peligro" onclick="eliminarProducto('${id}')">Eliminar</button>
+                    <button class="btn-salir" style="background: var(--primario); color: white; border: none; padding: 5px 10px;" onclick="editarProductoVisual('${id}', '${nombreEscapado}', '${escapeHtml(prod.descripcion)}', '${prod.stock}', '${prod.precio}')">Editar</button>
+                    <button class="btn-salir btn-peligro" onclick="eliminarProducto('${id}', '${nombreEscapado}')">Eliminar</button>
                 </div>
             `;
       listaProductos.appendChild(item);
@@ -364,8 +364,10 @@ async function cargarProductos() {
   }
 }
 
-async function eliminarProducto(idProducto) {
-  if (!confirm(`¿Estás seguro de que deseas eliminar el producto #${idProducto}?`)) {
+// TODO: PENDIENTE DE REVISIÓN
+// Actualmente el DELETE físico rompe la llave foránea (fk_detalle_producto) si el producto tiene facturas.
+async function eliminarProducto(idProducto, nombreProducto) {
+  if (!confirm(`¿Estás seguro de que deseas eliminar el producto "${nombreProducto}"?`)) {
     return;
   }
 
@@ -382,25 +384,137 @@ async function eliminarProducto(idProducto) {
   }
 }
 
-// Opciones visuales para botones pendientes del backend
-
-function buscarProductoVisual() {
+async function buscarProductoVisual() {
   const inputBuscar = document.getElementById("inputBuscarProducto");
-  const query = inputBuscar.value.trim();
-  if (!query) {
-    alert("Por favor, ingresa un producto para buscar.");
+  if (!inputBuscar) return;
+  const nombre = inputBuscar.value.trim();
+
+  if (!nombre) {
+    alert("Por favor, ingresa el nombre de un producto para buscar.");
     return;
   }
-  alert(`[Modo Visual] Aquí se buscará y mostrará el producto: ${query}.\n(Disponible cuando se cree la ruta en el backend).`);
-  inputBuscar.value = "";
-}
 
-function editarProductoVisual(idProducto) {
-  alert(`[Modo Visual] Aquí se abrirá el formulario para editar el producto con ID: ${idProducto}.\n(Disponible cuando se cree la ruta en el backend).`);
+  const listaProductos = document.getElementById("listaAdminProductos");
+  listaProductos.innerHTML = `<div class="vacio"><p>Buscando producto...</p></div>`;
+
+  try {
+    const respuesta = await apiFetch("/producto/buscarProducto", {
+      method: "POST",
+      body: JSON.stringify({ nombre })
+    });
+
+    let dataExtraida = respuesta.productoNombre || respuesta.productos || respuesta;
+    let productos = Array.isArray(dataExtraida) ? dataExtraida : [dataExtraida];
+
+    if (!productos || productos.length === 0 || !productos[0].idProducto) {
+      listaProductos.innerHTML = `<div class="vacio"><p>No se encontró ningún producto con ese nombre.</p></div>`;
+      return;
+    }
+
+    listaProductos.innerHTML = "";
+    productos.forEach(prod => {
+      const item = document.createElement('div');
+      item.className = 'item';
+
+      const imagenSrc = prod.imagen.startsWith('http') ? escapeHtml(prod.imagen) : `http://localhost:3000/uploads/${escapeHtml(prod.imagen)}`;
+      const nombreEscapado = escapeHtml(prod.nombre);
+
+      item.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <img src="${imagenSrc}" alt="img" style="width: 45px; height: 45px; object-fit: cover; border-radius: 6px; border: 1px solid var(--borde);">
+                    <div>
+                        <div class="item-nombre">${nombreEscapado}</div>
+                        <div class="item-detalle" style="text-align: left;">Stock: ${escapeHtml(prod.stock)} • $${escapeHtml(prod.precio)}</div>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                    <button class="btn-salir" style="background: var(--primario); color: white; border: none; padding: 5px 10px;" onclick="editarProductoVisual('${prod.idProducto}', '${nombreEscapado}', '${escapeHtml(prod.descripcion)}', '${prod.stock}', '${prod.precio}')">Editar</button>
+                    <button class="btn-salir btn-peligro" onclick="eliminarProducto('${prod.idProducto}', '${nombreEscapado}')">Eliminar</button>
+                </div>
+            `;
+      listaProductos.appendChild(item);
+    });
+
+  } catch (error) {
+    console.error("Error al buscar producto:", error);
+    listaProductos.innerHTML = `<div class="vacio"><p style="color: var(--peligro);">Error en la búsqueda de productos.</p></div>`;
+  }
 }
 
 function abrirModalNuevoProducto() {
-  alert(`[Modo Visual] Aquí se abrirá el formulario para registrar un nuevo producto en el inventario.\n(Disponible cuando se cree la ruta en el backend).`);
+  // Preparar y limpiar el formulario
+  document.getElementById("formProducto").reset();
+  document.getElementById("idProductoFijo").value = "";
+
+  // Ajustar títulos y obligar a subir imagen
+  document.getElementById("tituloModalProducto").textContent = "Nuevo producto";
+  document.getElementById("imagenProd").required = true;
+  document.getElementById("hintImagen").textContent = "Obligatorio (PNG o JPG, máx. 2MB).";
+
+  // Mostrar el modal
+  document.getElementById("modalProducto").classList.remove("oculto");
+}
+
+function editarProductoVisual(idProducto, nombre, descripcion, stock, precio) {
+  // Llenar el formulario con los datos actuales
+  document.getElementById("idProductoFijo").value = idProducto;
+  document.getElementById("nombreProd").value = nombre;
+  document.getElementById("descProd").value = descripcion;
+  document.getElementById("stockProd").value = stock;
+  document.getElementById("precioProd").value = precio;
+
+  // Ajustar títulos y hacer la imagen opcional (por si no quiere cambiarla)
+  document.getElementById("tituloModalProducto").textContent = "Editar producto";
+  document.getElementById("imagenProd").required = false;
+  document.getElementById("hintImagen").textContent = "(Opcional) Subí una nueva imagen (máx. 2MB) solo si querés cambiar la actual.";
+  // Mostrar el modal
+  document.getElementById("modalProducto").classList.remove("oculto");
+}
+
+function cerrarModalProducto() {
+  document.getElementById("modalProducto").classList.add("oculto");
+}
+
+async function guardarProducto(event) {
+  event.preventDefault();
+
+  const idProducto = document.getElementById("idProductoFijo").value;
+  const imagenInput = document.getElementById("imagenProd");
+
+  const formData = new FormData();
+  formData.append("nombre", document.getElementById("nombreProd").value.trim());
+  formData.append("descripcion", document.getElementById("descProd").value.trim());
+  formData.append("stock", document.getElementById("stockProd").value);
+  formData.append("precio", document.getElementById("precioProd").value);
+
+  if (imagenInput.files.length > 0) {
+    const archivo = imagenInput.files[0];
+
+    if (archivo.size > 2 * 1024 * 1024) {
+      alert("La imagen es demasiado pesada. El tamaño máximo permitido es 2MB.");
+      return;
+    }
+
+    formData.append("imagenProducto", archivo);
+  }
+
+  const url = idProducto ? `/producto/actualizarProducto/${idProducto}` : `/producto/insertarProducto`;
+  const method = idProducto ? "PUT" : "POST";
+
+  try {
+    const respuesta = await apiFetch(url, {
+      method: method,
+      body: formData
+    });
+
+    alert(respuesta.mensaje || "Producto guardado exitosamente.");
+    cerrarModalProducto();
+    cargarProductos();
+
+  } catch (error) {
+    console.error("Error al guardar producto:", error);
+    alert(`Error al guardar: ${error.message}`);
+  }
 }
 
 // ==========================================
