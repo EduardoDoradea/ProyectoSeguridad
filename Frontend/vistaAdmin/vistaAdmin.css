@@ -956,3 +956,22 @@ input[type="file"]::file-selector-button:hover {
     transform: translateY(0);
   }
 }
+
+/* ---------- Estados de Factura ---------- */
+.etiqueta-estado {
+  padding: 3px 8px;
+  border-radius: 12px;
+  font-size: 10px;
+  font-weight: 700;
+  display: inline-block;
+}
+
+.etiqueta-estado.emitida {
+  background: #e9f8ef;
+  color: #23834b;
+}
+
+.etiqueta-estado.anulada {
+  background: #fef2f2;
+  color: #dc2626;
+}
