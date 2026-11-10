@@ -1,33 +1,52 @@
 import * as usuarioDao from "../baseDatos/DAOs/usuarioDao.js";
 import jwt from "jsonwebtoken";
 import { hashPassword, comparePassword } from "../utils/hash.js";
+import { validarFormatoUCA } from "../utils/validacionCorreo.js";
 
 // CONTROLADOR DE REGISTRO E INICIO DE SESION DEL CLIENTE 
 
-export const registroCliente = async (req, res) => {
+export const registrarUsuario = async (req, res) => {
     try {
-        console.log("--- DEBUG REGISTRO ---");
+        const { nombre, email, contrasenia, telefono } = req.body;
 
-        const { contrasenia, ...restoDatos } = req.body;
+        if (!nombre || !email || !contrasenia) {
+            return res.status(400).json({ error: "Nombre, correo y contraseña son obligatorios." });
+        }
 
-        console.log("Password recibida del front:", contrasenia);
+        const validacionCorreo = validarFormatoUCA(email);
+        if (!validacionCorreo.valido) {
+            return res.status(400).json({ error: validacionCorreo.mensaje });
+        }
 
         const contraseniaHasheada = await hashPassword(contrasenia);
 
-        const registroCliente = {
-            ...restoDatos,
-            contrasenia: contraseniaHasheada
+        const nuevoCliente = {
+            nombre,
+            email,
+            contrasenia: contraseniaHasheada,
+            telefono: telefono || null
         };
 
-        await usuarioDao.registrarUsuarioCliente(registroCliente);
+        const usuarioCreado = await usuarioDao.registrarUsuarioCliente(nuevoCliente);
 
-        res.status(201).json({ mensaje: "Cliente registrado exitosamente." });
+        if (usuarioCreado) {
+            delete usuarioCreado.contrasenia;
+        }
+
+        res.status(201).json({
+            mensaje: "Usuario registrado exitosamente.",
+            usuario: usuarioCreado
+        });
 
     } catch (error) {
-        console.error("Error en registro:", error);
-        res.status(500).json({ error: "No se pudo registrar el cliente." });
+        if (error.status === 409) {
+            return res.status(409).json({ error: error.message });
+        }
+
+        console.error("Error en el registro de usuario:", error);
+        res.status(500).json({ error: "Error interno al intentar registrar al usuario." });
     }
-}
+};
 
 export const inicioSesionCliente = async (req, res) => {
     try {
@@ -101,19 +120,27 @@ export const putClientes = async (req, res) => {
 
         const { idUsuario } = req.params;
 
-        const { contrasenia, ...restoDatos } = req.body;
+        const { contrasenia, email, ...restoDatos } = req.body;
 
         console.log("--- DEBUG ACTUALIZAR CLIENTES ---", { idUsuario, ...req.body });
 
+        if (email) {
+            const validacionCorreo = validarFormatoUCA(email);
+            if (!validacionCorreo.valido) {
+                return res.status(400).json({ error: validacionCorreo.mensaje });
+            }
+        }
+        
         const actualizarCliente = {
-            idUsuario, 
+            idUsuario,
+            email,
             ...restoDatos
         };
 
         if (contrasenia) {
             actualizarCliente.contrasenia = await hashPassword(contrasenia);
         } else {
-            actualizarCliente.contrasenia = null; 
+            actualizarCliente.contrasenia = null;
         }
 
         const usuarioActualizado = await usuarioDao.actualizarUsuario(actualizarCliente);
@@ -121,13 +148,19 @@ export const putClientes = async (req, res) => {
         if (!usuarioActualizado) {
             return res.status(404).json({ error: "Usuario no encontrado." });
         }
+        
+        delete usuarioActualizado.contrasenia;
 
-        res.status(200).json({ 
-            mensaje: "Usuario actualizado exitosamente.", 
-            usuario: usuarioActualizado 
+        res.status(200).json({
+            mensaje: "Usuario actualizado exitosamente.",
+            usuario: usuarioActualizado
         });
 
     } catch (error) {
+        if (error.status === 409 || error.code === '23505') {
+            return res.status(409).json({ error: "Este carnet ya está registrado a nombre de otro usuario." });
+        }
+
         console.error("Error en actualizar usuario:", error);
         res.status(500).json({ error: "No se pudo actualizar el usuario." });
     }
