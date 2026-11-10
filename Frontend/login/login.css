@@ -1,0 +1,310 @@
+/* ============================================================
+   Aternos — Login
+   Diseño consistente con las demás vistas
+   ============================================================ */
+
+:root {
+  --fondo: #f7f8fc;
+  --superficie: #ffffff;
+  --borde: #e7e9f0;
+  --texto: #171b2c;
+  --texto-suave: #687083;
+  --primario: #6652df;
+  --primario-hover: #5743ce;
+  --violeta: #9365ee;
+  --gradiente: linear-gradient(135deg, #6652df 0%, #9365ee 100%);
+  --peligro: #dc2626;
+  --peligro-fondo: #fef2f2;
+  --peligro-borde: #fecaca;
+  --radio: 14px;
+  --sombra: 0 12px 35px rgba(30, 27, 75, 0.08);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Inter", system-ui, sans-serif;
+  background:
+    radial-gradient(circle at top left, rgba(147, 101, 238, 0.10), transparent 35%),
+    var(--fondo);
+  color: var(--texto);
+}
+
+/* ---------- Contenedor principal ---------- */
+
+.auth {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 35px 16px;
+}
+
+/* ---------- Logo ---------- */
+.logo {
+  font-size: clamp(27px, 3.5vw, 34px);
+  font-weight: 800;
+  color: var(--texto);
+  text-decoration: none;
+  letter-spacing: -1px;
+}
+
+.logo-marca {
+  color: var(--primario);
+  margin-left: 3px;
+}
+
+/* ---------- Tarjeta ---------- */
+.tarjeta {
+  width: min(580px, 92%);
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: 18px;
+  box-shadow: var(--sombra);
+  padding: clamp(36px, 6vw, 55px) clamp(32px, 6vw, 50px);
+}
+
+.tarjeta h1 {
+  font-size: clamp(25px, 3vw, 32px);
+  font-weight: 800;
+  letter-spacing: -0.6px;
+  margin: 0 0 8px;
+}
+
+.subtitulo {
+  color: var(--texto-suave);
+  font-size: clamp(14px, 1.5vw, 15px);
+  line-height: 1.6;
+  margin: 0 0 26px;
+}
+
+/* ---------- Formulario ---------- */
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 19px;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+label>span:first-child {
+  color: var(--texto);
+}
+
+input {
+  width: 100%;
+  padding: 12px 14px;
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--texto);
+  background: #fafbff;
+  border: 1px solid var(--borde);
+  border-radius: 9px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+
+input::placeholder {
+  color: #a0a6b5;
+}
+
+input:focus {
+  background: #fff;
+  border-color: var(--primario);
+  box-shadow: 0 0 0 3px rgba(102, 82, 223, 0.12);
+}
+
+input.invalido {
+  border-color: var(--peligro);
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+}
+
+/* ---------- Campo de contraseña ---------- */
+
+.campo-pass {
+  position: relative;
+}
+
+.campo-pass input {
+  padding-right: 45px;
+}
+
+.toggle-pass {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 17px;
+  padding: 7px;
+  transition: background 0.2s;
+}
+
+.toggle-pass:hover {
+  background: #f0edff;
+}
+
+/* ---------- Botón principal ---------- */
+
+.btn-primario {
+  width: 100%;
+  margin-top: 5px;
+  padding: 13px 16px;
+  color: #fff;
+  background: var(--gradiente);
+  border: none;
+  border-radius: 9px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 5px 14px rgba(102, 82, 223, 0.22);
+  transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
+}
+
+.btn-primario:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 7px 18px rgba(102, 82, 223, 0.3);
+}
+
+.btn-primario:active {
+  transform: translateY(0);
+}
+
+.btn-primario:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* ---------- Mensajes ---------- */
+
+.mensaje {
+  font-size: 13px;
+  line-height: 1.5;
+  padding: 11px 13px;
+  border-radius: 9px;
+  margin-bottom: 18px;
+}
+
+.oculto {
+  display: none !important;
+}
+
+.mensaje-error {
+  color: var(--peligro);
+  border: 1px solid var(--peligro-borde);
+  background: var(--peligro-fondo);
+}
+
+.mensaje-info {
+  color: var(--texto-suave);
+  border: 1px solid var(--borde);
+  background: var(--fondo);
+}
+
+/* ---------- Registro ---------- */
+
+.cambio-vista {
+  text-align: center;
+  font-size: 13px;
+  color: var(--texto-suave);
+  margin: 24px 0 0;
+}
+
+.cambio-vista a {
+  color: var(--primario);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.cambio-vista a:hover {
+  text-decoration: underline;
+}
+
+/* ---------- Volver a la tienda ---------- */
+
+.volver {
+  color: var(--texto-suave);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.volver:hover {
+  color: var(--primario);
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 480px) {
+  .auth {
+    padding: 25px 16px;
+    gap: 20px;
+  }
+
+  .tarjeta {
+    padding: 28px 22px;
+  }
+
+  .tarjeta h1 {
+    font-size: 23px;
+  }
+}
+
+/* ============================================================
+   ESCALADO PARA TABLETS Y ESCRITORIO 
+   ============================================================ */
+@media (min-width: 768px) {
+
+  label {
+    font-size: 15px;
+    gap: 10px;
+  }
+
+  input {
+    font-size: 16px;
+    padding: 15px 18px;
+  }
+
+  .btn-primario {
+    font-size: 16px;
+    padding: 16px 20px;
+    margin-top: 10px;
+  }
+
+  .cambio-vista,
+  .volver {
+    font-size: 15px;
+  }
+
+  .campo-pass input {
+    padding-right: 55px;
+  }
+
+  .toggle-pass {
+    font-size: 20px;
+    padding: 10px;
+  }
+}

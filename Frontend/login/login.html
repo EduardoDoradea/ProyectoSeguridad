@@ -1,0 +1,105 @@
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Aternos — Iniciar sesión</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="login.css" />
+</head>
+
+<body>
+
+  <main class="auth">
+
+    <a class="logo" href="../index/index.html">
+      Aternos <span class="logo-marca">._.</span>
+    </a>
+
+    <section class="tarjeta">
+
+      <h1>Iniciar sesión</h1>
+
+      <p class="subtitulo">
+        Bienvenido de vuelta a la tienda.
+        Ingresá tus datos para continuar.
+      </p>
+
+      <div id="mensaje" class="mensaje oculto" role="alert"></div>
+
+      <form id="formLogin" novalidate>
+
+        <label>
+          <span>Email</span>
+
+          <input
+            type="email"
+            id="email"
+            name="email"
+            placeholder="tu@email.com"
+            autocomplete="email"
+            required
+          />
+        </label>
+
+        <label>
+          <span>Contraseña</span>
+
+          <div class="campo-pass">
+
+            <input
+              type="password"
+              id="contrasenia"
+              name="contrasenia"
+              placeholder="Tu contraseña"
+              autocomplete="current-password"
+              required
+            />
+
+            <button
+              type="button"
+              id="togglePass"
+              class="toggle-pass"
+              aria-label="Mostrar contraseña"
+            >
+              👁
+            </button>
+
+          </div>
+        </label>
+
+        <button type="submit" class="btn-primario">
+          Iniciar sesión
+        </button>
+
+      </form>
+
+      <p class="cambio-vista">
+        ¿No tenés cuenta?
+        <a href="../register/register.html">Registrate acá</a>
+      </p>
+
+    </section>
+
+    <a class="volver" href="../index/index.html">
+      ← Volver a la tienda
+    </a>
+
+  </main>
+
+  <script src="../api.js"></script>
+  <script src="login.js"></script>
+
+</body>
+</html>

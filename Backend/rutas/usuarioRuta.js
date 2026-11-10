@@ -1,0 +1,17 @@
+import { Router } from "express";
+import { verificarToken } from '../middleware/jwt.js'
+import * as controladorUsuario from "../controladores/usuarioControlador.js";
+
+const router = Router();
+
+// Rutas para Cliente
+router.post('/registro', controladorUsuario.registrarUsuario);
+router.post('/inicioSesion', controladorUsuario.inicioSesionCliente);
+
+// Rutas para el administrador metodos CRUD de usuarios
+router.get('/usuarios', verificarToken, controladorUsuario.getClientes);
+router.post('/buscarUsuario', verificarToken, controladorUsuario.getClienteByEmail);
+router.put('/actualizarUsuario/:idUsuario', verificarToken, controladorUsuario.putClientes);
+router.delete('/eliminarUsuario', verificarToken, controladorUsuario.deleteCliente);
+
+export default router;
