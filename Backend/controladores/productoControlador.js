@@ -126,11 +126,11 @@ export const putProducto = async (req, res) => {
 
         const { nombre, descripcion, stock, precio } = req.body;
 
-            const stockNum = Number(stock);
-            const precioNum = Number(precio);
-            if (stockNum < 0 || precioNum < 0) {
-                return res.status(400).json({ error: "No se pueden ingresar números negativos." });
-            }
+        const stockNum = Number(stock);
+        const precioNum = Number(precio);
+        if (stockNum < 0 || precioNum < 0) {
+            return res.status(400).json({ error: "No se pueden ingresar números negativos." });
+        }
 
         let imagenNueva;
         if (req.file) {
@@ -162,3 +162,28 @@ export const putProducto = async (req, res) => {
         res.status(500).json({ error: "No se pudo actualizar el producto." });
     }
 };
+
+export const getProductoByNombre = async (req, res) => {
+    try {
+
+        const { nombre } = req.body;
+
+        console.log("--- DEBUG BUSCAR PRODUCTO ---");
+        console.log("Nombre recibido del front:", nombre);
+
+        const productoNombre = await productoDao.buscarProducto({ nombreProducto: nombre });
+
+        if (!nombre) {
+            return res.status(404).json({ error: "Debes proporcionar un nombre para buscar." });
+        }
+
+        res.status(200).json({
+            mensaje: "Producto encontrado exitosamente.",
+            productoNombre: productoNombre
+        });
+
+    } catch (error) {
+        console.error("Error en encontrar productos:", error);
+        res.status(500).json({ error: "No se pudo encontrar el producto." });
+    }
+}
