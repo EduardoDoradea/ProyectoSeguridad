@@ -1,5 +1,6 @@
 // index.js
 import express from "express";
+import "dotenv/config"; //Para poder usar las variables de entorno
 import cors from "cors";
 import usuarioRuta from './rutas/usuarioRuta.js';
 import productoRuta from './rutas/productoRuta.js';

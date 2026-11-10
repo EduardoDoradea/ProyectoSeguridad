@@ -12,8 +12,10 @@ router.post("/crear", verificarToken, facturaControlador.postFactura);
 
 // Historial de compras
 router.get("/mis-compras", verificarToken, facturaControlador.getMisCompras);
+router.get("/mostrarFacturas", verificarToken, facturaControlador.getFacturas);
 
-// Consultar factura por ID (debe quedar al final)
 router.get("/:idFactura", verificarToken, facturaControlador.getFacturaById);
+// Consultar factura por ID (debe quedar al final)
+router.put("/actualizarEstadoFactura/:idFactura", verificarToken, facturaControlador.putEstadoFactura);
 
 export default router;

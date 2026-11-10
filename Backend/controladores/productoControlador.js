@@ -74,8 +74,8 @@ export const deleteProducto = async (req, res) => {
 
 export const postProducto = async (req, res) => {
     try {
-        if (req.user.rol !== "vendedor") {
-            return res.status(403).json({ error: "No tienes acceso para eliminar el producto." });
+        if (req.user.rol !== "vendedor" && req.user.rol !== "admin") {
+            return res.status(403).json({ error: "No tienes acceso para insertar el producto." });
         }
         console.log("--- DEBUG INSERTAR PRODUCTO ---");
 
@@ -114,3 +114,51 @@ export const postProducto = async (req, res) => {
         res.status(500).json({ error: "No se pudo insertar el producto." });
     }
 }
+export const putProducto = async (req, res) => {
+    try {
+        if (req.user.rol !== "admin") {
+            return res.status(403).json({ error: "No tienes acceso para actualizar productos." });
+        }
+
+        console.log("--- DEBUG ACTUALIZAR PRODUCTO ---");
+
+        const { idProducto } = req.params;
+
+        const { nombre, descripcion, stock, precio } = req.body;
+
+            const stockNum = Number(stock);
+            const precioNum = Number(precio);
+            if (stockNum < 0 || precioNum < 0) {
+                return res.status(400).json({ error: "No se pueden ingresar números negativos." });
+            }
+
+        let imagenNueva;
+        if (req.file) {
+            imagenNueva = req.file.filename;
+        }
+
+        const datosProductoActualizar = {
+            idProducto,
+            nombre,
+            descripcion,
+            stock,
+            precio,
+            imagen: imagenNueva
+        };
+
+        const productoActualizado = await productoDao.actualizarProducto(datosProductoActualizar);
+
+        if (!productoActualizado) {
+            return res.status(404).json({ error: "Producto no encontrado o no tienes permiso para modificarlo." });
+        }
+
+        res.status(200).json({
+            mensaje: "Producto actualizado exitosamente.",
+            producto: productoActualizado
+        });
+
+    } catch (error) {
+        console.error("Error al actualizar el producto:", error);
+        res.status(500).json({ error: "No se pudo actualizar el producto." });
+    }
+};

@@ -114,5 +114,53 @@ export const getMisCompras = async (req, res) => {
         res.status(500).json({
             error: "No se pudo obtener el historial de compras."
         });
+
+export const getFacturas = async (req, res) => {
+    try {
+        if (req.user.rol !== "admin") {
+            return res.status(403).json({ error: "No tienes acceso para observar las facturas." });
+        }
+
+        const facturas = await facturaDao.mostrarFacturas();
+
+        res.status(200).json({
+            mensaje: "Facturas obtenidas con éxito.",
+            facturas
+        });
+
+    } catch (error) {
+        console.error("Error en obtener facturas:", error);
+        res.status(500).json({ error: "No se pudieron cargar las facturas." });
+    }
+};
+
+export const putEstadoFactura = async (req, res) => {
+    try {
+        if (req.user.rol !== "admin") {
+            return res.status(403).json({ error: "No tienes permisos para anular facturas." });
+        }
+
+        const { idFactura } = req.params;
+        
+        const { activo } = req.body; 
+
+        if (typeof activo !== "boolean") {
+            return res.status(400).json({ error: "Debes enviar un estado 'activo' válido (true o false)." });
+        }
+
+        const detallesActualizados = await facturaDao.cambiarEstadoFactura(idFactura, activo);
+
+        if (detallesActualizados.length === 0) {
+            return res.status(404).json({ error: "Factura no encontrada." });
+        }
+
+        res.status(200).json({
+            mensaje: `La factura ${idFactura} ahora está ${activo ? 'emitida' : 'anulada'}.`,
+            detalles: detallesActualizados
+        });
+
+    } catch (error) {
+        console.error("Error al cambiar el estado de la factura:", error);
+        res.status(500).json({ error: "Error interno del servidor." });
     }
 };
