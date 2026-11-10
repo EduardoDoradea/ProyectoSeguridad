@@ -7,6 +7,8 @@ const router = Router();
 
 // Rutas para Producto
 router.get('/productos', controladorProducto.getProductos);
+// Debe ser POST para poder recibir el req.body
+router.post('/buscarProducto', controladorProducto.getProductoByNombre);
 
 // Rutas del Vendedor
 router.get('/productosVendedor', verificarToken, controladorProducto.getProductosVendedor); 
