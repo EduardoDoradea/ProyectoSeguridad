@@ -77,7 +77,7 @@ Aplicación web desarrollada para un entorno de laboratorio académico que simul
 
 ### 2.4. Diagrama Entidad-Relación de la Base de Datos
 
-<img width="987" height="770" alt="image" src="https://github.com/user-attachments/assets/ed33af0e-9bf4-43ac-9f72-673f85b64117" />
+![alt text](image.png)
 
 ---
 
@@ -136,7 +136,9 @@ La autenticación mediante JWT es obligatoria para acceder a todas las vistas y 
 
 | Rol del Sistema | Usuario | Correo | Contraseña |
 | :--- | :--- | :--- | :--- |
-| **Comprador** | Pedrito | 00098723@uca.edu.sv | pedrito123 |
+| **Comprador** | kevin | kevin@uca.edu.sv | hola |
+|  | eduardo | eduardo@uca.edu.sv | camaron |
+|  | mauricio | mauricio@uca.edu.sv | sincola |
 | **Vendedor** | gerardo | 00043524@uca.edu.sv | pecado |
 |  | fernando | 00053324@uca.edu.sv | github | 
 | **Administrador** | doradea | 00086224@uca.edu.sv | azed |
