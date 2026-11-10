@@ -23,11 +23,16 @@ export const registrarUsuarioCliente = async (registroCliente) => {
         return resultado.rows[0];
 
     } catch (error) {
-        console.error("Error crítico en registrarUsuario:", error.message);
+        if (error.code === '23505') {
+            const errorDuplicado = new Error("Este carnet ya se encuentra registrado en el sistema.");
+            errorDuplicado.status = 409; 
+            throw errorDuplicado;
+        }
+
+        console.error("Error crítico en registrarUsuarioCliente:", error.message);
         throw error;
     }
 };
-
 export const inicioSesionCliente = async (sesionCliente) => {
     try {
         const { email } = sesionCliente;
