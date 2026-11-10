@@ -1,9 +1,13 @@
 import { pool } from "../configSQL.js";
 
-// Consulta  para mostrar los métodos de pago realizados
 export const mostrarMetodosPago = async () => {
     try {
-        const query = 'SELECT "idMetodoPago", "tipo" FROM "metodoPago" ORDER BY "idMetodoPago" ASC;';
+        const query = `
+            SELECT "idMetodoPago", "tipo"
+            FROM public.metodopago
+            ORDER BY "idMetodoPago" ASC;
+        `;
+
         const resultado = await pool.query(query);
         return resultado.rows;
     } catch (error) {
