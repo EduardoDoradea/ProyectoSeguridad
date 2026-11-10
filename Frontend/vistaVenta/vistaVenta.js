@@ -34,13 +34,32 @@ function pintarChipSesion() {
   const sesion = obtenerSesion();
 
   contenedor.innerHTML = sesion
-    ? `<span class="chip-sesion">
-         <strong>${escapeHtml(sesion.nombre)}</strong>
-         <span class="rol">${escapeHtml(sesion.rol)}</span>
-       </span>
+    ? `<div class="usuario-info-top">
+         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icono-user"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+         <span class="chip-sesion">
+           <strong>${escapeHtml(sesion.nombre)}</strong>
+           <span class="rol">${escapeHtml(sesion.rol.toUpperCase())}</span>
+         </span>
+       </div>
        <button class="btn-salir" onclick="cerrarSesion()">Salir</button>`
     : `<a class="nav-link" href="../login/login.html">Iniciar sesión</a>`;
 }
+
+// ==========================================
+// MENÚ RESPONSIVO
+// ==========================================
+document.addEventListener("DOMContentLoaded", () => {
+  const btnHamburguesa = document.getElementById("btnHamburguesa");
+  const navMenu = document.getElementById("navMenu");
+  const navSesion = document.getElementById("chipSesion");
+
+  if (btnHamburguesa) {
+    btnHamburguesa.addEventListener("click", () => {
+      if (navMenu) navMenu.classList.toggle("mostrar-menu");
+      if (navSesion) navSesion.classList.toggle("mostrar-menu");
+    });
+  }
+});
 
 /* ---------- Guardia de sesión ---------- */
 

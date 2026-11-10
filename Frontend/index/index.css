@@ -1,4 +1,3 @@
-
 :root {
   --fondo: #f7f8fc;
   --superficie: #ffffff;
@@ -220,7 +219,7 @@ a {
   color: #a995ff;
 }
 
-.hero-contenido > p {
+.hero-contenido>p {
   max-width: 520px;
   color: #bdc4d5;
   font-size: 16px;
@@ -330,7 +329,7 @@ a {
   margin-bottom: 28px;
 }
 
-.visual-tarjeta > span {
+.visual-tarjeta>span {
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 1.3px;
@@ -652,6 +651,7 @@ a {
   background: #faf9ff;
   color: var(--texto-suave);
 }
+
 .vacio-icono {
   font-size: 38px;
   color: var(--primario);
@@ -852,13 +852,24 @@ a {
   font-size: 12px;
 }
 
-.pie-contenido > span {
+.pie-contenido>span {
   margin-top: 10px;
   font-size: 11px;
   color: #7f8799;
 }
 
 /* RESPONSIVE */
+
+/* INFO DE USUARIO EN CABECERA */
+.usuario-info-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.icono-user {
+  color: #a78bfa;
+}
 
 @media (max-width: 950px) {
   .topbar-inner {
@@ -972,5 +983,120 @@ a {
 
   .grilla {
     grid-template-columns: 1fr;
+  }
+}
+
+/* ============================================================
+   BOTÓN DE MENÚ DESPLEGABLE Y ESTRUCTURA MÓVIL
+   ============================================================ */
+.menu-hamburguesa {
+  display: none;
+  background: none;
+  border: none;
+  color: #fff;
+  font-size: 26px;
+  cursor: pointer;
+}
+
+@media (max-width: 768px) {
+
+  .topbar-inner {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 15px 5%;
+    position: relative;
+  }
+
+  .logo {
+    margin-right: auto;
+  }
+
+  .menu-hamburguesa {
+    display: block;
+    position: absolute;
+    top: 20px;
+    right: 5%;
+  }
+
+  /* FIJAMOS EL USUARIO ARRIBA */
+  .usuario-info-top {
+    position: absolute;
+    top: 25px;
+    right: calc(5% + 45px);
+  }
+
+  .usuario-info-top strong {
+    font-size: 11px;
+  }
+
+  .rol {
+    padding: 3px 6px;
+    font-size: 9px;
+  }
+
+  .chip-sesion {
+    gap: 5px;
+  }
+
+  /* MENÚ DE NAVEGACIÓN (Enlaces de Inicio a Administración primero) */
+  .nav {
+    display: none;
+    width: 100%;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 15px;
+    padding: 20px 0 0;
+    margin: 0;
+    order: 1;
+  }
+
+  /* CONTENEDOR DE ACCIONES (Botón Salir hasta abajo) */
+  .nav-acciones {
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+    align-items: flex-start;
+    margin: 0;
+    padding: 15px 0 10px;
+    margin-top: 15px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    order: 2;
+  }
+
+  /* OCULTAR BOTONES si el menú está cerrado */
+  .nav-acciones:not(.mostrar-menu) .btn-salir,
+  .nav-acciones:not(.mostrar-menu) .nav-login,
+  .nav-acciones:not(.mostrar-menu) .btn-primario {
+    display: none;
+  }
+
+  /* MOSTRAR MENÚ Y BOTONES AL DAR CLIC */
+  .nav.mostrar-menu,
+  .nav-acciones.mostrar-menu .btn-salir,
+  .nav-acciones.mostrar-menu .nav-login,
+  .nav-acciones.mostrar-menu .btn-primario {
+    display: flex;
+    animation: aparecerMenu 0.3s ease-out forwards;
+  }
+
+  /* AJUSTAR EL BOTÓN SALIR AL MISMO TAMAÑO EXACTO QUE LOS ENLACES */
+  .btn-salir {
+    align-self: flex-start;
+    padding: 10px 12px;
+    font-size: 13px;
+    border-radius: 9px;
+    margin: 0;
+  }
+}
+
+@keyframes aparecerMenu {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }

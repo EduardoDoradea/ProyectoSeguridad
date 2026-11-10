@@ -60,23 +60,31 @@ function pintarChipSesion() {
   const sesion = JSON.parse(localStorage.getItem("aternos_sesion") || "null");
   if (!contenedor || !sesion) return;
   contenedor.innerHTML = `
-    <span class="chip-sesion">
-      <strong>${escapeHtml(sesion.nombre)}</strong>
-      <span class="rol">${escapeHtml(String(sesion.rol).toUpperCase())}</span>
-    </span>
+    <div class="usuario-info-top">
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icono-user"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+      <span class="chip-sesion">
+        <strong>${escapeHtml(sesion.nombre)}</strong>
+        <span class="rol">${escapeHtml(String(sesion.rol).toUpperCase())}</span>
+      </span>
+    </div>
     <button class="btn-salir" onclick="cerrarSesion()">Salir</button>`;
 }
 
-function productoActual(idProducto) {
-  return catalogo.find((p) => String(p.idProducto) === String(idProducto));
-}
+// ==========================================
+// MENÚ RESPONSIVO 
+// ==========================================
+document.addEventListener("DOMContentLoaded", () => {
+  const btnHamburguesa = document.getElementById("btnHamburguesa");
+  const navMenu = document.getElementById("navMenu");
+  const navSesion = document.getElementById("chipSesion");
 
-// Stock máximo permitido para una línea; si no se pudo consultar el backend, lo que ya tiene.
-function stockDe(item) {
-  if (!catalogoCargado) return item.cantidad;
-  const p = productoActual(item.idProducto);
-  return p ? Number(p.stock) : 0;
-}
+  if (btnHamburguesa) {
+    btnHamburguesa.addEventListener("click", () => {
+      if (navMenu) navMenu.classList.toggle("mostrar-menu");
+      if (navSesion) navSesion.classList.toggle("mostrar-menu");
+    });
+  }
+});
 
 /* Compara el carrito guardado con el backend y lo corrige:
    - producto borrado o agotado → se quita

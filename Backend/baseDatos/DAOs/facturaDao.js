@@ -105,6 +105,33 @@ export const mostrarFacturaPorId = async ({ idFactura }) => {
         console.error("Error en mostrar factura por id en la base de datos:", error);
         throw error;
     }
+
+};
+
+// Obtener todas las compras de un usuario
+export const mostrarComprasPorUsuario = async (idUsuario) => {
+    try {
+        const query = `
+            SELECT
+                f."idFactura",
+                f."fecha",
+                f."totalPagar",
+                m."tipo" AS "metodoPago"
+            FROM "factura" f
+            INNER JOIN public.metodopago m
+                ON f."FK_idMetodoPago" = m."idMetodoPago"
+            WHERE f."FK_idUsuario" = $1
+            ORDER BY f."fecha" DESC;
+        `;
+
+        const resultado = await pool.query(query, [idUsuario]);
+
+        return resultado.rows;
+
+    } catch (error) {
+        console.error("Error al mostrar compras del usuario:", error);
+        throw error;
+    }
 };
 
 

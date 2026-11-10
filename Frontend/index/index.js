@@ -79,20 +79,20 @@ function crearTarjeta({
 
   const agotado = Number(stock) <= 0;
   const claseStock = agotado ? "stock-agotado"
-                   : Number(stock) <= 5 ? "stock-bajo"
-                   : "stock-disponible";
+    : Number(stock) <= 5 ? "stock-bajo"
+      : "stock-disponible";
 
   const textoStock = agotado ? "Agotado"
-                   : Number(stock) <= 5 ? `¡Solo ${stock}!`
-                   : `Stock: ${stock}`;
+    : Number(stock) <= 5 ? `¡Solo ${stock}!`
+      : `Stock: ${stock}`;
 
   tarjeta.innerHTML = `
     <div class="producto-imagen">
       ${imagen
-        ? `<img src="${escapeHtml(imagen)}" alt="${escapeHtml(nombre)}"
+      ? `<img src="${escapeHtml(imagen)}" alt="${escapeHtml(nombre)}"
                 onerror="this.replaceWith(Object.assign(document.createElement('div'),
                   {className:'producto-imagen-placeholder', textContent:'Sin imagen'}))">`
-        : `<div class="producto-imagen-placeholder">Sin imagen</div>`}
+      : `<div class="producto-imagen-placeholder">Sin imagen</div>`}
     </div>
 
     <div class="producto-cuerpo">
@@ -171,10 +171,13 @@ function escapeHtml(texto) {
   if (!sesion) return;
 
   let accionesHtml = `
-    <span class="chip-sesion">
-      <strong>${escapeHtml(sesion.nombre)}</strong>
-      <span class="rol">${escapeHtml(sesion.rol.toUpperCase())}</span>
-    </span>
+    <div class="usuario-info-top">
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icono-user"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+      <span class="chip-sesion">
+        <strong>${escapeHtml(sesion.nombre)}</strong>
+        <span class="rol">${escapeHtml(sesion.rol.toUpperCase())}</span>
+      </span>
+    </div>
     <button class="btn-salir" onclick="cerrarSesion()">Salir</button>
   `;
 
@@ -182,11 +185,11 @@ function escapeHtml(texto) {
   if (sesion.rol.toLowerCase() === "comprador" || sesion.rol === "cliente") {
     if (btnCuenta) btnCuenta.style.display = "inline-block";
     if (btnCarrito) btnCarrito.style.display = "inline-block"; // Encendemos el carrito
-      actualizarContadorCarrito();
-  } 
+    actualizarContadorCarrito();
+  }
   else if (sesion.rol === "admin") {
     if (btnAdmin) btnAdmin.style.display = "inline-block";
-  } 
+  }
   else if (sesion.rol === "vendedor") {
     if (btnVenta) btnVenta.style.display = "inline-block";
   }
@@ -196,3 +199,19 @@ function escapeHtml(texto) {
 
 // Comunicación en vivo
 cargarProductos();
+
+/* ============================================================
+   MENÚ RESPONSIVO PARA CELULARES
+   ============================================================ */
+document.addEventListener("DOMContentLoaded", () => {
+  const btnHamburguesa = document.getElementById("btnHamburguesa");
+  const navMenu = document.getElementById("navMenu");
+  const navSesion = document.getElementById("navSesion");
+
+  if (btnHamburguesa) {
+    btnHamburguesa.addEventListener("click", () => {
+      if (navMenu) navMenu.classList.toggle("mostrar-menu");
+      if (navSesion) navSesion.classList.toggle("mostrar-menu");
+    });
+  }
+});

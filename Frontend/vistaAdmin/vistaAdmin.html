@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es">
 
@@ -24,7 +23,12 @@
         Aternos <span class="logo-marca">._.</span>
       </a>
 
-      <nav class="nav">
+      <!-- Botón de menú -->
+      <button class="menu-hamburguesa" id="btnHamburguesa" aria-label="Abrir menú">
+        ☰
+      </button>
+
+      <nav class="nav" id="navMenu">
         <a href="../index/index.html" class="nav-link">Tienda</a>
         <a href="vistaAdmin.html" class="nav-link activa" aria-current="page">
           Administración
@@ -59,10 +63,7 @@
             <p id="conteoUsuarios" class="card-dato">0</p>
             <p class="card-desc">Registrados en el sistema</p>
           </div>
-          <button
-            onclick="mostrarPanel('panel-usuarios', this)"
-            class="btn-gestionar"
-          >
+          <button onclick="mostrarPanel('panel-usuarios', this)" class="btn-gestionar">
             Ver usuarios <span>→</span>
           </button>
         </div>
@@ -74,10 +75,7 @@
             <p id="conteoProductos" class="card-dato">0</p>
             <p class="card-desc">Publicados en tienda</p>
           </div>
-          <button
-            onclick="mostrarPanel('panel-productos', this)"
-            class="btn-gestionar"
-          >
+          <button onclick="mostrarPanel('panel-productos', this)" class="btn-gestionar">
             Ver productos <span>→</span>
           </button>
         </div>
@@ -89,10 +87,7 @@
             <p id="conteoFacturas" class="card-dato">0</p>
             <p class="card-desc">Transacciones procesadas</p>
           </div>
-          <button
-            onclick="mostrarPanel('panel-facturas', this)"
-            class="btn-gestionar"
-          >
+          <button onclick="mostrarPanel('panel-facturas', this)" class="btn-gestionar">
             Ver facturas <span>→</span>
           </button>
         </div>
@@ -111,12 +106,7 @@
 
           <div class="acciones-busqueda">
             <div class="grupo-buscar">
-              <input
-                type="email"
-                id="inputBuscarUsuario"
-                placeholder="Buscar por correo..."
-                class="input-busqueda"
-              />
+              <input type="email" id="inputBuscarUsuario" placeholder="Buscar por correo..." class="input-busqueda" />
 
               <button class="btn-secundario" onclick="buscarUsuarioVisual()">
                 Buscar
@@ -154,12 +144,7 @@
 
           <div class="acciones-busqueda">
             <div class="grupo-buscar">
-              <input
-                type="text"
-                id="inputBuscarProducto"
-                placeholder="Buscar producto..."
-                class="input-busqueda"
-              />
+              <input type="text" id="inputBuscarProducto" placeholder="Buscar producto..." class="input-busqueda" />
 
               <button class="btn-secundario" onclick="buscarProductoVisual()">
                 Buscar
@@ -197,12 +182,8 @@
 
           <div class="acciones-busqueda">
             <div class="grupo-buscar">
-              <input
-                type="text"
-                id="inputBuscarFactura"
-                placeholder="Buscar por ID de factura..."
-                class="input-busqueda"
-              />
+              <input type="text" id="inputBuscarFactura" placeholder="Buscar por ID de factura..."
+                class="input-busqueda" />
 
               <button class="btn-secundario" onclick="buscarFacturaVisual()">
                 Buscar
@@ -251,8 +232,143 @@
     </div>
   </div>
 
+  <!-- Modal para crear/editar usuario -->
+  <div id="modalUsuario" class="modal oculto">
+    <div class="modal-contenido">
+      <div class="modal-header">
+        <div>
+          <div class="etiqueta">GESTIÓN DE CUENTAS</div>
+          <h2 id="tituloModalUsuario">Nuevo usuario</h2>
+        </div>
+        <button class="btn-cerrar" onclick="cerrarModalUsuario()">Cerrar</button>
+      </div>
+      <div class="modal-body">
+        <form id="formUsuario" onsubmit="guardarUsuario(event)">
+          <input type="hidden" id="idUsuarioFijo" />
+
+          <div class="grupo-form">
+            <label class="label-form">Nombre completo</label>
+            <input type="text" id="nombreUsu" class="input-busqueda input-form" placeholder="Tu nombre" required />
+          </div>
+
+          <div class="grupo-form">
+            <label class="label-form">Correo electrónico</label>
+            <input type="email" id="emailUsu" class="input-busqueda input-form" placeholder="tu@email.com" required />
+          </div>
+
+          <div class="grupo-form">
+            <label class="label-form">Teléfono</label>
+            <input type="text" id="telefonoUsu" class="input-busqueda input-form"
+              oninput="formatearNumeroTelefono(this)" placeholder="Ej: 7777-7777" maxlength="9" />
+          </div>
+
+          <div class="grupo-form">
+            <label class="label-form">Rol</label>
+            <select id="rolUsu" class="input-busqueda input-form" required>
+              <option value="comprador">Comprador</option>
+              <option value="vendedor">Vendedor</option>
+              <option value="admin">Administrador</option>
+            </select>
+          </div>
+
+          <div class="grupo-form">
+            <label class="label-form">Contraseña <span id="hintPass" class="label-hint"></span></label>
+            <div class="input-con-icono" style="position: relative; display: flex; align-items: center;">
+              <input type="password" id="passUsu" class="input-busqueda input-form" placeholder="Mínimo 8 caracteres"
+                minlength="8" style="padding-right: 40px;" />
+              <button type="button" class="btn-toggle-pass" onclick="togglePasswordModal()"
+                style="position: absolute; right: 10px; background: none; border: none; padding: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--texto-suave);">
+                <svg id="icono-ojo" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                  fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path
+                    d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24">
+                  </path>
+                  <line x1="1" y1="1" x2="23" y2="23"></line>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="grupo-form">
+            <label class="label-form">Confirmar contraseña</label>
+            <div class="input-con-icono" style="position: relative; display: flex; align-items: center;">
+              <input type="password" id="confirmPassUsu" class="input-busqueda input-form"
+                placeholder="Repetí tu contraseña" minlength="8" style="padding-right: 40px;" />
+              <button type="button" class="btn-toggle-pass" onclick="toggleConfirmPasswordModal()"
+                style="position: absolute; right: 10px; background: none; border: none; padding: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--texto-suave);">
+                <svg id="icono-ojo-confirm" xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+                  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                  stroke-linejoin="round">
+                  <path
+                    d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24">
+                  </path>
+                  <line x1="1" y1="1" x2="23" y2="23"></line>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-primario btn-modal-submit">Guardar usuario</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal para crear/editar producto -->
+  <div id="modalProducto" class="modal oculto">
+    <div class="modal-contenido">
+      <div class="modal-header">
+        <div>
+          <div class="etiqueta">GESTIÓN DE INVENTARIO</div>
+          <h2 id="tituloModalProducto">Nuevo producto</h2>
+        </div>
+        <button class="btn-cerrar" onclick="cerrarModalProducto()">Cerrar</button>
+      </div>
+      <div class="modal-body">
+        <form id="formProducto" onsubmit="guardarProducto(event)" enctype="multipart/form-data">
+          <input type="hidden" id="idProductoFijo" />
+
+          <div class="grupo-form">
+            <label class="label-form">Nombre del producto</label>
+            <input type="text" id="nombreProd" class="input-busqueda input-form" placeholder="Ej: Mouse Razer"
+              required />
+          </div>
+
+          <div class="grupo-form">
+            <label class="label-form">Descripción</label>
+            <textarea id="descProd" class="input-busqueda input-form" placeholder="Detalles del producto" required
+              style="height: 60px; padding-top: 8px; resize: vertical;"></textarea>
+          </div>
+
+          <div style="display: flex; gap: 15px; margin-bottom: 12px;">
+            <div class="grupo-form" style="flex: 1; margin-bottom: 0;">
+              <label class="label-form">Stock</label>
+              <input type="number" id="stockProd" class="input-busqueda input-form" placeholder="Ej: 10" min="0"
+                required />
+            </div>
+            <div class="grupo-form" style="flex: 1; margin-bottom: 0;">
+              <label class="label-form">Precio ($)</label>
+              <input type="number" id="precioProd" class="input-busqueda input-form" placeholder="Ej: 25.50" min="0"
+                step="0.01" required />
+            </div>
+          </div>
+
+          <div class="grupo-form">
+            <label class="label-form">Imagen del producto</label>
+            <input type="file" id="imagenProd" accept=".png,.jpg,.jpeg,image/png,image/jpeg" />
+            <p id="hintImagen" class="label-hint" style="font-size: 11px; margin-top: 4px;">Obligatorio (PNG o JPG, máx.
+              2MB).</p>
+          </div>
+
+          <button type="submit" class="btn-primario btn-modal-submit">Guardar producto</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <script src="../api.js"></script>
   <script src="vistaAdmin.js"></script>
 
 </body>
+
 </html>
