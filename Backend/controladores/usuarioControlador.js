@@ -91,7 +91,8 @@ export const getClientes = async (req, res) => {
         console.error("Error en encontrar usuarios:", error);
         res.status(500).json({ error: "No se pudo encontrar los usuarios." });
     }
-}
+};
+
 export const putClientes = async (req, res) => {
     try {
         if (req.user.rol !== "admin") {

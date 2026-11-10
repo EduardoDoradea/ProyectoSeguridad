@@ -61,6 +61,7 @@ export const inicioSesionCliente = async (sesionCliente) => {
 export const mostrarUsuarios = async () => {
     try {
         const query = `SELECT 
+        "idUsuario"
         nombre, 
         email,
         telefono, 
@@ -81,7 +82,7 @@ export const mostrarUsuarios = async () => {
 
 export const actualizarUsuario = async (cliente) => {
     try {
-        const { idUsuario, nombre, email, contrasenia, telefono } = cliente;
+        const { idUsuario, nombre, email, contrasenia, telefono, rol } = cliente;
 
         // 2. Usamos COALESCE para permitir actualizaciones parciales y agregamos el WHERE
         const query = `
@@ -90,8 +91,9 @@ export const actualizarUsuario = async (cliente) => {
                 nombre = COALESCE($1, nombre),
                 email = COALESCE($2, email),
                 contrasenia = COALESCE($3, contrasenia),
-                telefono = COALESCE($4, telefono)
-            WHERE "idUsuario" = $5
+                telefono = COALESCE($4, telefono),
+                rol = COALESCE($5, rol)
+            WHERE "idUsuario" = $6
             RETURNING *;
         `;
 
@@ -100,6 +102,7 @@ export const actualizarUsuario = async (cliente) => {
             email || null, 
             contrasenia || null, 
             telefono || null, 
+            rol || null,
             idUsuario
         ];
 
