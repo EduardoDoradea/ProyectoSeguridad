@@ -140,3 +140,5 @@ export const mostrarProductosVendedor = async (idVendedor) => {
         throw error;
     }
 }
+
+//FUNCION PARA BUSCAR PRODUCTO POR NOMBRE 
