@@ -34,7 +34,7 @@ export const insertarFactura = async ({ FK_idUsuario, FK_idMetodoPago, totalPaga
 
         // Inserta cada ítem comprado en la tabla detalleFactura
         const queryDetalle = `
-            INSERT INTO "detalleFactura" ("cantidadProducto", "precioProducto", "FK_idProducto", "FK_idFactura")
+            INSERT INTO "detallefactura" ("cantidadProducto", "precioProducto", "FK_idProducto", "FK_idFactura")
             VALUES ($1, $2, $3, $4);
         `;
 
@@ -91,7 +91,7 @@ export const mostrarFacturaPorId = async ({ idFactura }) => {
                 d."cantidadProducto",
                 d."precioProducto",
                 p."nombre" AS "nombreProducto"
-            FROM "detalleFactura" d
+            FROM "detallefactura" d
             JOIN "producto" p ON d."FK_idProducto" = p."idProducto"
             WHERE d."FK_idFactura" = $1;
         `;
