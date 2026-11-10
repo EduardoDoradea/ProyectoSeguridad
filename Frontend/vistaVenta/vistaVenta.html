@@ -1,6 +1,6 @@
-
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -23,7 +23,12 @@
         Aternos <span class="logo-marca">._.</span>
       </a>
 
-      <nav class="nav">
+      <!-- Botón de menú -->
+      <button class="menu-hamburguesa" id="btnHamburguesa" aria-label="Abrir menú">
+        ☰
+      </button>
+
+      <nav class="nav" id="navMenu">
         <a href="../index/index.html" class="nav-link">Tienda</a>
         <a href="vistaVenta.html" class="nav-link activa" aria-current="page">
           Panel de venta
@@ -63,59 +68,31 @@
 
           <label>
             <span>Nombre del producto</span>
-            <input
-              type="text"
-              id="nombre"
-              placeholder="Ej: Servidor Nether x30 días"
-              required
-            />
+            <input type="text" id="nombre" placeholder="Ej: Servidor Nether x30 días" required />
           </label>
 
           <label>
             <span>Descripción</span>
-            <textarea
-              id="descripcion"
-              rows="4"
-              placeholder="Describí brevemente tu producto..."
-              required
-            ></textarea>
+            <textarea id="descripcion" rows="4" placeholder="Describí brevemente tu producto..." required></textarea>
           </label>
 
           <div class="fila">
 
             <label>
               <span>Stock disponible</span>
-              <input
-                type="number"
-                id="stock"
-                min="0"
-                value="10"
-                required
-              />
+              <input type="number" id="stock" min="0" value="10" required />
             </label>
 
             <label>
               <span>Precio ($)</span>
-              <input
-                type="number"
-                id="precio"
-                min="0"
-                step="0.01"
-                value="99.99"
-                required
-              />
+              <input type="number" id="precio" min="0" step="0.01" value="99.99" required />
             </label>
 
           </div>
 
           <label>
             <span>Imagen del producto</span>
-            <input
-              type="file"
-              id="imagen"
-              accept=".png,.jpg,.jpeg,image/png,image/jpeg"
-              required
-            />
+            <input type="file" id="imagen" accept=".png,.jpg,.jpeg,image/png,image/jpeg" required />
             <small class="ayuda">Formatos permitidos: PNG y JPG.</small>
           </label>
 
@@ -162,4 +139,5 @@
   <script src="vistaVenta.js"></script>
 
 </body>
+
 </html>
