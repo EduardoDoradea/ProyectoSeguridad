@@ -312,3 +312,16 @@ async function iniciar() {
 }
 
 if (exigirRol("cliente")) iniciar();
+
+function productoActual(idProducto) {
+  return catalogo.find(
+    (producto) =>
+      String(producto.idProducto) === String(idProducto)
+  ) || null;
+}
+
+function stockDe(item) {
+  const actual = productoActual(item.idProducto);
+
+  return actual ? Number(actual.stock) : 0;
+}

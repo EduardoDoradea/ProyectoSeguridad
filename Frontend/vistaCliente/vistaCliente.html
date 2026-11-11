@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 
@@ -6,7 +7,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Aternos — Vista cliente</title>
 
-  <!-- Se conservan las mismas fuentes y dependencias -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet" />
 
@@ -23,7 +23,6 @@
         Aternos
       </a>
 
-      <!-- Botón de menú -->
       <button class="menu-hamburguesa" id="btnHamburguesa" aria-label="Abrir menú">
         ☰
       </button>
@@ -31,10 +30,11 @@
       <nav class="nav" id="navMenu">
         <a href="../index/index.html" class="nav-link">Inicio</a>
 
-        <a href="../carrito/carrito.html" class="nav-link" id="navBtnCarrito" style="display: none;"
-          aria-label="Ver carrito">
-          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
-            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        <a href="../carrito/carrito.html" class="nav-link" id="navBtnCarrito"
+          style="display: none;" aria-label="Ver carrito">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+            viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
             style="vertical-align: middle; margin-right: 4px;">
             <circle cx="9" cy="21" r="1"></circle>
             <circle cx="20" cy="21" r="1"></circle>
@@ -81,7 +81,6 @@
           <span class="panel-etiqueta">Historial</span>
         </div>
 
-        <!-- Se llena cuando el backend devuelva las facturas -->
         <div id="cargandoCompras" class="vacio">
           <h2>Cargando tus compras...</h2>
           <p>Estamos consultando tu historial.</p>
@@ -129,8 +128,38 @@
     </div>
   </main>
 
+  <!-- ==========================================
+       MODAL DE DETALLES DE FACTURA
+       ========================================== -->
+
+  <div id="modalFactura" class="modal-factura" style="display: none;">
+
+    <div class="modal-contenido-factura">
+
+      <button
+        type="button"
+        class="cerrar-modal-factura"
+        id="cerrarModalFactura"
+        aria-label="Cerrar modal">
+        ×
+      </button>
+
+      <div class="modal-encabezado-factura">
+        <span class="subtitulo">DETALLE DE COMPRA</span>
+        <h2>Factura</h2>
+        <p>Información de tu compra y productos adquiridos.</p>
+      </div>
+
+      <!-- Aquí JavaScript insertará la información -->
+      <div id="modalCuerpoFactura"></div>
+
+    </div>
+
+  </div>
+
   <footer class="pie">
     <div class="pie-contenido">
+
       <a class="logo logo-footer" href="../index/index.html">
         <span class="logo-icon">A</span>
         Aternos
@@ -139,12 +168,33 @@
       <p>Un espacio para descubrir, comprar y conectar.</p>
 
       <span>© 2026 Aternos. Todos los derechos reservados.</span>
+
     </div>
   </footer>
 
   <script src="../api.js"></script>
   <script src="vistaCliente.js"></script>
 
-</body>
+  <script>
+    // Cerrar modal con el botón X.
+    document.getElementById("cerrarModalFactura").addEventListener("click", () => {
+      document.getElementById("modalFactura").style.display = "none";
+    });
 
+    // Cerrar modal al pulsar fuera del contenido.
+    document.getElementById("modalFactura").addEventListener("click", (e) => {
+      if (e.target.id === "modalFactura") {
+        e.currentTarget.style.display = "none";
+      }
+    });
+
+    // Cerrar modal con Escape.
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        document.getElementById("modalFactura").style.display = "none";
+      }
+    });
+  </script>
+
+</body>
 </html>
