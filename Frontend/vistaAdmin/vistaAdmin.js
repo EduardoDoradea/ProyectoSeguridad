@@ -80,7 +80,7 @@ async function inicializarDashboard() {
 
   // Cargar contador de productos
   try {
-    const resProd = await apiFetch("/producto/productos");
+    const resProd = await apiFetch("/producto/productosAdmin");
     document.getElementById("conteoProductos").textContent = resProd.productos.length;
   } catch (error) { console.error(error); }
 
@@ -335,11 +335,10 @@ async function cargarProductos() {
   listaProductos.innerHTML = `<div class="vacio"><p>Cargando inventario...</p></div>`;
 
   try {
-    const respuesta = await apiFetch("/producto/productos");
+    const respuesta = await apiFetch("/producto/productosAdmin");
     const productos = respuesta.productos;
 
     conteoProductos.textContent = productos.length;
-
     if (productos.length === 0) {
       listaProductos.innerHTML = `<div class="vacio"><p>No hay productos publicados en la tienda.</p></div>`;
       return;
@@ -356,7 +355,7 @@ async function cargarProductos() {
 
       const esActivo = prod.activo !== false;
       const textoBtnActivo = esActivo ? "Ocultar" : "Mostrar";
-      const claseBtnActivo = esActivo ? "btn-salir btn-peligro" : "btn-salir";
+      const claseBtnActivo = esActivo ? "btn-salir btn-peligro" : "btn-salir btn-exito";
 
       item.innerHTML = `
         <div style="display: flex; align-items: center; gap: 15px;">
@@ -413,7 +412,7 @@ async function buscarProductoVisual() {
   listaProductos.innerHTML = `<div class="vacio"><p>Buscando producto...</p></div>`;
 
   try {
-    const respuesta = await apiFetch("/producto/buscarProducto", {
+    const respuesta = await apiFetch("/producto/buscarProductoAdmin", {
       method: "POST",
       body: JSON.stringify({ nombre })
     });
@@ -436,7 +435,7 @@ async function buscarProductoVisual() {
 
       const esActivo = prod.activo !== false;
       const textoBtnActivo = esActivo ? "Ocultar" : "Mostrar";
-      const claseBtnActivo = esActivo ? "btn-salir btn-peligro" : "btn-salir";
+      const claseBtnActivo = esActivo ? "btn-salir btn-peligro" : "btn-salir btn-exito";
 
       item.innerHTML = `
         <div style="display: flex; align-items: center; gap: 15px;">
