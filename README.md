@@ -1,4 +1,4 @@
-<img width="1010" height="681" alt="image" src="https://github.com/user-attachments/assets/b8a1f3ed-748d-4525-a9c4-801d3d0ad935" /># Plataforma de Comercio Electrónico — Laboratorio de Seguridad (`Aternos-srv`)
+# Plataforma de Comercio Electrónico — Laboratorio de Seguridad (`Aternos-srv`)
 
 **Integrantes del Equipo:**
 * Gerardo Cornejo Orellana
