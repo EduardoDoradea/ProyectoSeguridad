@@ -77,7 +77,7 @@ Aplicación web desarrollada para un entorno de laboratorio académico que simul
 
 ### 2.4. Diagrama Entidad-Relación de la Base de Datos
 
-![alt text](image-1.png)
+<img width="1010" height="681" alt="image" src="https://github.com/user-attachments/assets/5edd38d5-5e9e-4b1b-b59f-d91ed54465fa" />
 
 ---
 
