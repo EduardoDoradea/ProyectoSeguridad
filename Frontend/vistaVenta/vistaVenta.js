@@ -46,8 +46,9 @@ function pintarChipSesion() {
 }
 
 // ==========================================
-// MENÚ RESPONSIVO
+// MENÚ RESPONSIVO Y VALIDACIONES
 // ==========================================
+
 document.addEventListener("DOMContentLoaded", () => {
   const btnHamburguesa = document.getElementById("btnHamburguesa");
   const navMenu = document.getElementById("navMenu");
@@ -57,6 +58,40 @@ document.addEventListener("DOMContentLoaded", () => {
     btnHamburguesa.addEventListener("click", () => {
       if (navMenu) navMenu.classList.toggle("mostrar-menu");
       if (navSesion) navSesion.classList.toggle("mostrar-menu");
+    });
+  }
+
+  // --- Validaciones de inputs numéricos ---
+  const inputStock = document.getElementById("stock");
+  const inputPrecio = document.getElementById("precio");
+
+  // Stock: Solo números enteros, mayor a 0, sin negativos, sin puntos ni comas.
+  if (inputStock) {
+    inputStock.addEventListener("keypress", (e) => {
+      if (e.key === "-" || e.key === "e" || e.key === "." || e.key === ",") e.preventDefault();
+    });
+    inputStock.addEventListener("input", (e) => {
+      e.target.value = e.target.value.replace(/[^0-9]/g, '');
+      e.target.value = e.target.value.replace(/^0+/, '');
+    });
+  }
+
+  // Precio: Positivos y máximo 2 decimales.
+  if (inputPrecio) {
+    inputPrecio.addEventListener("keypress", (e) => {
+      if (e.key === "-" || e.key === "e") e.preventDefault();
+    });
+    inputPrecio.addEventListener("input", (e) => {
+      if (e.target.value < 0) e.target.value = "";
+
+      // Control de los 2 decimales
+      let valor = e.target.value;
+      if (valor.includes('.')) {
+        let partes = valor.split('.');
+        if (partes[1].length > 2) {
+          e.target.value = partes[0] + '.' + partes[1].slice(0, 2);
+        }
+      }
     });
   }
 });

@@ -1100,3 +1100,73 @@ a {
     transform: translateY(0);
   }
 }
+
+/* BUSCADOR DEL INDEX */
+.grupo-buscar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 20px;
+  width: 594px;
+  max-width: 100%;
+}
+
+.input-busqueda {
+  flex: 1;
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--texto);
+  background: #f8f8fc;
+  border: 1px solid var(--borde);
+  border-radius: 9px;
+  padding: 12px 15px;
+  transition: 0.2s;
+}
+
+.input-busqueda:focus {
+  outline: none;
+  border-color: var(--primario);
+  box-shadow: 0 0 0 3px rgba(102, 82, 223, 0.12);
+}
+
+.btn-buscar {
+  background: var(--gradiente);
+  color: #fff;
+  border: none;
+  border-radius: 9px;
+  padding: 12px 18px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.btn-buscar:hover {
+  background: linear-gradient(135deg, #5140c4, #7650d4);
+  transform: translateY(-2px);
+}
+
+.btn-secundario-buscar {
+  background: #fff;
+  color: var(--texto-suave);
+  border: 1px solid var(--borde);
+  border-radius: 9px;
+  padding: 12px 15px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.btn-secundario-buscar:hover {
+  background: var(--fondo);
+  color: var(--texto);
+}
+
+@media (max-width: 600px) {
+  .grupo-buscar {
+    flex-direction: column;
+    width: 100%;
+    align-items: stretch;
+  }
+}

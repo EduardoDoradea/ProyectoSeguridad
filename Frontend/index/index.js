@@ -54,6 +54,47 @@ async function cargarProductos() {
 }
 
 /* ============================================================
+   Búsqueda de productos en la tienda
+   ============================================================ */
+
+async function buscarEnIndex() {
+  const inputBuscar = document.getElementById("inputBuscarIndex");
+  if (!inputBuscar) return;
+  const nombre = inputBuscar.value.trim();
+
+  if (!nombre) {
+    cargarProductos();
+    return;
+  }
+
+  grilla.innerHTML = `<div class="vacio" style="display: block;"><p>Buscando "${escapeHtml(nombre)}"...</p></div>`;
+  seccionVacia.classList.add("oculto");
+
+  try {
+    const respuesta = await apiFetch("/producto/buscarProducto", {
+      method: "POST",
+      body: JSON.stringify({ nombre })
+    });
+
+    let dataExtraida = respuesta.productoNombre || respuesta.productos || respuesta;
+    productos = Array.isArray(dataExtraida) ? dataExtraida : [dataExtraida];
+
+    // Si no hay resultados o viene vacío
+    if (!productos || productos.length === 0 || !productos[0].idProducto) {
+      productos = [];
+    }
+
+    pintarProductos();
+
+  } catch (error) {
+    console.error("Error al buscar producto:", error);
+    productos = [];
+    pintarProductos();
+    grilla.innerHTML = `<div class="vacio" style="display: block;"><p style="color: var(--peligro);">No se encontró ningún producto con ese nombre.</p></div>`;
+  }
+}
+
+/* ============================================================
    Pintado de tarjetas
    ============================================================ */
 

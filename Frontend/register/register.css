@@ -48,6 +48,9 @@ body {
 
 /* ---------- Logo ---------- */
 .logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   font-size: clamp(27px, 3.5vw, 34px);
   font-weight: 800;
   color: var(--texto);
@@ -55,9 +58,15 @@ body {
   letter-spacing: -1px;
 }
 
-.logo-marca {
-  color: var(--primario);
-  margin-left: 3px;
+.logo-icon {
+  display: grid;
+  place-items: center;
+  width: 45px;
+  height: 45px;
+  border-radius: 12px;
+  color: #fff;
+  background: var(--gradiente);
+  font-size: 26px;
 }
 
 /* ---------- Tarjeta ---------- */
