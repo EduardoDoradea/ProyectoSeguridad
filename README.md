@@ -25,8 +25,8 @@ Aplicación web desarrollada para un entorno de laboratorio académico que simul
 
 ### 2.1. Tecnologías y Herramientas Utilizadas
 * **Sistema Operativo Anfitrión:** Distribución Debian 13 Linux (`trixie`) ejecutada en máquina virtual (`hostname: Aternos-srv`).
-* **Reverse Proxy:** Nginx `1.26.3` (expuesto en el puerto `80`, redirigiendo el tráfico internamente hacia `127.0.0.1:3000` y ocultando su versión con `server_tokens off;`).
-* **Firewall:** UFW (*Uncomplicated Firewall*) bajo política por defecto `deny incoming`, permitiendo únicamente los puertos `22/tcp` (SSH con *rate-limiting*) y `80/tcp` (HTTP).
+* **Reverse Proxy:** Nginx `1.26.3` (expuesto en el puerto `80`, redirigiendo el tráfico internamente hacia `127.0.0.1:3000`, ocultando su versión con `server_tokens off;` e incluyendo la cabecera `X-Content-Type-Options: nosniff`).
+* **Firewall:** UFW (*Uncomplicated Firewall*) bajo política por defecto `deny incoming`, permitiendo los puertos `22/tcp` (SSH con *rate-limiting*), `80/tcp` (HTTP) y `3000/tcp` (expuesto deliberadamente como vulnerabilidad de servidor).
 * **Red de Desarrollo Colaborativo:** Tailscale VPN (para conexión remota segura sin exposición pública a Internet durante el desarrollo).
 * **Backend (Host):** Node.js (`v20.19.2`) utilizando el framework Express.js y el gestor de paquetes `pnpm` (`12.18.0`), ejecutándose directamente sobre el servidor anfitrión en el puerto `3000`.
 * **Base de Datos (Contenedorizada en Docker):** PostgreSQL `16.15` (`postgres:16-alpine`) orquestado mediante Docker Compose en el contenedor `aternos_db` y expuesto únicamente en el bucle local (`127.0.0.1:5432`). El modelo relacional consta de las tablas `usuario`, `factura`, `detalleFactura`, `producto` y `metodoPago`.
@@ -53,8 +53,8 @@ Aplicación web desarrollada para un entorno de laboratorio académico que simul
 |   +--------------------+         2. Tráfico Interno (127.0.0.1:3000)              |
 |   |       Nginx        | -------------------------------------------+             |
 |   |  (Reverse Proxy)   | <----------------------------------------+ |             |
-|   | [Máx 10 conexiones]|                                          | v             |
-|   +--------------------+                  +-----------------------+-+---------+   |
+|   +--------------------+                                          | v             |
+|                                           +-----------------------+-+---------+   |
 |                                           |   Aplicación Web (Host Debian)    |   |
 |                                           |   Node.js v20.19.2 / Express.js   |   |
 |                                           |           (Puerto 3000)           |   |
@@ -77,7 +77,7 @@ Aplicación web desarrollada para un entorno de laboratorio académico que simul
 
 ### 2.4. Diagrama Entidad-Relación de la Base de Datos
 
-<img width="1010" height="681" alt="image" src="https://github.com/user-attachments/assets/89903ab8-a1bf-4ce4-a952-763bd453a718" />
+![alt text](image-1.png)
 
 ---
 
@@ -121,11 +121,11 @@ pnpm start
 ```
 
 ### Paso 5. Configuración del Servidor Web (Nginx) y Firewall (UFW)
-1. **Nginx (`Reverse Proxy`):** Configurado en `/etc/nginx/sites-available/default` para escuchar peticiones HTTP en el puerto `80` y redirigirlas internamente mediante `proxy_pass http://localhost:3000;`.
-2. **Firewall (`UFW`):** Configurado para bloquear todo el tráfico entrante no autorizado y permitir únicamente la administración por SSH (`22/tcp` con `LIMIT`) y el tráfico web (`80/tcp`).
+1. **Nginx (`Reverse Proxy`):** Configurado en `/etc/nginx/sites-available/default` para escuchar peticiones HTTP en el puerto `80` y redirigirlas internamente mediante `proxy_pass http://localhost:3000;`, contando además con protección de cabeceras (`X-Content-Type-Options: nosniff`) y ocultamiento de versión en `/etc/nginx/nginx.conf`.
+2. **Firewall (`UFW`):** Configurado con política por defecto denegada entrante, habilitando la administración por SSH (`22/tcp` con `LIMIT`), el tráfico web principal (`80/tcp`) y exponiendo deliberadamente el puerto del backend (`3000/tcp`).
 3. **Verificación del servicio:**
    ```bash
-   curl -i http://localhost
+   curl -I http://localhost
    ```
 
 ---
@@ -155,9 +155,13 @@ La autenticación mediante JWT es obligatoria para acceder a todas las vistas y 
 * **Método de introducción:** Se omitió deliberadamente la implementación de un *middleware* de límite de peticiones (*rate-limiting*) y no se programó ningún mecanismo de bloqueo temporal de cuenta tras múltiples intentos fallidos. Esto permite que un atacante envíe credenciales de forma automatizada, masiva y continua hacia el *endpoint* de autenticación.
 
 ### 5.2. A Nivel de Servidor (Infraestructura)
-* **Vulnerabilidad:** Denegación de Servicio (DoS) por agotamiento de conexiones en el servidor web Nginx.
-* **Ubicación:** Archivo de configuración principal `/etc/nginx/nginx.conf` (directivas `worker_processes`, `worker_connections` y `keepalive_timeout`).
-* **Método de introducción:** Se restringió deliberadamente la capacidad de concurrencia de Nginx limitando el servidor a un único proceso de trabajo (`worker_processes 1;`) con un máximo de `10` conexiones simultáneas (`worker_connections 10;`) y un tiempo de espera de conexión elevado (`keepalive_timeout 120;`). Esto permite que cualquier ataque de inundación de peticiones HTTP, *Slowloris* o ráfaga de conexiones concurrentes sature de inmediato los descriptores disponibles del servidor web y deje el servicio inoperativo para los usuarios legítimos.
+* **Vulnerabilidad:** Puertos abiertos innecesarios (servicios expuestos que no deberían estarlo).
+* **Ubicación:** Reglas del firewall UFW del servidor (`sudo ufw allow 3000/tcp`) y servicio de Node.js escuchando en todas las interfaces de red (`0.0.0.0:3000`).
+* **Método de introducción:** Aunque la arquitectura dispone de Nginx como *Reverse Proxy* en el puerto `80/tcp` para gestionar, filtrar y centralizar el acceso web, se abrió deliberadamente el puerto `3000/tcp` en el firewall UFW hacia la red externa. Esto deja expuesto directamente el motor backend de Node.js/Express ante escaneos de reconocimiento (`nmap`), permitiendo a un atacante evadir por completo el proxy inverso Nginx para interactuar o atacar directamente el proceso de la aplicación en el puerto `3000`.
+* **Vectores de explotación e impacto potencial (Evasión de Reverse Proxy):** Al atacar directamente `http://100.85.81.100:3000` sin la protección ni amortiguación de Nginx, un atacante puede degradar o derribar el servicio mediante:
+  1. **Agotamiento de sockets (*Slowloris* directo al backend):** Envío de cabeceras HTTP fragmentadas o conexiones lentas (`slowhttptest` / `slowloris`) directamente contra el servidor HTTP nativo de Node.js, saturando sus sockets disponibles e impidiendo que responda a usuarios legítimos.
+  2. **Bloqueo del *Event Loop* (Saturación de un solo hilo):** Dado que Node.js opera sobre un único hilo de ejecución (*single-threaded*), una inundación de peticiones concurrentes (`ab`, `wrk`, `siege`) o ráfagas de *hashing* sobre rutas con `bcrypt` directo al puerto `3000` satura el uso de CPU del proceso y congela la aplicación.
+  3. **Evasión de límites de carga útil (*Payload Crash*):** Al saltarse el límite de tamaño de petición de Nginx (`client_max_body_size`), el atacante puede enviar cuerpos de petición masivos o malformados directamente a Express.js para agotar la memoria del proceso (`Out of Memory`) o provocar una caída del servicio (`502 Bad Gateway` en el puerto `80`).
 
 ---
 
