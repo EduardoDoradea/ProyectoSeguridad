@@ -95,6 +95,35 @@ export const getProductoByNombre = async (req, res) => {
     }
 };
 
+
+export const getProductoByNombreAdmin = async (req, res) => {
+    try {
+        if (req.user.rol !== "admin") {
+            return res.status(403).json({ error: "No tienes acceso para buscar todos los productos." });
+        }
+
+        const { nombre } = req.body;
+
+        console.log("--- DEBUG BUSCAR PRODUCTO ADMIN ---");
+        console.log("Nombre recibido del front:", nombre);
+
+        if (!nombre) {
+            return res.status(404).json({ error: "Debes proporcionar un nombre para buscar." });
+        }
+
+        const productoNombre = await productoDao.buscarProductoAdmin({ nombreProducto: nombre });
+
+        res.status(200).json({
+            mensaje: "Producto encontrado exitosamente.",
+            productoNombre: productoNombre
+        });
+
+    } catch (error) {
+        console.error("Error en encontrar productos:", error);
+        res.status(500).json({ error: "No se pudo encontrar el producto." });
+    }
+};
+
 export const postProducto = async (req, res) => {
     try {
         if (req.user.rol !== "vendedor" && req.user.rol !== "admin") {
