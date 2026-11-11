@@ -24,7 +24,7 @@ export const getProductos = async (req, res) => {
 export const getProductosVendedor = async (req, res) => {
     try {
         if (req.user.rol !== "vendedor") {
-            return res.status(403).json({ error: "No tienes acceso para eliminar el producto." });
+            return res.status(403).json({ error: "No tienes acceso para mirar los productos del vendedor." });
         }
         console.log("--- DEBUG MOSTRAR PRODUCTOS VENDEDOR ---");
 
@@ -48,29 +48,30 @@ export const getProductosVendedor = async (req, res) => {
     }
 };
 
-export const deleteProducto = async (req, res) => {
+export const getProductoByNombre = async (req, res) => {
     try {
-        if (req.user.rol !== "admin") {
-            return res.status(403).json({ error: "No tienes acceso para eliminar el producto." });
+
+        const { nombre } = req.body;
+
+        console.log("--- DEBUG BUSCAR PRODUCTO ---");
+        console.log("Nombre recibido del front:", nombre);
+
+        if (!nombre) {
+            return res.status(404).json({ error: "Debes proporcionar un nombre para buscar." });
         }
 
-        const { idProducto } = req.params;
-        console.log("Id del producto recibido del front por parametro:", idProducto);
-
-        console.log("--- DEBUG ELIMINAR PRODUCTO ---");
-
-        const productoEliminado = await productoDao.eliminarProducto({ idProducto });
+        const productoNombre = await productoDao.buscarProducto({ nombreProducto: nombre });
 
         res.status(200).json({
-            mensaje: "Producto eliminado exitosamente.",
-            productoEliminado
+            mensaje: "Producto encontrado exitosamente.",
+            productoNombre: productoNombre
         });
 
     } catch (error) {
-        console.error("Error en eliminar produto:", error);
-        res.status(500).json({ error: "No se pudo encontrar el producto para eliminar." });
+        console.error("Error en encontrar productos:", error);
+        res.status(500).json({ error: "No se pudo encontrar el producto." });
     }
-}
+};
 
 export const postProducto = async (req, res) => {
     try {
@@ -118,7 +119,8 @@ export const postProducto = async (req, res) => {
 
         res.status(500).json({ error: "No se pudo procesar el producto." });
     }
-}
+};
+
 export const putProducto = async (req, res) => {
     try {
         if (req.user.rol !== "admin") {
@@ -173,27 +175,38 @@ export const putProducto = async (req, res) => {
     }
 };
 
-export const getProductoByNombre = async (req, res) => {
+export const putProductoActivo = async (req, res) => {
     try {
+        if (req.user.rol !== "admin") {
+            return res.status(403).json({ error: "No tienes acceso para actualizar productos." });
+        }
 
-        const { nombre } = req.body;
+        console.log("--- DEBUG ACTUALIZAR PRODUCTO ATRIBUTO ACTIVO ---");
 
-        console.log("--- DEBUG BUSCAR PRODUCTO ---");
-        console.log("Nombre recibido del front:", nombre);
+        const { idProducto } = req.params;
 
-        const productoNombre = await productoDao.buscarProducto({ nombreProducto: nombre });
+        const { activo } = req.body;
 
-        if (!nombre) {
-            return res.status(404).json({ error: "Debes proporcionar un nombre para buscar." });
+        console.log(activo, idProducto);
+
+        if (typeof activo !== "boolean") {
+            return res.status(400).json({ error: "Se espera un valor de verdadero o falso. " })
+        }
+
+        const productoActivoActualizado = await productoDao.actualizarProductoActivo({ idProducto, activo });
+
+        if (!productoActivoActualizado) {
+            return res.status(404).json({ error: "Producto no encontrado o no tienes permiso para modificarlo." });
         }
 
         res.status(200).json({
-            mensaje: "Producto encontrado exitosamente.",
-            productoNombre: productoNombre
+            mensaje: "Producto actualizado exitosamente.",
+            producto: productoActivoActualizado
         });
 
     } catch (error) {
-        console.error("Error en encontrar productos:", error);
-        res.status(500).json({ error: "No se pudo encontrar el producto." });
+        console.error("Error en producto:", error);
+        res.status(500).json({ error: "No se pudo procesar el producto." });
     }
-}
+};
+

@@ -158,9 +158,10 @@ export const buscarUsuario = async (correoUsuario) => {
         telefono, 
         rol
         FROM usuario
-        WHERE email = $1`;
+        WHERE email ILIKE $1`;
 
-        const values = [email];
+        const valorBusqueda = `%${email}%`;
+        const values = [valorBusqueda];
 
         const resultado = await pool.query(query, values);
 

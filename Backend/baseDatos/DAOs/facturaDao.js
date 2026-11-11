@@ -161,7 +161,7 @@ export const mostrarFacturas = async () => {
                 d."precioProducto",
                 d."FK_idFactura",
                 p."nombre" AS "nombreProducto"
-            FROM "detalleFactura" d
+            FROM "detallefactura" d
             JOIN "producto" p ON d."FK_idProducto" = p."idProducto";
         `;
         const resDetalles = await pool.query(queryDetalles);
@@ -185,7 +185,7 @@ export const mostrarFacturas = async () => {
 export const cambiarEstadoFactura = async (idFactura, activo) => {
     try {
         const queryDetalles = `
-            UPDATE "detalleFactura"
+            UPDATE "detallefactura"
             SET "activo" = $2
             WHERE "FK_idFactura" = $1
             RETURNING *;

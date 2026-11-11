@@ -10,10 +10,12 @@ export const mostrarProductos = async () => {
         p.stock, 
         p.precio, 
         p.imagen, 
+        p.activo,
         SPLIT_PART(u.email, '@', 1) AS carnet_vendedor
         FROM producto AS p
         INNER JOIN usuario AS u 
-        ON u."idUsuario" = p."idVendedor"`;
+        ON u."idUsuario" = p."idVendedor"
+        WHERE p.activo = true`;
 
         const resultado = await pool.query(query);
 
@@ -52,6 +54,7 @@ export const insertarProducto = async (datosProducto) => {
     }
 };
 
+// FUNCION DONDE ACTUALIZAMOS EL PRODUCTO EXCEPTO SU ATRIBUTO ACTIVO
 export const actualizarProducto = async (datosProductoActualizar) => {
     try {
         const { idProducto, nombre, descripcion, stock, precio, imagen, idVendedor } = datosProductoActualizar;
@@ -89,29 +92,33 @@ export const actualizarProducto = async (datosProductoActualizar) => {
     }
 };
 
-
-// ESTA FUNCION ES PARA ELIMINAR EL PRODUCTO DE ADMINISTRADOR
-export const eliminarProducto = async (idProductoEliminar) => {
+// FUNCION PARA ACTUALIZAR EL CAMPO ACTIVO A FALSE O TRUE PARA MOSTRAR SI EXISTE PRODUCTO O NO
+export const actualizarProductoActivo = async ({ idProducto, activo }) => {
     try {
-        const { idProducto } = idProductoEliminar;
-
         const query = `
-        DELETE FROM producto
-        WHERE "idProducto" = $1`;
+            UPDATE producto
+            SET 
+                activo = $1 
+            WHERE "idProducto" = $2
+            RETURNING *;
+        `;
 
-        const values = [idProducto];
+        const values = [
+            activo,
+            idProducto
+        ];
 
         const resultado = await pool.query(query, values);
 
-        console.log(`Producto eliminado con éxito. Filas afectadas: ${resultado.rowCount}`);
+        console.log(`Producto actualizado con éxito. Filas afectadas: ${resultado.rowCount}`);
 
-        return resultado.rowCount;
+        return resultado.rows[0];
 
     } catch (error) {
-        console.error("Error en eliminar producto en la base de datos:", error);
+        console.error("Error crítico en actualizarProductoActivo:", error.message);
         throw error;
     }
-}
+};
 
 // FUNCION PARA EXTRAER LOS PRODUCTOS DE UN VENDEDOR EN ESPECIFICO
 export const mostrarProductosVendedor = async (idVendedor) => {
@@ -124,9 +131,10 @@ export const mostrarProductosVendedor = async (idVendedor) => {
                 p.stock, 
                 p.precio, 
                 p.imagen, 
+                p.activo,
                 p."idVendedor"
             FROM producto AS p
-            WHERE p."idVendedor" = $1
+            WHERE p."idVendedor" = $1 AND p.activo = true
         `;
 
         const values = [idVendedor];
@@ -142,7 +150,6 @@ export const mostrarProductosVendedor = async (idVendedor) => {
 }
 
 //FUNCION PARA BUSCAR PRODUCTO POR NOMBRE 
-
 export const buscarProducto = async ({ nombreProducto }) => {
     try {
         const query = `
@@ -152,9 +159,10 @@ export const buscarProducto = async ({ nombreProducto }) => {
             descripcion, 
             stock,
             precio,
-            imagen
+            imagen,
+            activo
         FROM producto 
-        WHERE nombre ILIKE $1
+        WHERE nombre ILIKE $1 AND activo = true 
         `;
 
         const valorBusqueda = `%${nombreProducto}%`;
