@@ -1,4 +1,4 @@
-# Plataforma de Comercio Electrónico — Laboratorio de Seguridad (`Aternos-srv`)
+<img width="1010" height="681" alt="image" src="https://github.com/user-attachments/assets/b8a1f3ed-748d-4525-a9c4-801d3d0ad935" /># Plataforma de Comercio Electrónico — Laboratorio de Seguridad (`Aternos-srv`)
 
 **Integrantes del Equipo:**
 * Gerardo Cornejo Orellana
@@ -77,7 +77,7 @@ Aplicación web desarrollada para un entorno de laboratorio académico que simul
 
 ### 2.4. Diagrama Entidad-Relación de la Base de Datos
 
-![alt text](image-1.png)
+<img width="1010" height="681" alt="image" src="https://github.com/user-attachments/assets/89903ab8-a1bf-4ce4-a952-763bd453a718" />
 
 ---
 
