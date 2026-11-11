@@ -163,33 +163,36 @@ async function eliminarUsuario(email) {
 async function buscarUsuarioVisual() {
   const inputBuscar = document.getElementById("inputBuscarUsuario");
   if (!inputBuscar) return;
-  const email = inputBuscar.value.trim();
+  const carnetBusqueda = inputBuscar.value.trim();
 
-  if (!email) {
-    alert("Por favor, ingresa un correo para buscar.");
+  if (!carnetBusqueda) {
+    alert("Por favor, ingresa al menos un número para buscar.");
+    return;
+  }
+
+  // Validación: debe empezar obligatoriamente con '0'
+  if (carnetBusqueda[0] !== '0') {
+    alert("El carnet debe empezar obligatoriamente con el número 0.");
     return;
   }
 
   const listaUsuarios = document.getElementById("listaUsuarios");
-  listaUsuarios.innerHTML = `<div class="vacio"><p>Buscando usuario...</p></div>`;
+  listaUsuarios.innerHTML = `<div class="vacio"><p>Buscando carnet "${carnetBusqueda}"...</p></div>`;
 
   try {
     const respuesta = await apiFetch("/usuario/buscarUsuario", {
       method: "POST",
-      body: JSON.stringify({ email })
+      body: JSON.stringify({ email: carnetBusqueda })
     });
 
-    // Extraer y normalizar la data recibida del backend
     let dataExtraida = respuesta.usuarioEmail || respuesta.usuario || respuesta.usuarios || respuesta;
     let usuarios = Array.isArray(dataExtraida) ? dataExtraida : [dataExtraida];
 
-    // Validar que realmente haya extraído un usuario válido
-    if (!usuarios || usuarios.length === 0 || !usuarios[0].email) {
-      listaUsuarios.innerHTML = `<div class="vacio"><p>No se encontró ningún usuario con ese correo.</p></div>`;
+    if (!usuarios || usuarios.length === 0 || (!usuarios[0].email && !usuarios[0].carnet)) {
+      listaUsuarios.innerHTML = `<div class="vacio"><p>No se encontraron usuarios con ese criterio.</p></div>`;
       return;
     }
 
-    // Limpiar contenedor y renderizar los resultados
     listaUsuarios.innerHTML = "";
     usuarios.forEach(usuario => {
       const item = document.createElement('div');
@@ -199,7 +202,7 @@ async function buscarUsuarioVisual() {
       item.innerHTML = `
         <div>
             <div class="item-nombre">${escapeHtml(usuario.nombre)}</div>
-            <div class="item-detalle">${escapeHtml(usuario.email)} <span class="rol rol-pequeno">${escapeHtml(usuario.rol)}</span></div>
+            <div class="item-detalle">${escapeHtml(usuario.email || usuario.carnet)} <span class="rol rol-pequeno">${escapeHtml(usuario.rol)}</span></div>
         </div>
         <div class="item-acciones">
             <button class="btn-salir" onclick="editarUsuarioVisual('${datosUsuarioStr}')">Editar</button>
@@ -214,7 +217,6 @@ async function buscarUsuarioVisual() {
     listaUsuarios.innerHTML = `<div class="vacio"><p style="color: var(--peligro);">No se encontró el usuario o hubo un error en la búsqueda.</p></div>`;
   }
 }
-
 function abrirModalNuevoUsuario() {
   const iconoTachado = `<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line>`;
 
@@ -350,20 +352,25 @@ async function cargarProductos() {
 
       const id = prod.idProducto;
       const nombreEscapado = escapeHtml(prod.nombre);
+      const imagenSrc = prod.imagen.startsWith('http') ? escapeHtml(prod.imagen) : `http://localhost:3000/uploads/${escapeHtml(prod.imagen)}`;
+
+      const esActivo = prod.activo !== false;
+      const textoBtnActivo = esActivo ? "Ocultar" : "Mostrar";
+      const claseBtnActivo = esActivo ? "btn-salir btn-peligro" : "btn-salir";
 
       item.innerHTML = `
-                <div style="display: flex; align-items: center; gap: 15px;">
-                    <img src="${escapeHtml(prod.imagen)}" alt="img" style="width: 45px; height: 45px; object-fit: cover; border-radius: 6px; border: 1px solid var(--borde);">
-                    <div>
-                        <div class="item-nombre">${nombreEscapado}</div>
-                        <div class="item-detalle" style="text-align: left;">Stock: ${escapeHtml(prod.stock)} • $${escapeHtml(prod.precio)}</div>
-                    </div>
-                </div>
-                <div style="display: flex; gap: 8px;">
-                    <button class="btn-salir" style="background: var(--primario); color: white; border: none; padding: 5px 10px;" onclick="editarProductoVisual('${id}', '${nombreEscapado}', '${escapeHtml(prod.descripcion)}', '${prod.stock}', '${prod.precio}')">Editar</button>
-                    <button class="btn-salir btn-peligro" onclick="eliminarProducto('${id}', '${nombreEscapado}')">Eliminar</button>
-                </div>
-            `;
+        <div style="display: flex; align-items: center; gap: 15px;">
+            <img src="${imagenSrc}" alt="img" style="width: 45px; height: 45px; object-fit: cover; border-radius: 6px; border: 1px solid var(--borde);">
+            <div>
+                <div class="item-nombre">${nombreEscapado} ${!esActivo ? '<span style="color: red; font-size:10px;">(Inactivo)</span>' : ''}</div>
+                <div class="item-detalle" style="text-align: left;">Stock: ${escapeHtml(prod.stock)} • $${escapeHtml(prod.precio)}</div>
+            </div>
+        </div>
+        <div style="display: flex; gap: 8px;">
+            <button class="btn-salir" style="background: var(--primario); color: white; border: none; padding: 5px 10px;" onclick="editarProductoVisual('${id}', '${nombreEscapado}', '${escapeHtml(prod.descripcion)}', '${prod.stock}', '${prod.precio}')">Editar</button>
+            <button class="${claseBtnActivo}" onclick="toggleEstadoProducto('${prod.idProducto}', ${!esActivo}, '${nombreEscapado}')">${textoBtnActivo}</button>        
+        </div>
+        `;
       listaProductos.appendChild(item);
     });
 
@@ -373,22 +380,21 @@ async function cargarProductos() {
   }
 }
 
-// TODO: PENDIENTE DE REVISIÓN
-// Actualmente el DELETE físico rompe la llave foránea (fk_detalle_producto) si el producto tiene facturas.
-async function eliminarProducto(idProducto, nombreProducto) {
-  if (!confirm(`¿Estás seguro de que deseas eliminar el producto "${nombreProducto}"?`)) {
+async function toggleEstadoProducto(idProducto, nuevoEstado, nombreProducto) {
+  const accionTexto = nuevoEstado ? "mostrar" : "ocultar";
+
+  if (!confirm(`¿Estás seguro de que deseas ${accionTexto} el producto "${nombreProducto}" en la tienda?`)) {
     return;
   }
 
   try {
-    await apiFetch(`/producto/eliminarProducto/${idProducto}`, {
-      method: "DELETE"
+    await apiFetch(`/producto/actualizarProductoActivo/${idProducto}`, {
+      method: "PUT",
+      body: JSON.stringify({ activo: nuevoEstado })
     });
-
     cargarProductos();
-
   } catch (error) {
-    console.error("Error al eliminar:", error);
+    console.error("Error al cambiar estado:", error);
     alert(`Error: ${error.message}`);
   }
 }
@@ -428,19 +434,22 @@ async function buscarProductoVisual() {
       const imagenSrc = prod.imagen.startsWith('http') ? escapeHtml(prod.imagen) : `http://localhost:3000/uploads/${escapeHtml(prod.imagen)}`;
       const nombreEscapado = escapeHtml(prod.nombre);
 
+      const esActivo = prod.activo !== false;
+      const textoBtnActivo = esActivo ? "Ocultar" : "Mostrar";
+      const claseBtnActivo = esActivo ? "btn-salir btn-peligro" : "btn-salir";
+
       item.innerHTML = `
-                <div style="display: flex; align-items: center; gap: 15px;">
-                    <img src="${imagenSrc}" alt="img" style="width: 45px; height: 45px; object-fit: cover; border-radius: 6px; border: 1px solid var(--borde);">
-                    <div>
-                        <div class="item-nombre">${nombreEscapado}</div>
-                        <div class="item-detalle" style="text-align: left;">Stock: ${escapeHtml(prod.stock)} • $${escapeHtml(prod.precio)}</div>
-                    </div>
-                </div>
-                <div style="display: flex; gap: 8px;">
-                    <button class="btn-salir" style="background: var(--primario); color: white; border: none; padding: 5px 10px;" onclick="editarProductoVisual('${prod.idProducto}', '${nombreEscapado}', '${escapeHtml(prod.descripcion)}', '${prod.stock}', '${prod.precio}')">Editar</button>
-                    <button class="btn-salir btn-peligro" onclick="eliminarProducto('${prod.idProducto}', '${nombreEscapado}')">Eliminar</button>
-                </div>
-            `;
+        <div style="display: flex; align-items: center; gap: 15px;">
+            <img src="${imagenSrc}" alt="img" style="width: 45px; height: 45px; object-fit: cover; border-radius: 6px; border: 1px solid var(--borde);">
+            <div>
+                <div class="item-nombre">${nombreEscapado} ${!esActivo ? '<span style="color: red; font-size:10px;">(Inactivo)</span>' : ''}</div>
+                <div class="item-detalle" style="text-align: left;">Stock: ${escapeHtml(prod.stock)} • $${escapeHtml(prod.precio)}</div>
+            </div>
+        </div>
+        <div style="display: flex; gap: 8px;">
+            <button class="btn-salir" style="background: var(--primario); color: white; border: none; padding: 5px 10px;" onclick="editarProductoVisual('${prod.idProducto}', '${nombreEscapado}', '${escapeHtml(prod.descripcion)}', '${prod.stock}', '${prod.precio}')">Editar</button>
+<button class="${claseBtnActivo}" onclick="toggleEstadoProducto('${prod.idProducto}', ${!esActivo}, '${nombreEscapado}')">${textoBtnActivo}</button>        </div>
+      `;
       listaProductos.appendChild(item);
     });
 
@@ -554,7 +563,7 @@ async function cargarFacturas() {
 
       const datosFacturaStr = encodeURIComponent(JSON.stringify(fac));
 
-      const esActiva = fac.activo === true || fac.activo === 1;
+      const esActiva = fac.emitida === true || fac.emitida === 1 || fac.emitida === "true";
 
       const claseEstado = esActiva ? "emitida" : "anulada";
       const textoEstado = esActiva ? "Emitida" : "Anulada";
@@ -568,7 +577,7 @@ async function cargarFacturas() {
             <div class="item-nombre" style="display: flex; align-items: center; gap: 10px;">
               Factura #${escapeHtml(fac.idFactura)} ${etiquetaEstado}
             </div>
-            <div class="item-detalle">Cliente: ${escapeHtml(fac.nombreCliente)} • Total: $${escapeHtml(fac.totalPagar)} • Pago: ${escapeHtml(fac.metodoPago)}</div>
+            <div class="item-detalle">Cliente: ${escapeHtml(fac.nombreCliente || "Cliente")} • Total: $${escapeHtml(fac.totalPagar)} • Pago: ${escapeHtml(fac.metodoPago || "N/D")}</div>
         </div>
         <div style="display: flex; gap: 8px; align-items: center;">
             <button class="btn-salir" style="background: var(--primario); color: white; border: none; padding: 5px 10px;" onclick="abrirModalFactura('${datosFacturaStr}')">Ver detalles</button>
@@ -591,8 +600,9 @@ async function cargarFacturas() {
 async function buscarFacturaVisual() {
   const inputBuscar = document.getElementById("inputBuscarFactura");
   const id = inputBuscar.value.trim();
-  if (!id) {
-    alert("Por favor, ingresa un ID de factura para buscar.");
+
+  if (!id || parseInt(id, 10) <= 0) {
+    alert("Por favor, ingresa un ID de factura válido (número entero mayor a 0).");
     return;
   }
 
@@ -611,13 +621,24 @@ async function buscarFacturaVisual() {
 
     const datosFacturaStr = encodeURIComponent(JSON.stringify(data));
 
+    const esActiva = fac.emitida === true || fac.emitida === 1 || fac.emitida === "true";
+    const claseEstado = esActiva ? "emitida" : "anulada";
+    const textoEstado = esActiva ? "Emitida" : "Anulada";
+    const etiquetaEstado = `<span class="etiqueta-estado ${claseEstado}">${textoEstado}</span>`;
+
+    const textoBotonEstado = esActiva ? "Anular" : "Emitir";
+    const claseBotonEstado = esActiva ? "btn-salir btn-peligro" : "btn-salir";
+
     item.innerHTML = `
         <div>
-            <div class="item-nombre">Factura #${escapeHtml(fac.idFactura)}</div>
-            <div class="item-detalle">Total: $${escapeHtml(fac.totalPagar)} • Cliente ID: ${escapeHtml(fac.FK_idUsuario || fac.fk_idusuario)}</div>
+            <div class="item-nombre" style="display: flex; align-items: center; gap: 10px;">
+              Factura #${escapeHtml(fac.idFactura)} ${etiquetaEstado}
+            </div>
+            <div class="item-detalle">Cliente: ${escapeHtml(fac.nombreCliente || "Cliente")} • Total: $${escapeHtml(fac.totalPagar)} • Pago: ${escapeHtml(fac.metodoPago || "N/D")}</div>
         </div>
-        <div style="display: flex; gap: 8px;">
+        <div style="display: flex; gap: 8px; align-items: center;">
             <button class="btn-salir" style="background: var(--primario); color: white; border: none; padding: 5px 10px;" onclick="abrirModalFactura('${datosFacturaStr}')">Ver detalles</button>
+            <button class="${claseBotonEstado}" onclick="toggleEstadoFactura('${fac.idFactura}', ${!esActiva})">${textoBotonEstado}</button>
         </div>
     `;
     listaFacturas.appendChild(item);
@@ -751,7 +772,7 @@ async function toggleEstadoFactura(idFactura, nuevoEstado) {
   try {
     await apiFetch(`/factura/actualizarEstadoFactura/${idFactura}`, {
       method: "PUT",
-      body: JSON.stringify({ activo: nuevoEstado })
+      body: JSON.stringify({ emitida: nuevoEstado })
     });
     cargarFacturas();
   } catch (error) {
@@ -761,7 +782,7 @@ async function toggleEstadoFactura(idFactura, nuevoEstado) {
 }
 
 // ==========================================
-// MENÚ RESPONSIVO 
+// MENÚ RESPONSIVO Y VALIDACIONES
 // ==========================================
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -773,6 +794,69 @@ document.addEventListener("DOMContentLoaded", () => {
     btnHamburguesa.addEventListener("click", () => {
       if (navMenu) navMenu.classList.toggle("mostrar-menu");
       if (navSesion) navSesion.classList.toggle("mostrar-menu");
+    });
+  }
+
+  // --- Búsqueda flexible por carnet (máx 8 dígitos, debe empezar con 0) ---
+  const inputBuscarUsuario = document.getElementById("inputBuscarUsuario");
+  if (inputBuscarUsuario) {
+    inputBuscarUsuario.addEventListener("input", function (e) {
+      let valor = this.value.replace(/\D/g, "").substring(0, 8);
+
+      // Si escribe algo, el primer dígito será '0'
+      if (valor.length > 0 && valor[0] !== '0') {
+        valor = '0' + valor.substring(1);
+      }
+
+      this.value = valor;
+    });
+  }
+
+  // --- Búsqueda de facturas: Solo números enteros mayores a 0 ---
+  const inputBuscarFactura = document.getElementById("inputBuscarFactura");
+  if (inputBuscarFactura) {
+    inputBuscarFactura.addEventListener("keypress", (e) => {
+      // Bloquea el signo menos, letras científicas, puntos y comas decimales
+      if (e.key === "-" || e.key === "e" || e.key === "." || e.key === ",") e.preventDefault();
+    });
+    inputBuscarFactura.addEventListener("input", (e) => {
+      // Elimina cualquier carácter que no sea número
+      e.target.value = e.target.value.replace(/[^0-9]/g, '');
+      // Evita que escriban ceros al inicio
+      e.target.value = e.target.value.replace(/^0+/, '');
+    });
+  }
+
+  // --- Validaciones de inputs numéricos (Stock) ---
+  const stockProd = document.getElementById("stockProd");
+  const precioProd = document.getElementById("precioProd");
+
+  // Stock: Solo números enteros, mayor a 0, sin negativos, sin puntos ni comas.
+  if (stockProd) {
+    stockProd.addEventListener("keypress", (e) => {
+      if (e.key === "-" || e.key === "e" || e.key === "." || e.key === ",") e.preventDefault();
+    });
+    stockProd.addEventListener("input", (e) => {
+      e.target.value = e.target.value.replace(/[^0-9]/g, '');
+      e.target.value = e.target.value.replace(/^0+/, '');
+    });
+  }
+
+  // Precio: Positivos y máximo 2 decimales
+  if (precioProd) {
+    precioProd.addEventListener("keypress", (e) => {
+      if (e.key === "-" || e.key === "e") e.preventDefault();
+    });
+    precioProd.addEventListener("input", (e) => {
+      if (e.target.value < 0) e.target.value = "";
+
+      let valor = e.target.value;
+      if (valor.includes('.')) {
+        let partes = valor.split('.');
+        if (partes[1].length > 2) {
+          e.target.value = partes[0] + '.' + partes[1].slice(0, 2);
+        }
+      }
     });
   }
 });

@@ -60,18 +60,18 @@ function marcarInvalidos(...nombres) {
 /* ---------- Formato automático del teléfono ---------- */
 
 campos.telefono.addEventListener("input", function () {
-    // Obtener únicamente los números
-    let numero = this.value.replace(/\D/g, "");
+  // Obtener únicamente los números
+  let numero = this.value.replace(/\D/g, "");
 
-    // Permitir solamente 8 dígitos
-    numero = numero.substring(0, 8);
+  // Permitir solamente 8 dígitos
+  numero = numero.substring(0, 8);
 
-    // Agregar guion después del cuarto dígito
-    if (numero.length > 4) {
-        numero = numero.substring(0, 4) + "-" + numero.substring(4);
-    }
+  // Agregar guion después del cuarto dígito
+  if (numero.length > 4) {
+    numero = numero.substring(0, 4) + "-" + numero.substring(4);
+  }
 
-    this.value = numero;
+  this.value = numero;
 });
 
 /* ---------- Formato automático del email (Carnet UCA) ---------- */
@@ -89,7 +89,7 @@ campos.email.addEventListener("input", function (e) {
     numeros = numeros.slice(0, 7);
   }
 
-  // 3. Al llegar a los 8 dígitos, autocompletar con @uca.edu.sv
+  // Al llegar a los 8 dígitos, autocompletar con @uca.edu.sv
   if (numeros.length === 8) {
     this.value = numeros + "@uca.edu.sv";
   } else {
@@ -105,18 +105,41 @@ function validar() {
   const confirmar = campos.confirmar.value;
   const telefono = campos.telefono.value.trim();
 
-  const emailValido = /^0[0-9]{5}(?:[01][0-9]|2[0-6])@uca\.edu\.sv$/.test(email);
-
   if (nombre === "" || nombre.length < 3) {
     marcarInvalidos("nombre");
     mostrarError("El nombre debe tener al menos 3 caracteres.");
     return null;
   }
-  if (!emailValido) {
+
+  // --- Inicio de validaciones específicas del correo ---
+  const partesEmail = email.split('@');
+  if (partesEmail.length !== 2 || partesEmail[1] !== 'uca.edu.sv') {
     marcarInvalidos("email");
-    mostrarError("Ingresá un email válido.");
+    mostrarError("El correo debe terminar estrictamente en @uca.edu.sv");
     return null;
   }
+
+  const carnet = partesEmail[0];
+  if (carnet.length !== 8 || isNaN(carnet)) {
+    marcarInvalidos("email");
+    mostrarError("El carnet debe contener exactamente 8 números.");
+    return null;
+  }
+
+  if (carnet[0] !== '0') {
+    marcarInvalidos("email");
+    mostrarError("El carnet debe empezar obligatoriamente con el número 0.");
+    return null;
+  }
+
+  const anio = parseInt(carnet.slice(-2), 10);
+  if (anio > 26) {
+    marcarInvalidos("email");
+    mostrarError(`Los últimos dos dígitos (${anio}) no pueden ser mayores a 26.`);
+    return null;
+  }
+  // --- Fin de validaciones del correo ---
+
   if (pass.length < 8) {
     marcarInvalidos("contrasenia");
     mostrarError("La contraseña debe tener al menos 8 caracteres.");
@@ -131,7 +154,7 @@ function validar() {
     marcarInvalidos("telefono");
     mostrarError("El teléfono debe tener 8 dígitos (ej: 8888-8888).");
     return null;
-}
+  }
 
   marcarInvalidos();
   return { nombre, email, contrasenia: pass, telefono };
@@ -150,10 +173,10 @@ form.addEventListener("submit", async (e) => {
 
   botonEnviar.disabled = true;
   try {
-  await apiFetch("/usuario/registro", {
-  method: "POST",
-  body: JSON.stringify(datos)
-});
+    await apiFetch("/usuario/registro", {
+      method: "POST",
+      body: JSON.stringify(datos)
+    });
     // Cuenta creada → el usuario inicia sesión (el backend asigna rol "cliente"):
     window.location.href = "../login/login.html?registrado=1";
   } catch {
