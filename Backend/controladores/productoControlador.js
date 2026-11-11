@@ -4,7 +4,7 @@ import * as productoDao from "../baseDatos/DAOs/productoDao.js";
 export const getProductos = async (req, res) => {
     try {
 
-        console.log("--- DEBUG MOSTRAR PRODUCTOS ---");
+        console.log("--- DEBUG MOSTRAR PRODUCTOS PUBLICO ---");
 
         const productos = await productoDao.mostrarProductos();
 
@@ -19,7 +19,29 @@ export const getProductos = async (req, res) => {
         console.error("Error en encontrar productos:", error);
         res.status(500).json({ error: "No se pudo encontrar los productos." });
     }
-}
+};
+
+export const getProductosAdmin = async (req, res) => {
+    try {
+        if (req.user.rol !== "admin") {
+            return res.status(403).json({ error: "No tienes acceso para mirar los productos del administrador." });
+        }
+        console.log("--- DEBUG MOSTRAR PRODUCTOS ADMIN ---");
+
+        const productos = await productoDao.mostrarProductosAdmin();
+
+        const productosConUrl = productos.map(producto => ({
+            ...producto,
+            imagen: `http://localhost:3000/uploads/${producto.imagen}`
+        }));
+
+        res.status(200).json({ mensaje: "Productos encontrados exitosamente.", productos: productosConUrl });
+
+    } catch (error) {
+        console.error("Error en encontrar productos:", error);
+        res.status(500).json({ error: "No se pudo encontrar los productos." });
+    }
+};
 
 export const getProductosVendedor = async (req, res) => {
     try {

@@ -1,6 +1,6 @@
 import { pool } from "../configSQL.js";
 
-// MOSTRAR TODOS LOS PRODUCTOS PARA QUE SE VEAN EN LA WEB
+// MOSTRAR TODOS LOS PRODUCTOS PARA QUE SE VEAN EN LA WEB PUBLICO 
 export const mostrarProductos = async () => {
     try {
         const query = `SELECT 
@@ -28,6 +28,35 @@ export const mostrarProductos = async () => {
         throw error;
     }
 };
+
+// MOSTRAR TODOS LOS PRODUCTOS PARA QUE SE VEAN EN LA WEB SOLO LA VISTA DE ADMIN
+export const mostrarProductosAdmin = async () => {
+    try {
+        const query = `SELECT 
+        p."idProducto",
+        p.nombre, 
+        p.descripcion,
+        p.stock, 
+        p.precio, 
+        p.imagen, 
+        p.activo,
+        SPLIT_PART(u.email, '@', 1) AS carnet_vendedor
+        FROM producto AS p
+        INNER JOIN usuario AS u 
+        ON u."idUsuario" = p."idVendedor"`;
+
+        const resultado = await pool.query(query);
+
+        console.log(`Productos de la base de datos ${resultado.rowCount}`);
+
+        return resultado.rows;
+
+    } catch (error) {
+        console.error("Error en mostrar productos en la base de datos:", error);
+        throw error;
+    }
+};
+
 
 // ESTA FUNCION SOLO PUEDE UTILIZARLA EL VENDEDOR Y ADMINISTRADOR PARA PODER INSERTAR UN PRODUCTO
 export const insertarProducto = async (datosProducto) => {

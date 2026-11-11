@@ -14,6 +14,7 @@ router.post('/buscarProducto', controladorProducto.getProductoByNombre);
 router.get('/productosVendedor', verificarToken, controladorProducto.getProductosVendedor); 
 
 // Rutas para el administrador metodos CRUD de productos
+router.get('/productosAdmin', verificarToken, controladorProducto.getProductosAdmin);
 router.post('/insertarProducto', verificarToken, upload.single('imagenProducto'), controladorProducto.postProducto);
 router.put('/actualizarProducto/:idProducto', verificarToken, upload.single('imagenProducto'), controladorProducto.putProducto);
 router.put('/actualizarProductoActivo/:idProducto', verificarToken, controladorProducto.putProductoActivo);
