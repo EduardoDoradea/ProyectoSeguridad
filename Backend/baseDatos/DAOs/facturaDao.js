@@ -72,7 +72,6 @@ export const mostrarFacturaPorId = async ({ idFactura }) => {
                 f."idFactura",
                 f."totalPagar",
                 f."fecha",
-                f."emitida",
                 f."FK_idUsuario",
                 u."nombre" AS "nombreCliente",
                 u."email" AS "emailCliente",

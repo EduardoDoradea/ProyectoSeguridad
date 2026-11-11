@@ -1,3 +1,4 @@
+
 /* ============================================================
    Aternos — tienda pública
    ------------------------------------------------------------
@@ -24,19 +25,21 @@ const seccionVacia = document.getElementById("vacio");
 const CLAVE_SESION = "aternos_sesion";
 
 function obtenerSesion() {
-  try { return JSON.parse(localStorage.getItem(CLAVE_SESION)); }
-  catch { return null; }
+  try {
+    return JSON.parse(localStorage.getItem(CLAVE_SESION));
+  } catch {
+    return null;
+  }
 }
 
 function cerrarSesion() {
   localStorage.removeItem(CLAVE_SESION);
-  window.location.href = "index.html"; // misma carpeta: recargamos la tienda
+  window.location.href = "index.html";
 }
 
 /* ============================================================
    Carga
    ============================================================ */
-
 
 async function cargarProductos() {
   try {
@@ -60,6 +63,7 @@ async function cargarProductos() {
 async function buscarEnIndex() {
   const inputBuscar = document.getElementById("inputBuscarIndex");
   if (!inputBuscar) return;
+
   const nombre = inputBuscar.value.trim();
 
   if (!nombre) {
@@ -79,7 +83,6 @@ async function buscarEnIndex() {
     let dataExtraida = respuesta.productoNombre || respuesta.productos || respuesta;
     productos = Array.isArray(dataExtraida) ? dataExtraida : [dataExtraida];
 
-    // Si no hay resultados o viene vacío
     if (!productos || productos.length === 0 || !productos[0].idProducto) {
       productos = [];
     }
@@ -90,6 +93,7 @@ async function buscarEnIndex() {
     console.error("Error al buscar producto:", error);
     productos = [];
     pintarProductos();
+
     grilla.innerHTML = `<div class="vacio" style="display: block;"><p style="color: var(--peligro);">No se encontró ningún producto con ese nombre.</p></div>`;
   }
 }
@@ -105,7 +109,6 @@ function pintarProductos() {
   productos.forEach((p) => grilla.appendChild(crearTarjeta(p)));
 }
 
-
 function crearTarjeta({
   idProducto,
   nombre,
@@ -119,6 +122,7 @@ function crearTarjeta({
   tarjeta.className = "producto";
 
   const agotado = Number(stock) <= 0;
+
   const claseStock = agotado ? "stock-agotado"
     : Number(stock) <= 5 ? "stock-bajo"
       : "stock-disponible";
@@ -182,7 +186,6 @@ function crearTarjeta({
   return tarjeta;
 }
 
-
 function formatearPrecio(precio) {
   return `$${Number(precio).toFixed(2)}`;
 }
@@ -197,7 +200,9 @@ function escapeHtml(texto) {
   return div.innerHTML;
 }
 
-/* ---------- Arranque ---------- */
+/* ============================================================
+   Control de sesión en la tienda
+   ============================================================ */
 
 // Chip de sesión y control de acceso en la barra de navegación
 (function pintarSesionEnTienda() {
@@ -207,7 +212,7 @@ function escapeHtml(texto) {
   const btnAdmin = document.getElementById("navBtnAdmin");
   const btnVenta = document.getElementById("navBtnVenta");
   const btnCuenta = document.getElementById("navBtnCuenta");
-  const btnCarrito = document.getElementById("navBtnCarrito"); // Capturamos el carrito
+  const btnCarrito = document.getElementById("navBtnCarrito");
 
   if (!sesion) return;
 
@@ -225,7 +230,7 @@ function escapeHtml(texto) {
   /* ---------- Lógica de roles ---------- */
   if (sesion.rol.toLowerCase() === "comprador" || sesion.rol === "cliente") {
     if (btnCuenta) btnCuenta.style.display = "inline-block";
-    if (btnCarrito) btnCarrito.style.display = "inline-block"; // Encendemos el carrito
+    if (btnCarrito) btnCarrito.style.display = "inline-block";
     actualizarContadorCarrito();
   }
   else if (sesion.rol === "admin") {
@@ -235,15 +240,41 @@ function escapeHtml(texto) {
     if (btnVenta) btnVenta.style.display = "inline-block";
   }
 
-  contenedor.innerHTML = accionesHtml;
+  if (contenedor) {
+    contenedor.innerHTML = accionesHtml;
+  }
 })();
 
-// Comunicación en vivo
+/* ============================================================
+   Control de la sección "Comenzar ahora"
+   ============================================================ */
+
+function controlarPantallaInicial() {
+  const sesion = obtenerSesion();
+
+  // Seleccionamos toda la sección de invitación del HTML
+  const invitacion = document.querySelector(".invitacion");
+
+  if (!invitacion) return;
+
+  // Si existe un token de sesión, ocultamos la sección
+  invitacion.style.display = sesion?.token ? "none" : "";
+}
+
+/* ============================================================
+   Arranque
+   ============================================================ */
+
+// Ejecutamos el control de la invitación
+controlarPantallaInicial();
+
+// Cargamos los productos
 cargarProductos();
 
 /* ============================================================
    MENÚ RESPONSIVO PARA CELULARES
    ============================================================ */
+
 document.addEventListener("DOMContentLoaded", () => {
   const btnHamburguesa = document.getElementById("btnHamburguesa");
   const navMenu = document.getElementById("navMenu");

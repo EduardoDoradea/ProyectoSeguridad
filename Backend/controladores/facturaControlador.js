@@ -69,8 +69,10 @@ export const getFacturaById = async (req, res) => {
         const idDuenioFactura = resultado.factura?.FK_idUsuario || resultado.factura?.fk_idusuario;
 
         // Se valida si quien consulta es el dueño legítimo
-        const esDuenio = idUsuarioSesion && idDuenioFactura && (idDuenioFactura === idUsuarioSesion);
-
+       const esDuenio =
+    idUsuarioSesion &&
+    idDuenioFactura &&
+    String(idDuenioFactura) === String(idUsuarioSesion);
         // Si no es admin y tampoco es el dueño de la factura, se bloquea el acceso con 403
         if (rolUsuarioSesion !== "admin" && !esDuenio) {
             return res.status(403).json({
