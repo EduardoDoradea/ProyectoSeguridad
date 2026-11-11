@@ -178,7 +178,7 @@ export const mostrarProductosVendedor = async (idVendedor) => {
     }
 }
 
-//FUNCION PARA BUSCAR PRODUCTO POR NOMBRE 
+//FUNCION PARA BUSCAR PRODUCTO POR NOMBRE LOS QUE ESTAN ACTIVOS 
 export const buscarProducto = async ({ nombreProducto }) => {
     try {
         const query = `
@@ -192,6 +192,38 @@ export const buscarProducto = async ({ nombreProducto }) => {
             activo
         FROM producto 
         WHERE nombre ILIKE $1 AND activo = true 
+        `;
+
+        const valorBusqueda = `%${nombreProducto}%`;
+        const values = [valorBusqueda];
+
+        const resultado = await pool.query(query, values);
+
+        console.log(`Producto(s) encontrado(s) con éxito. Filas encontradas: ${resultado.rowCount}`);
+
+        return resultado.rows;
+
+    } catch (error) {
+        console.error("Error en buscar producto en la base de datos:", error);
+        throw error;
+    }
+};
+
+// FUNCION PARA BUSCAR PRODUCTO POR NOMBRE TODOS ADMIN
+//FUNCION PARA BUSCAR PRODUCTO POR NOMBRE 
+export const buscarProductoAdmin = async ({ nombreProducto }) => {
+    try {
+        const query = `
+        SELECT 
+            "idProducto", 
+            nombre, 
+            descripcion, 
+            stock,
+            precio,
+            imagen,
+            activo
+        FROM producto 
+        WHERE nombre ILIKE $1 
         `;
 
         const valorBusqueda = `%${nombreProducto}%`;
