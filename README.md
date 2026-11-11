@@ -77,7 +77,7 @@ Aplicación web desarrollada para un entorno de laboratorio académico que simul
 
 ### 2.4. Diagrama Entidad-Relación de la Base de Datos
 
-![alt text](image.png)
+![alt text](image-1.png)
 
 ---
 
