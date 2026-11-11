@@ -61,7 +61,7 @@ body {
   font-weight: 800;
   letter-spacing: -.8px;
   white-space: nowrap;
-  text-decoration: none; 
+  text-decoration: none;
 }
 
 .logo-icon {
@@ -166,6 +166,16 @@ body {
 
 .btn-peligro:hover {
   background: #ffe4e6 !important;
+}
+
+.item .btn-salir.btn-exito {
+  background: #e9f8ef !important;
+  color: #23834b !important;
+  border: 1px solid #bbf7d0 !important;
+}
+
+.item .btn-salir.btn-exito:hover {
+  background: #dcfce7 !important;
 }
 
 /* ---------- Contenido ---------- */
