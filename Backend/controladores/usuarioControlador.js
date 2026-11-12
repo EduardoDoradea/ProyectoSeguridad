@@ -196,7 +196,7 @@ export const putClienteActivo = async (req, res) => {
 
     } catch (error) {
         console.error("Error en deshabilitar usuario:", error);
-        res.status(500).json({ error: "No se pudo actualizar el estado del usuario." });
+        res.status(500).json({ error: "No se pudo actualizar el estado del usuario, probablemente es un administrador." });
     }
 };
 

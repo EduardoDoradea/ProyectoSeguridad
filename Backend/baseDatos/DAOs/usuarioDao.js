@@ -100,7 +100,7 @@ export const actualizarUsuario = async (cliente) => {
                 contrasenia = COALESCE($3, contrasenia),
                 telefono = COALESCE($4, telefono),
                 rol = COALESCE($5, rol)
-            WHERE "idUsuario" = $6
+            WHERE "idUsuario" = $6 AND activo = true
             RETURNING *;
         `;
 
@@ -130,7 +130,7 @@ export const deshabilitarUsuario = async ({ idUsuario, activo }) => {
         const query = `
             UPDATE usuario
             SET activo = $2
-            WHERE "idUsuario" = $1
+            WHERE "idUsuario" = $1 AND rol = "comprador" AND rol = 'vendedor'
             RETURNING *
             `;
 
@@ -162,7 +162,7 @@ export const buscarUsuario = async (correoUsuario) => {
         telefono, 
         rol
         FROM usuario
-        WHERE email ILIKE $1`;
+        WHERE email ILIKE $1 AND WHERE activo = true`;
 
         const valorBusqueda = `%${email}%`;
         const values = [valorBusqueda];

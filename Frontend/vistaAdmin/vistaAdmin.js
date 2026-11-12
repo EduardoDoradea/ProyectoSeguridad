@@ -98,6 +98,28 @@ inicializarDashboard();
 // LÓGICA DE USUARIOS
 // ==========================================
 
+async function eliminarUsuario(idUsuario, nuevoEstado, nombreCliente) {  
+  // Ajustamos el texto para que tenga sentido si es true o false
+  const accionTexto = nuevoEstado ? "habilitar" : "deshabilitar";
+  
+  if (!confirm(`¿Estás seguro de que deseas ${accionTexto} el usuario "${nombreCliente}" en la tienda?`)) {
+    return;
+  }
+
+  try {
+    await apiFetch(`/usuario/deshabilitarUsuario/${idUsuario}`, {
+      method: "PUT",
+      body: JSON.stringify({ activo: nuevoEstado }) // Ahora sí enviará true o false
+    });
+
+    cargarUsuarios();
+
+  } catch (error) {
+    console.error("Error al cambiar estado del usuario:", error);
+    alert(`Error: ${error.message}`);
+  }
+}
+
 async function cargarUsuarios() {
   const listaUsuarios = document.getElementById("listaUsuarios");
   const conteoUsuarios = document.getElementById("conteoUsuarios");
@@ -121,15 +143,22 @@ async function cargarUsuarios() {
       item.className = 'item';
 
       const datosUsuarioStr = encodeURIComponent(JSON.stringify(usuario));
+      const idUsuario = usuario.idUsuario || usuario.idusuario;
+      
+      // Lógica de toggle igual a la de los productos
+      const esActivo = usuario.activo !== false;
+      const textoBtnActivo = esActivo ? "Deshabilitar" : "Habilitar";
+      const claseBtnActivo = esActivo ? "btn-salir btn-peligro" : "btn-salir btn-exito";
+      const nombreEscapado = escapeHtml(usuario.nombre);
 
       item.innerHTML = `
         <div>
-            <div class="item-nombre">${escapeHtml(usuario.nombre)}</div>
-            <div class="item-detalle">${escapeHtml(usuario.email)} • <span class="rol rol-pequeno">${escapeHtml(usuario.rol)}</span></div>
+            <div class="item-nombre">${nombreEscapado} ${!esActivo ? '<span style="color: red; font-size:10px;">(Inactivo)</span>' : ''}</div>
+            <div class="item-detalle">${escapeHtml(usuario.email)} <span class="rol rol-pequeno">${escapeHtml(usuario.rol)}</span></div>
         </div>
         <div class="item-acciones">
             <button class="btn-salir" onclick="editarUsuarioVisual('${datosUsuarioStr}')">Editar</button>
-            <button class="btn-salir btn-peligro" onclick="eliminarUsuario('${escapeHtml(usuario.email)}')">Eliminar</button>
+            <button class="${claseBtnActivo}" onclick="eliminarUsuario('${idUsuario}', ${!esActivo}, '${nombreEscapado}')">${textoBtnActivo}</button>
         </div>
       `;
       listaUsuarios.appendChild(item);
@@ -138,25 +167,6 @@ async function cargarUsuarios() {
   } catch (error) {
     console.error("Error cargando usuarios:", error);
     listaUsuarios.innerHTML = `<div class="vacio"><p style="color: var(--peligro);">Error al cargar los usuarios. Revisa la consola.</p></div>`;
-  }
-}
-
-async function eliminarUsuario(email) {
-  if (!confirm(`¿Estás seguro de que deseas eliminar al usuario con correo ${email}?`)) {
-    return;
-  }
-
-  try {
-    await apiFetch("/usuario/eliminarUsuario", {
-      method: "DELETE",
-      body: JSON.stringify({ email })
-    });
-
-    cargarUsuarios();
-
-  } catch (error) {
-    console.error("Error al eliminar:", error);
-    alert(`Error: ${error.message}`);
   }
 }
 
@@ -170,7 +180,6 @@ async function buscarUsuarioVisual() {
     return;
   }
 
-  // Validación: debe empezar obligatoriamente con '0'
   if (carnetBusqueda[0] !== '0') {
     alert("El carnet debe empezar obligatoriamente con el número 0.");
     return;
@@ -197,16 +206,23 @@ async function buscarUsuarioVisual() {
     usuarios.forEach(usuario => {
       const item = document.createElement('div');
       item.className = 'item';
+      
       const datosUsuarioStr = encodeURIComponent(JSON.stringify(usuario));
+      const idUsuario = usuario.idUsuario || usuario.idusuario;
+      
+      const esActivo = usuario.activo !== false;
+      const textoBtnActivo = esActivo ? "Deshabilitar" : "Habilitar";
+      const claseBtnActivo = esActivo ? "btn-salir btn-peligro" : "btn-salir btn-exito";
+      const nombreEscapado = escapeHtml(usuario.nombre);
 
       item.innerHTML = `
         <div>
-            <div class="item-nombre">${escapeHtml(usuario.nombre)}</div>
+            <div class="item-nombre">${nombreEscapado} ${!esActivo ? '<span style="color: red; font-size:10px;">(Inactivo)</span>' : ''}</div>
             <div class="item-detalle">${escapeHtml(usuario.email || usuario.carnet)} <span class="rol rol-pequeno">${escapeHtml(usuario.rol)}</span></div>
         </div>
         <div class="item-acciones">
             <button class="btn-salir" onclick="editarUsuarioVisual('${datosUsuarioStr}')">Editar</button>
-            <button class="btn-salir btn-peligro" onclick="eliminarUsuario('${escapeHtml(usuario.email)}')">Eliminar</button>
+            <button class="${claseBtnActivo}" onclick="eliminarUsuario('${idUsuario}', ${!esActivo}, '${nombreEscapado}')">${textoBtnActivo}</button>
         </div>
       `;
       listaUsuarios.appendChild(item);
