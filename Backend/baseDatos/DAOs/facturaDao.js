@@ -120,7 +120,7 @@ export const mostrarComprasPorUsuario = async (idUsuario) => {
             FROM "factura" f
             INNER JOIN metodopago m
                 ON f."FK_idMetodoPago" = m."idMetodoPago"
-            WHERE f."FK_idUsuario" = $1
+            WHERE f."FK_idUsuario" = $1 AND f."emitida" = true 
             ORDER BY f."fecha" DESC;
         `;
 
