@@ -130,20 +130,16 @@ export const deshabilitarUsuario = async ({ idUsuario, activo }) => {
         const query = `
             UPDATE usuario
             SET activo = $2
-            WHERE "idUsuario" = $1 AND rol = "comprador" AND rol = 'vendedor'
-            RETURNING *
-            `;
+            WHERE "idUsuario" = $1 AND rol IN ('comprador', 'vendedor')
+            RETURNING "idUsuario", nombre, email, activo, rol;
+        `;
 
-            const values = [
-                idUsuario, 
-                activo
-            ];
-
+        const values = [idUsuario, activo];
         const resultado = await pool.query(query, values);
         
         console.log(`Usuario actualizado con éxito. Filas afectadas: ${resultado.rowCount}`);
 
-        return resultado.rows[0];
+        return resultado.rows[0]; 
     } catch (error) {
         console.error("Error crítico en deshabilitar el usuario:", error.message);
         throw error;
@@ -162,7 +158,7 @@ export const buscarUsuario = async (correoUsuario) => {
         telefono, 
         rol
         FROM usuario
-        WHERE email ILIKE $1 AND WHERE activo = true`;
+        WHERE email ILIKE $1`;
 
         const valorBusqueda = `%${email}%`;
         const values = [valorBusqueda];
