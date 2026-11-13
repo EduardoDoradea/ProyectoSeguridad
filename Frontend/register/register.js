@@ -173,7 +173,7 @@ form.addEventListener("submit", async (e) => {
 
   botonEnviar.disabled = true;
   try {
-    await apiFetch("/usuario/registro", {
+    await apiFetch("/auth/registro", {
       method: "POST",
       body: JSON.stringify(datos)
     });
