@@ -2,6 +2,7 @@
 import express from "express";
 import "dotenv/config"; //Para poder usar las variables de entorno
 import cors from "cors";
+import helmet from "helmet";
 import usuarioRuta from './rutas/usuarioRuta.js';
 import productoRuta from './rutas/productoRuta.js';
 import facturaRuta from './rutas/facturaRuta.js';
@@ -10,6 +11,7 @@ const app = express();
 const PORT = process.env.PORT;
 
 app.use(cors());
+app.use(helmet());
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
