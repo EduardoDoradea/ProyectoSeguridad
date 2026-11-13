@@ -146,7 +146,7 @@ ProyectoSeguridad/
 
 ### 2.4. Diagrama Entidad-Relación de la Base de Datos
 
-<img width="1037" height="701" alt="image" src="https://github.com/user-attachments/assets/7fe91ea1-ba7e-4ccf-b078-831f4051aeae" />
+![alt text](image-1.png)
 
 ---
 
@@ -253,6 +253,10 @@ La autenticación mediante JWT es obligatoria para acceder a todas las vistas y 
 
 ### 5.1. A Nivel de Código (Aplicación)
 * **Vulnerabilidad:** Fuerza bruta en autenticación (ausencia de límite de intentos o bloqueo de cuenta en el inicio de sesión).
+* **Clasificación MITRE:**
+  * **MITRE CWE (Debilidad):** `CWE-307` (*Improper Restriction of Excessive Authentication Attempts*).
+  * **MITRE ATT&CK (Técnica):** `T1110` (*Brute Force*) / `T1110.001` (*Password Guessing*).
+  * **MITRE CAPEC (Patrón de Ataque):** `CAPEC-49` (*Password Brute Forcing*).
 * **Ubicación:**
   * Enrutador de autenticación: `Backend/rutas/authRuta.js` (definición del *endpoint* `POST` de login sin *middleware* limitador de tasa de peticiones).
   * Controlador de autenticación: `Backend/controladores/authControlador.js` y acceso a datos en `Backend/baseDatos/DAOs/authDao.js` (verificación de credenciales sin registro ni contador de intentos fallidos).
@@ -261,6 +265,9 @@ La autenticación mediante JWT es obligatoria para acceder a todas las vistas y 
 
 ### 5.2. A Nivel de Servidor (Infraestructura)
 * **Vulnerabilidad:** Puertos abiertos innecesarios (servicios expuestos que no deberían estarlo).
+* **Clasificación MITRE:**
+  * **MITRE CWE (Debilidad):** `CWE-16` (*Configuration*) / `CWE-284` (*Improper Access Control*) y `CWE-400` (*Uncontrolled Resource Consumption* al carecer de la intermediación del proxy).
+  * **MITRE ATT&CK (Técnicas):** `T1046` (*Network Service Discovery* — detección del puerto `3000/tcp` expuesto) y `T1499` (*Endpoint Denial of Service* — saturación directa del servicio backend).
 * **Ubicación:** Reglas del firewall UFW del servidor (`sudo ufw allow 3000/tcp`) y servicio de Node.js escuchando en todas las interfaces de red (`0.0.0.0:3000` en `Backend/index.js`).
 * **Método de introducción:** Aunque la arquitectura dispone de Nginx como *Reverse Proxy* en el puerto `80/tcp` para gestionar, filtrar y centralizar el acceso web, se abrió deliberadamente el puerto `3000/tcp` en el firewall UFW hacia la red externa. Esto deja expuesto directamente el motor backend de Node.js/Express ante escaneos de reconocimiento (`nmap`), permitiendo a un atacante evadir por completo el proxy inverso Nginx para interactuar o atacar directamente el proceso de la aplicación en el puerto `3000` (manteniendo sus cabeceras HTTP aseguradas mediante `X-Content-Type-Options: nosniff` y `app.disable('x-powered-by')` para aislar la exposición del puerto como única vulnerabilidad de infraestructura).
 * **Vectores de explotación e impacto potencial (Evasión de Reverse Proxy):** Al atacar directamente `http://<IP_SERVIDOR>:3000` sin la protección ni amortiguación de Nginx, un atacante puede degradar o derribar el servicio mediante:
