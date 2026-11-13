@@ -233,6 +233,16 @@ async function cargarMetodosPago() {
 btnComprar.addEventListener("click", async () => {
   ocultarMensaje();
 
+  // --- VALIDACIÓN ESTRICTA DE ROL AL HACER CLIC ---
+  const sesion = JSON.parse(localStorage.getItem("aternos_sesion") || "null");
+  const rol = sesion ? sesion.rol.toLowerCase() : "";
+
+  if (rol !== "comprador" && rol !== "cliente") {
+    mostrar("Acceso denegado: Solo los usuarios con rol de 'Comprador' pueden generar facturas.", "error");
+    return;
+  }
+  // ------------------------------------------------
+
   if (leerCarrito().length === 0) {
     mostrar("Tu carrito está vacío.", "error");
     return;
@@ -302,3 +312,16 @@ async function iniciar() {
 }
 
 if (exigirRol("cliente")) iniciar();
+
+function productoActual(idProducto) {
+  return catalogo.find(
+    (producto) =>
+      String(producto.idProducto) === String(idProducto)
+  ) || null;
+}
+
+function stockDe(item) {
+  const actual = productoActual(item.idProducto);
+
+  return actual ? Number(actual.stock) : 0;
+}

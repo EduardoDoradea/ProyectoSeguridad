@@ -27,6 +27,29 @@ togglePass.addEventListener("click", () => {
   togglePass.setAttribute("aria-label", oculta ? "Ocultar contraseña" : "Mostrar contraseña");
 });
 
+/* ---------- Formato automático del email (Carnet UCA) ---------- */
+campoEmail.addEventListener("input", function (e) {
+  // Extraer solo los números de lo que haya antes del @ (máximo 8 dígitos)
+  let numeros = this.value.split("@")[0].replace(/\D/g, "").substring(0, 8);
+
+  // Si el usuario está borrando (Backspace) dentro del dominio "@uca.edu.sv",
+  // borramos el 8vo dígito.
+  if (
+    e.inputType === "deleteContentBackward" &&
+    numeros.length === 8 &&
+    !this.value.endsWith("@uca.edu.sv")
+  ) {
+    numeros = numeros.slice(0, 7);
+  }
+
+  // Al llegar a los 8 dígitos, autocompletar con @uca.edu.sv
+  if (numeros.length === 8) {
+    this.value = numeros + "@uca.edu.sv";
+  } else {
+    this.value = numeros;
+  }
+});
+
 /* ---------- Mostrar mensaje de error ---------- */
 function mostrarError(texto) {
   mensaje.textContent = texto;
@@ -43,11 +66,21 @@ function validar() {
   const email = campoEmail.value.trim();
   const pass = campoPass.value;
 
-  campoEmail.classList.toggle("invalido", email === "" || !email.includes("@"));
+  // --- Inicio de validaciones específicas del correo ---
+  const partesEmail = email.split('@');
+  const esCorreoValido =
+    partesEmail.length === 2 &&
+    partesEmail[1] === 'uca.edu.sv' &&
+    partesEmail[0].length === 8 &&
+    !isNaN(partesEmail[0]) &&
+    partesEmail[0][0] === '0' &&
+    parseInt(partesEmail[0].slice(-2), 10) <= 26;
+
+  campoEmail.classList.toggle("invalido", !esCorreoValido);
   campoPass.classList.toggle("invalido", pass === "");
 
-  if (email === "" || !email.includes("@")) {
-    mostrarError("Ingresá un email válido.");
+  if (!esCorreoValido) {
+    mostrarError("Ingresá un carnet UCA válido (ej: 00123426@uca.edu.sv).");
     return null;
   }
   if (pass === "") {
@@ -75,7 +108,7 @@ form.addEventListener("submit", async (e) => {
     if (!res.ok) throw new Error();
     const { rol, nombre, token } = await res.json();
 
-guardarSesion(nombre, rol, token);
+    guardarSesion(nombre, rol, token);
 
     window.location.href = rutaSegunRol(rol);
   } catch {

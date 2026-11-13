@@ -130,7 +130,7 @@ export const putClientes = async (req, res) => {
                 return res.status(400).json({ error: validacionCorreo.mensaje });
             }
         }
-        
+
         const actualizarCliente = {
             idUsuario,
             email,
@@ -148,7 +148,7 @@ export const putClientes = async (req, res) => {
         if (!usuarioActualizado) {
             return res.status(404).json({ error: "Usuario no encontrado." });
         }
-        
+
         delete usuarioActualizado.contrasenia;
 
         res.status(200).json({
@@ -166,29 +166,41 @@ export const putClientes = async (req, res) => {
     }
 };
 
-export const deleteCliente = async (req, res) => {
+export const putClienteActivo = async (req, res) => {
     try {
+        // 1. Validamos que quien ejecuta la acción sea el Admin
         if (req.user.rol !== "admin") {
-            return res.status(403).json({ error: "No tienes acceso para eliminar el usuario." });
+            return res.status(403).json({ error: "No tienes acceso para actualizar el estado del usuario." });
         }
 
-        const { email } = req.body;
-        console.log("Email recibido del front:", email);
+        const { idUsuario } = req.params;
+        const { activo } = req.body;
+        
+        console.log("Datos recibidos del front - idUsuario:", idUsuario, "Activo:", activo);
 
-        console.log("--- DEBUG ELIMINAR CLIENTE ---");
+        if (typeof activo !== "boolean") {
+            return res.status(400).json({ error: "Se espera un valor booleano (true o false) para el campo activo." });
+        }
 
-        const usuarioEliminado = await usuarioDao.eliminarUsuario({ email });
+        console.log("--- DEBUG ACTUALIZAR ESTADO CLIENTE ---");
+
+        // 2. Ejecutamos el DAO (la base de datos se encarga de rechazar si es admin)
+        const usuarioDeshabilitado = await usuarioDao.deshabilitarUsuario({ idUsuario, activo });
+
+        if (!usuarioDeshabilitado) {
+            return res.status(404).json({ error: "Usuario no encontrado o es un administrador que no puede ser deshabilitado." });
+        }
 
         res.status(200).json({
-            mensaje: "Usuario eliminado exitosamente.",
-            usuarioEliminado
+            mensaje: "Estado del usuario actualizado exitosamente.",
+            usuarioDeshabilitado
         });
 
     } catch (error) {
-        console.error("Error en eliminar usuario:", error);
-        res.status(500).json({ error: "No se pudo encontrar el usuario para eliminar." });
+        console.error("Error en deshabilitar usuario:", error);
+        res.status(500).json({ error: "No se pudo actualizar el estado del usuario." });
     }
-}
+};
 
 export const getClienteByEmail = async (req, res) => {
     try {

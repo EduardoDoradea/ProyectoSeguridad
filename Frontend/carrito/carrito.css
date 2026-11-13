@@ -71,6 +71,17 @@ a {
     white-space: nowrap;
 }
 
+.logo-icon {
+    display: grid;
+    place-items: center;
+    width: 37px;
+    height: 37px;
+    border-radius: 11px;
+    color: #fff;
+    background: var(--gradiente);
+    font-size: 21px;
+}
+
 .logo-marca {
     color: #c4b5fd;
     font-size: 17px;

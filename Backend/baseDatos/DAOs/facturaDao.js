@@ -78,7 +78,7 @@ export const mostrarFacturaPorId = async ({ idFactura }) => {
                 m."tipo" AS "metodoPago"
             FROM "factura" f
             JOIN "usuario" u ON f."FK_idUsuario" = u."idUsuario"
-            JOIN "metodoPago" m ON f."FK_idMetodoPago" = m."idMetodoPago"
+            JOIN "metodopago" m ON f."FK_idMetodoPago" = m."idMetodoPago"
             WHERE f."idFactura" = $1;
         `;
         const resCabecera = await pool.query(queryCabecera, [idFactura]);
@@ -118,9 +118,9 @@ export const mostrarComprasPorUsuario = async (idUsuario) => {
                 f."totalPagar",
                 m."tipo" AS "metodoPago"
             FROM "factura" f
-            INNER JOIN public.metodopago m
+            INNER JOIN metodopago m
                 ON f."FK_idMetodoPago" = m."idMetodoPago"
-            WHERE f."FK_idUsuario" = $1
+            WHERE f."FK_idUsuario" = $1 AND f."emitida" = true 
             ORDER BY f."fecha" DESC;
         `;
 
@@ -134,7 +134,6 @@ export const mostrarComprasPorUsuario = async (idUsuario) => {
     }
 };
 
-
 export const mostrarFacturas = async () => {
     try {
         const queryCabecera = `
@@ -142,12 +141,13 @@ export const mostrarFacturas = async () => {
                 f."idFactura",
                 f."totalPagar",
                 f."fecha",
+                f."emitida",
                 u."nombre" AS "nombreCliente",
                 u."email" AS "emailCliente",
                 m."tipo" AS "metodoPago"
             FROM "factura" f
             JOIN "usuario" u ON f."FK_idUsuario" = u."idUsuario"
-            JOIN "metodoPago" m ON f."FK_idMetodoPago" = m."idMetodoPago"
+            JOIN "metodopago" m ON f."FK_idMetodoPago" = m."idMetodoPago"
         `;
         const resCabecera = await pool.query(queryCabecera);
         const facturas = resCabecera.rows;
@@ -161,7 +161,7 @@ export const mostrarFacturas = async () => {
                 d."precioProducto",
                 d."FK_idFactura",
                 p."nombre" AS "nombreProducto"
-            FROM "detalleFactura" d
+            FROM "detallefactura" d
             JOIN "producto" p ON d."FK_idProducto" = p."idProducto";
         `;
         const resDetalles = await pool.query(queryDetalles);
@@ -182,16 +182,16 @@ export const mostrarFacturas = async () => {
     }
 };
 
-export const cambiarEstadoFactura = async (idFactura, activo) => {
+export const cambiarEstadoFactura = async (idFactura, emitida) => {
     try {
         const queryDetalles = `
-            UPDATE "detalleFactura"
-            SET "activo" = $2
-            WHERE "FK_idFactura" = $1
+            UPDATE "factura"
+            SET "emitida" = $2
+            WHERE "idFactura" = $1
             RETURNING *;
         `;
 
-        const values = [idFactura, activo];
+        const values = [idFactura, emitida];
         const resDetalles = await pool.query(queryDetalles, values);
 
         return resDetalles.rows;

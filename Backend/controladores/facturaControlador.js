@@ -69,8 +69,10 @@ export const getFacturaById = async (req, res) => {
         const idDuenioFactura = resultado.factura?.FK_idUsuario || resultado.factura?.fk_idusuario;
 
         // Se valida si quien consulta es el dueño legítimo
-        const esDuenio = idUsuarioSesion && idDuenioFactura && (idDuenioFactura === idUsuarioSesion);
-
+       const esDuenio =
+    idUsuarioSesion &&
+    idDuenioFactura &&
+    String(idDuenioFactura) === String(idUsuarioSesion);
         // Si no es admin y tampoco es el dueño de la factura, se bloquea el acceso con 403
         if (rolUsuarioSesion !== "admin" && !esDuenio) {
             return res.status(403).json({
@@ -87,6 +89,7 @@ export const getFacturaById = async (req, res) => {
         res.status(500).json({ error: "No se pudo consultar la factura." });
     }
 };
+
 // Obtener el historial de compras del usuario autenticado
 export const getMisCompras = async (req, res) => {
     console.log("ENTRÓ A GET MIS COMPRAS");
@@ -144,21 +147,21 @@ export const putEstadoFactura = async (req, res) => {
 
         const { idFactura } = req.params;
 
-        const { activo } = req.body;
+        const { emitida } = req.body;
 
-        if (typeof activo !== "boolean") {
-            return res.status(400).json({ error: "Debes enviar un estado 'activo' válido (true o false)." });
+        if (typeof emitida !== "boolean") {
+            return res.status(400).json({ error: "Debes enviar un estado 'emitida' válido (true o false)." });
         }
 
-        const detallesActualizados = await facturaDao.cambiarEstadoFactura(idFactura, activo);
+        const facturaActualizada = await facturaDao.cambiarEstadoFactura(idFactura, emitida);
 
-        if (detallesActualizados.length === 0) {
+        if (facturaActualizada.length === 0) {
             return res.status(404).json({ error: "Factura no encontrada." });
         }
 
         res.status(200).json({
-            mensaje: `La factura ${idFactura} ahora está ${activo ? 'emitida' : 'anulada'}.`,
-            detalles: detallesActualizados
+            mensaje: `La factura ${idFactura} ahora está ${emitida ? 'emitida' : 'anulada'}.`,
+            detalles: facturaActualizada
         });
 
     } catch (error) {

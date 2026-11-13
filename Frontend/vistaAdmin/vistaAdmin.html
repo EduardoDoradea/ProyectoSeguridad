@@ -20,7 +20,8 @@
     <div class="topbar-inner">
 
       <a class="logo" href="../index/index.html">
-        Aternos <span class="logo-marca">._.</span>
+        <span class="logo-icon">A</span>
+        Aternos
       </a>
 
       <!-- Botón de menú -->
@@ -29,7 +30,7 @@
       </button>
 
       <nav class="nav" id="navMenu">
-        <a href="../index/index.html" class="nav-link">Tienda</a>
+        <a href="../index/index.html" class="nav-link">Inicio</a>
         <a href="vistaAdmin.html" class="nav-link activa" aria-current="page">
           Administración
         </a>
@@ -106,7 +107,7 @@
 
           <div class="acciones-busqueda">
             <div class="grupo-buscar">
-              <input type="email" id="inputBuscarUsuario" placeholder="Buscar por correo..." class="input-busqueda" />
+              <input type="email" id="inputBuscarUsuario" placeholder="Buscar por carnet..." class="input-busqueda" />
 
               <button class="btn-secundario" onclick="buscarUsuarioVisual()">
                 Buscar
@@ -330,13 +331,14 @@
 
           <div class="grupo-form">
             <label class="label-form">Nombre del producto</label>
-            <input type="text" id="nombreProd" class="input-busqueda input-form" placeholder="Ej: Mouse Razer"
-              required />
+            <input type="text" id="nombreProd" class="input-busqueda input-form"
+              placeholder="Ej: Mouse Razer (máx. 255 caracteres)" maxlength="255" required />
           </div>
 
           <div class="grupo-form">
             <label class="label-form">Descripción</label>
-            <textarea id="descProd" class="input-busqueda input-form" placeholder="Detalles del producto" required
+            <textarea id="descProd" class="input-busqueda input-form"
+              placeholder="Detalles del producto (máx. 500 caracteres)" maxlength="500" required
               style="height: 60px; padding-top: 8px; resize: vertical;"></textarea>
           </div>
 

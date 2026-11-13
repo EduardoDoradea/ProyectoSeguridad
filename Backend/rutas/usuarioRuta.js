@@ -12,6 +12,6 @@ router.post('/inicioSesion', controladorUsuario.inicioSesionCliente);
 router.get('/usuarios', verificarToken, controladorUsuario.getClientes);
 router.post('/buscarUsuario', verificarToken, controladorUsuario.getClienteByEmail);
 router.put('/actualizarUsuario/:idUsuario', verificarToken, controladorUsuario.putClientes);
-router.delete('/eliminarUsuario', verificarToken, controladorUsuario.deleteCliente);
+router.put('/deshabilitarUsuario/:idUsuario', verificarToken, controladorUsuario.putClienteActivo);
 
 export default router;

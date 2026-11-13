@@ -25,7 +25,7 @@ export const registrarUsuarioCliente = async (registroCliente) => {
     } catch (error) {
         if (error.code === '23505') {
             const errorDuplicado = new Error("Este carnet ya se encuentra registrado en el sistema.");
-            errorDuplicado.status = 409; 
+            errorDuplicado.status = 409;
             throw errorDuplicado;
         }
 
@@ -40,7 +40,7 @@ export const inicioSesionCliente = async (sesionCliente) => {
         const query = `
         SELECT "idUsuario", nombre, email, contrasenia, rol
         FROM usuario
-        WHERE email = $1
+        WHERE email = $1 AND activo = true 
         `;
 
         const values = [email];
@@ -69,9 +69,11 @@ export const mostrarUsuarios = async () => {
         "idUsuario",
         nombre, 
         email,
-        telefono, 
+        telefono,
+        activo,
         rol 
-        FROM usuario`;
+        FROM usuario
+        WHERE activo = true`;
 
         const resultado = await pool.query(query);
 
@@ -98,7 +100,7 @@ export const actualizarUsuario = async (cliente) => {
                 contrasenia = COALESCE($3, contrasenia),
                 telefono = COALESCE($4, telefono),
                 rol = COALESCE($5, rol)
-            WHERE "idUsuario" = $6
+            WHERE "idUsuario" = $6 AND activo = true
             RETURNING *;
         `;
 
@@ -123,25 +125,23 @@ export const actualizarUsuario = async (cliente) => {
     }
 };
 
-
-export const eliminarUsuario = async (correoUsuario) => {
+export const deshabilitarUsuario = async ({ idUsuario, activo }) => {
     try {
-        const { email } = correoUsuario;
-
         const query = `
-        DELETE FROM usuario
-        WHERE email = $1`;
+            UPDATE usuario
+            SET activo = $2
+            WHERE "idUsuario" = $1 AND rol IN ('comprador', 'vendedor')
+            RETURNING "idUsuario", nombre, email, activo, rol;
+        `;
 
-        const values = [email];
-
+        const values = [idUsuario, activo];
         const resultado = await pool.query(query, values);
+        
+        console.log(`Usuario actualizado con éxito. Filas afectadas: ${resultado.rowCount}`);
 
-        console.log(`Usuario eliminado con éxito. Filas afectadas: ${resultado.rowCount}`);
-
-        return resultado.rowCount;
-
+        return resultado.rows[0]; 
     } catch (error) {
-        console.error("Error en eliminar usuario en la base de datos:", error);
+        console.error("Error crítico en deshabilitar el usuario:", error.message);
         throw error;
     }
 };
@@ -158,9 +158,10 @@ export const buscarUsuario = async (correoUsuario) => {
         telefono, 
         rol
         FROM usuario
-        WHERE email = $1`;
+        WHERE email ILIKE $1`;
 
-        const values = [email];
+        const valorBusqueda = `%${email}%`;
+        const values = [valorBusqueda];
 
         const resultado = await pool.query(query, values);
 
