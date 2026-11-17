@@ -3,28 +3,56 @@ import jwt from "jsonwebtoken";
 import { hashPassword, comparePassword } from "../utils/hash.js";
 import { validarFormatoUCA } from "../utils/validacionCorreo.js";
 
-// CONTROLADOR DE REGISTRO E INICIO DE SESION DEL CLIENTE 
+// Hash dummy con el mismo coste ($2a$06$) para garantizar validación en tiempo constante (Mitigación H-02)
+const DUMMY_HASH = "$2a$06$p4B2YGMDPImpAPGQJPp1oe51ZGdJzihS/HiTewdPAZW/0wKTdepCm";
+
+// Rate limiter en memoria exclusivo para /api/auth/registro (Mitigación H-03: máx 3 por hora por IP)
+const registroIntentosPorIP = new Map();
+const VENTANA_REGISTRO_MS = 60 * 60 * 1000;
+const MAX_REGISTROS_POR_IP = 3;
 
 export const registrarUsuario = async (req, res) => {
     try {
-        const { nombre, email, contrasenia, telefono } = req.body;
+        const ipCliente = req.ip || req.socket?.remoteAddress || "desconocida";
+        const ahora = Date.now();
+        const registroIP = registroIntentosPorIP.get(ipCliente) || { conteo: 0, reinicio: ahora + VENTANA_REGISTRO_MS };
 
-        if (!nombre || !email || !contrasenia) {
-            return res.status(400).json({ error: "Nombre, correo y contraseña son obligatorios." });
+        if (ahora > registroIP.reinicio) {
+            registroIP.conteo = 0;
+            registroIP.reinicio = ahora + VENTANA_REGISTRO_MS;
+        }
+
+        registroIP.conteo += 1;
+        registroIntentosPorIP.set(ipCliente, registroIP);
+
+        if (registroIP.conteo > MAX_REGISTROS_POR_IP) {
+            return res.status(429).json({ error: "Límite de registros alcanzado. Intente más tarde." });
+        }
+
+        const { nombre, email, contrasenia, telefono } = req.body || {};
+
+        if (
+            !nombre || !email || !contrasenia ||
+            typeof nombre !== "string" ||
+            typeof email !== "string" ||
+            typeof contrasenia !== "string"
+        ) {
+            return res.status(400).json({ error: "Datos inválidos." });
         }
 
         const validacionCorreo = validarFormatoUCA(email);
         if (!validacionCorreo.valido) {
-            return res.status(400).json({ error: validacionCorreo.mensaje });
+            // Respuesta genérica para no filtrar reglas de negocio (Mitigación H-06)
+            return res.status(400).json({ error: "Datos inválidos." });
         }
 
         const contraseniaHasheada = await hashPassword(contrasenia);
 
         const nuevoCliente = {
-            nombre,
-            email,
+            nombre: nombre.trim(),
+            email: email.trim(),
             contrasenia: contraseniaHasheada,
-            telefono: telefono || null
+            telefono: typeof telefono === "string" ? telefono.trim() : null
         };
 
         const usuarioCreado = await authDao.registrarUsuarioCliente(nuevoCliente);
@@ -40,54 +68,50 @@ export const registrarUsuario = async (req, res) => {
 
     } catch (error) {
         if (error.status === 409) {
-            return res.status(409).json({ error: error.message });
+            return res.status(400).json({ error: "Datos inválidos." });
         }
 
-        console.error("Error en el registro de usuario:", error);
-        res.status(500).json({ error: "Error interno al intentar registrar al usuario." });
+        console.error("Error en el registro de usuario:", error.message);
+        res.status(500).json({ error: "Error interno al procesar la solicitud." });
     }
 };
 
+// VULNERABILIDAD INTENCIONAL V1 (H-01 / CWE-307): Sin rate-limiting en inicio de sesión
 export const inicioSesionCliente = async (req, res) => {
     try {
-        console.log("--- DEBUG INICIO DE SESION ---");
+        const { email, contrasenia } = req.body || {};
 
-        const { email, contrasenia } = req.body;
+        const emailTexto = typeof email === "string" ? email.trim() : "";
+        const passTexto = typeof contrasenia === "string" ? contrasenia : "";
 
-        console.log("Email recibido del front:", email);
-        console.log("Password recibida del front:", contrasenia);
+        const clienteEncontrado = emailTexto
+            ? await authDao.inicioSesionCliente({ email: emailTexto })
+            : null;
 
-        const clienteEncontrado = await authDao.inicioSesionCliente({ email });
+        // Mitigación H-02: Ejecutar siempre bcrypt (con DUMMY_HASH si el correo no existe)
+        // y devolver el mismo código HTTP 401 y mensaje genérico (Mitigación H-06)
+        const hashParaComparar = clienteEncontrado ? clienteEncontrado.contrasenia : DUMMY_HASH;
+        const esValida = await comparePassword(passTexto, hashParaComparar);
 
-        if (!clienteEncontrado) {
-            return res.status(404).json({
-                message: "Cliente no encontrado. "
-            });
+        if (!clienteEncontrado || !esValida) {
+            return res.status(401).json({ message: "Credenciales inválidas." });
         }
 
-        const esValida = await comparePassword(contrasenia, clienteEncontrado.contrasenia);
+        const jsonWebToken = jwt.sign(
+            { idUsuario: clienteEncontrado.idUsuario, email: clienteEncontrado.email, rol: clienteEncontrado.rol },
+            process.env.JWT_SECRET,
+            { expiresIn: "1h" }
+        );
 
-        if (esValida) {
-
-            //creacion del token con el email y el rol 
-            const jsonWebToken = jwt.sign(
-                { idUsuario: clienteEncontrado.idUsuario, email: clienteEncontrado.email, rol: clienteEncontrado.rol },
-                process.env.JWT_SECRET,
-                { expiresIn: "1h" }
-            );
-
-            return res.status(200).json({
-                message: "Login exitoso ",
-                rol: clienteEncontrado.rol,
-                nombre: clienteEncontrado.nombre,
-                token: jsonWebToken
-            });
-        } else {
-            return res.status(401).json({ message: "Contraseña incorrecta." });
-        }
+        return res.status(200).json({
+            message: "Login exitoso",
+            rol: clienteEncontrado.rol,
+            nombre: clienteEncontrado.nombre,
+            token: jsonWebToken
+        });
 
     } catch (error) {
-        console.error("Error en el login backend:", error);
+        console.error("Error en el login backend:", error.message);
         res.status(500).json({ message: "Error en el servidor al iniciar sesión." });
     }
-}
+};
