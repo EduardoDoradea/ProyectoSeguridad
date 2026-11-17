@@ -1,22 +1,18 @@
 import * as productoDao from "../baseDatos/DAOs/productoDao.js";
 
-
 export const getProductos = async (req, res) => {
     try {
-
-        console.log("--- DEBUG MOSTRAR PRODUCTOS PUBLICO ---");
-
         const productos = await productoDao.mostrarProductos();
 
         const productosConUrl = productos.map(producto => ({
             ...producto,
-            imagen: `http://localhost:3000/uploads/${producto.imagen}`
+            imagen: `/uploads/${producto.imagen}`
         }));
 
         res.status(200).json({ mensaje: "Productos encontrados exitosamente.", productos: productosConUrl });
 
     } catch (error) {
-        console.error("Error en encontrar productos:", error);
+        console.error("Error en encontrar productos:", error.message);
         res.status(500).json({ error: "No se pudo encontrar los productos." });
     }
 };
@@ -26,19 +22,18 @@ export const getProductosAdmin = async (req, res) => {
         if (req.user.rol !== "admin") {
             return res.status(403).json({ error: "No tienes acceso para mirar los productos del administrador." });
         }
-        console.log("--- DEBUG MOSTRAR PRODUCTOS ADMIN ---");
 
         const productos = await productoDao.mostrarProductosAdmin();
 
         const productosConUrl = productos.map(producto => ({
             ...producto,
-            imagen: `http://localhost:3000/uploads/${producto.imagen}`
+            imagen: `/uploads/${producto.imagen}`
         }));
 
         res.status(200).json({ mensaje: "Productos encontrados exitosamente.", productos: productosConUrl });
 
     } catch (error) {
-        console.error("Error en encontrar productos:", error);
+        console.error("Error en encontrar productos:", error.message);
         res.status(500).json({ error: "No se pudo encontrar los productos." });
     }
 };
@@ -48,15 +43,13 @@ export const getProductosVendedor = async (req, res) => {
         if (req.user.rol !== "vendedor") {
             return res.status(403).json({ error: "No tienes acceso para mirar los productos del vendedor." });
         }
-        console.log("--- DEBUG MOSTRAR PRODUCTOS VENDEDOR ---");
 
         const idVendedor = req.user.idUsuario;
-
         const productos = await productoDao.mostrarProductosVendedor(idVendedor);
 
         const productosConUrl = productos.map(producto => ({
             ...producto,
-            imagen: `http://localhost:3000/uploads/${producto.imagen}`
+            imagen: `/uploads/${producto.imagen}`
         }));
 
         res.status(200).json({
@@ -65,24 +58,21 @@ export const getProductosVendedor = async (req, res) => {
         });
 
     } catch (error) {
-        console.error("Error en encontrar productos del vendedor:", error);
+        console.error("Error en encontrar productos del vendedor:", error.message);
         res.status(500).json({ error: "No se pudo encontrar los productos." });
     }
 };
 
 export const getProductoByNombre = async (req, res) => {
     try {
+        const { nombre } = req.body || {};
 
-        const { nombre } = req.body;
-
-        console.log("--- DEBUG BUSCAR PRODUCTO ---");
-        console.log("Nombre recibido del front:", nombre);
-
-        if (!nombre) {
-            return res.status(404).json({ error: "Debes proporcionar un nombre para buscar." });
+        // Mitigación H-07: Validar estrictamente que 'nombre' sea un string válido (rechaza objetos/NoSQL payloads con 400)
+        if (!nombre || typeof nombre !== "string" || nombre.trim().length === 0 || nombre.length > 100) {
+            return res.status(400).json({ error: "Datos inválidos." });
         }
 
-        const productoNombre = await productoDao.buscarProducto({ nombreProducto: nombre });
+        const productoNombre = await productoDao.buscarProducto({ nombreProducto: nombre.trim() });
 
         res.status(200).json({
             mensaje: "Producto encontrado exitosamente.",
@@ -90,11 +80,10 @@ export const getProductoByNombre = async (req, res) => {
         });
 
     } catch (error) {
-        console.error("Error en encontrar productos:", error);
+        console.error("Error en encontrar productos:", error.message);
         res.status(500).json({ error: "No se pudo encontrar el producto." });
     }
 };
-
 
 export const getProductoByNombreAdmin = async (req, res) => {
     try {
@@ -102,16 +91,14 @@ export const getProductoByNombreAdmin = async (req, res) => {
             return res.status(403).json({ error: "No tienes acceso para buscar todos los productos." });
         }
 
-        const { nombre } = req.body;
+        const { nombre } = req.body || {};
 
-        console.log("--- DEBUG BUSCAR PRODUCTO ADMIN ---");
-        console.log("Nombre recibido del front:", nombre);
-
-        if (!nombre) {
-            return res.status(404).json({ error: "Debes proporcionar un nombre para buscar." });
+        // Mitigación H-07: Validación estricta de tipo string
+        if (!nombre || typeof nombre !== "string" || nombre.trim().length === 0 || nombre.length > 100) {
+            return res.status(400).json({ error: "Datos inválidos." });
         }
 
-        const productoNombre = await productoDao.buscarProductoAdmin({ nombreProducto: nombre });
+        const productoNombre = await productoDao.buscarProductoAdmin({ nombreProducto: nombre.trim() });
 
         res.status(200).json({
             mensaje: "Producto encontrado exitosamente.",
@@ -119,7 +106,7 @@ export const getProductoByNombreAdmin = async (req, res) => {
         });
 
     } catch (error) {
-        console.error("Error en encontrar productos:", error);
+        console.error("Error en encontrar productos:", error.message);
         res.status(500).json({ error: "No se pudo encontrar el producto." });
     }
 };
@@ -129,13 +116,16 @@ export const postProducto = async (req, res) => {
         if (req.user.rol !== "vendedor" && req.user.rol !== "admin") {
             return res.status(403).json({ error: "No tienes acceso para insertar el producto." });
         }
-        console.log("--- DEBUG INSERTAR PRODUCTO ---");
-
-        console.log("Datos del texto (req.body):", req.body);
-        console.log("Datos de la imagen (req.file):", req.file);
 
         if (!req.file) {
             return res.status(400).json({ message: "La imagen es obligatoria y debe ser PNG o JPG." });
+        }
+
+        const stockNum = Number(req.body.stock);
+        const precioNum = Number(req.body.precio);
+
+        if (isNaN(stockNum) || isNaN(precioNum) || stockNum < 0 || precioNum < 0) {
+            return res.status(400).json({ error: "Datos inválidos." });
         }
 
         const registroProducto = {
@@ -147,13 +137,6 @@ export const postProducto = async (req, res) => {
             idVendedor: req.user.idUsuario
         };
 
-        const stockNum = Number(req.body.stock);
-        const precioNum = Number(req.body.precio);
-
-        if (stockNum < 0 || precioNum < 0) {
-            return res.status(403).json({ error: "No se pueden ingresar numeros negativos en stock ni precio." })
-        }
-
         const productoInsertado = await productoDao.insertarProducto(registroProducto);
 
         res.status(201).json({
@@ -162,7 +145,7 @@ export const postProducto = async (req, res) => {
         });
 
     } catch (error) {
-        console.error("Error en producto:", error);
+        console.error("Error en producto:", error.message);
 
         if (error.code === 'LIMIT_FILE_SIZE') {
             return res.status(400).json({ error: "El archivo es demasiado grande. El límite máximo es 2MB." });
@@ -178,16 +161,13 @@ export const putProducto = async (req, res) => {
             return res.status(403).json({ error: "No tienes acceso para actualizar productos." });
         }
 
-        console.log("--- DEBUG ACTUALIZAR PRODUCTO ---");
-
         const { idProducto } = req.params;
-
         const { nombre, descripcion, stock, precio } = req.body;
 
         const stockNum = Number(stock);
         const precioNum = Number(precio);
-        if (stockNum < 0 || precioNum < 0) {
-            return res.status(400).json({ error: "No se pueden ingresar números negativos." });
+        if (isNaN(stockNum) || isNaN(precioNum) || stockNum < 0 || precioNum < 0) {
+            return res.status(400).json({ error: "Datos inválidos." });
         }
 
         let imagenNueva;
@@ -216,7 +196,7 @@ export const putProducto = async (req, res) => {
         });
 
     } catch (error) {
-        console.error("Error en producto:", error);
+        console.error("Error en producto:", error.message);
 
         if (error.code === 'LIMIT_FILE_SIZE') {
             return res.status(400).json({ error: "El archivo es demasiado grande. El límite máximo es 2MB." });
@@ -232,16 +212,11 @@ export const putProductoActivo = async (req, res) => {
             return res.status(403).json({ error: "No tienes acceso para actualizar productos." });
         }
 
-        console.log("--- DEBUG ACTUALIZAR PRODUCTO ATRIBUTO ACTIVO ---");
-
         const { idProducto } = req.params;
-
         const { activo } = req.body;
 
-        console.log(activo, idProducto);
-
         if (typeof activo !== "boolean") {
-            return res.status(400).json({ error: "Se espera un valor de verdadero o falso. " })
+            return res.status(400).json({ error: "Datos inválidos." });
         }
 
         const productoActivoActualizado = await productoDao.actualizarProductoActivo({ idProducto, activo });
@@ -256,8 +231,7 @@ export const putProductoActivo = async (req, res) => {
         });
 
     } catch (error) {
-        console.error("Error en producto:", error);
+        console.error("Error en producto:", error.message);
         res.status(500).json({ error: "No se pudo procesar el producto." });
     }
 };
-

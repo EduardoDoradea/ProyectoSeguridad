@@ -367,7 +367,7 @@ async function cargarProductos() {
 
       const id = prod.idProducto;
       const nombreEscapado = escapeHtml(prod.nombre);
-      const imagenSrc = prod.imagen.startsWith('http') ? escapeHtml(prod.imagen) : `http://localhost:3000/uploads/${escapeHtml(prod.imagen)}`;
+      const imagenSrc = (prod.imagen.startsWith('http') || prod.imagen.startsWith('/uploads')) ? escapeHtml(prod.imagen) : `/uploads/${escapeHtml(prod.imagen)}`;
 
       const esActivo = prod.activo !== false;
       const textoBtnActivo = esActivo ? "Ocultar" : "Mostrar";
@@ -446,7 +446,7 @@ async function buscarProductoVisual() {
       const item = document.createElement('div');
       item.className = 'item';
 
-      const imagenSrc = prod.imagen.startsWith('http') ? escapeHtml(prod.imagen) : `http://localhost:3000/uploads/${escapeHtml(prod.imagen)}`;
+      const imagenSrc = (prod.imagen.startsWith('http') || prod.imagen.startsWith('/uploads')) ? escapeHtml(prod.imagen) : `/uploads/${escapeHtml(prod.imagen)}`;
       const nombreEscapado = escapeHtml(prod.nombre);
 
       const esActivo = prod.activo !== false;

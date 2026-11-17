@@ -1,5 +1,5 @@
 
-const API_URL = "http://localhost:3000/api";
+const API_URL = "/api";
     const PANEL_POR_ROL = {
         vendedor: "../vistaVenta/vistaVenta.html",
         admin: "../vistaAdmin/vistaAdmin.html",
