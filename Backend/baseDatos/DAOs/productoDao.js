@@ -103,7 +103,7 @@ export const actualizarProducto = async (datosProductoActualizar) => {
         const values = [
             nombre || null,
             descripcion || null,
-            stock || null,
+            stock ?? null,
             precio || null,
             imagen || null,
             idProducto,

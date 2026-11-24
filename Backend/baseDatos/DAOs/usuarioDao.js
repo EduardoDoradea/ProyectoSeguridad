@@ -156,7 +156,8 @@ export const buscarUsuario = async (correoUsuario) => {
         nombre, 
         email, 
         telefono, 
-        rol
+        rol,
+        activo
         FROM usuario
         WHERE email ILIKE $1`;
 

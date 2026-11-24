@@ -7,7 +7,7 @@ import { validarFormatoUCA } from "../utils/validacionCorreo.js";
 
 export const registrarUsuario = async (req, res) => {
     try {
-        const { nombre, email, contrasenia, telefono } = req.body;
+        const { nombre, email, contrasenia, telefono, rol } = req.body;
 
         if (!nombre || !email || !contrasenia) {
             return res.status(400).json({ error: "Nombre, correo y contraseña son obligatorios." });
@@ -24,7 +24,8 @@ export const registrarUsuario = async (req, res) => {
             nombre,
             email,
             contrasenia: contraseniaHasheada,
-            telefono: telefono || null
+            telefono: telefono || null,
+            rol
         };
 
         const usuarioCreado = await usuarioDao.registrarUsuarioCliente(nuevoCliente);

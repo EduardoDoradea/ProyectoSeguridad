@@ -341,7 +341,7 @@ async function guardarUsuario(event) {
       alert("Usuario actualizado exitosamente.");
     } else {
       // Crear nuevo usuario
-      await apiFetch("/usuario/registro", {
+      await apiFetch("/usuario/registroAdmin", {
         method: "POST",
         body: JSON.stringify(payload)
       });
