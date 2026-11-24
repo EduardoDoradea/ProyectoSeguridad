@@ -91,17 +91,19 @@ async function inicializarDashboard() {
   } catch (error) { console.error(error); }
 }
 
-// Ejecutar al cargar la página
-inicializarDashboard();
+// Ejecutar al cargar la página solo si es admin
+if (exigirRol("admin")) {
+  inicializarDashboard();
+}
 
 // ==========================================
 // LÓGICA DE USUARIOS
 // ==========================================
 
-async function eliminarUsuario(idUsuario, nuevoEstado, nombreCliente) {  
+async function eliminarUsuario(idUsuario, nuevoEstado, nombreCliente) {
   // Ajustamos el texto para que tenga sentido si es true o false
   const accionTexto = nuevoEstado ? "habilitar" : "deshabilitar";
-  
+
   if (!confirm(`¿Estás seguro de que deseas ${accionTexto} el usuario "${nombreCliente}" en la tienda?`)) {
     return;
   }
@@ -144,7 +146,7 @@ async function cargarUsuarios() {
 
       const datosUsuarioStr = encodeURIComponent(JSON.stringify(usuario));
       const idUsuario = usuario.idUsuario || usuario.idusuario;
-      
+
       // Lógica de toggle igual a la de los productos
       const esActivo = usuario.activo !== false;
       const textoBtnActivo = esActivo ? "Deshabilitar" : "Habilitar";
@@ -206,10 +208,10 @@ async function buscarUsuarioVisual() {
     usuarios.forEach(usuario => {
       const item = document.createElement('div');
       item.className = 'item';
-      
+
       const datosUsuarioStr = encodeURIComponent(JSON.stringify(usuario));
       const idUsuario = usuario.idUsuario || usuario.idusuario;
-      
+
       const esActivo = usuario.activo !== false;
       const textoBtnActivo = esActivo ? "Deshabilitar" : "Habilitar";
       const claseBtnActivo = esActivo ? "btn-salir btn-peligro" : "btn-salir btn-exito";

@@ -48,9 +48,8 @@ function mostrar(texto, tipo = "info") {
 
     mensaje.textContent = texto;
 
-    mensaje.className = `mensaje ${
-        tipo === "error" ? "mensaje-error" : "mensaje-info"
-    }`;
+    mensaje.className = `mensaje ${tipo === "error" ? "mensaje-error" : "mensaje-info"
+        }`;
 }
 
 /* ---------- Información de sesión ---------- */
@@ -395,4 +394,6 @@ function iniciar() {
     pintarMisProductos();
 }
 
-iniciar();
+if (exigirRol("vendedor")) {
+    iniciar();
+}
