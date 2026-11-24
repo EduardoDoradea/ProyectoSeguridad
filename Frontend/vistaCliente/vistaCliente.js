@@ -20,9 +20,9 @@ function cerrarSesion() {
 }
 
 function escapeHtml(texto) {
-    const div = document.createElement("div");
-    div.textContent = String(texto ?? "");
-    return div.innerHTML;
+    return String(texto ?? "").replace(/[&<>"']/g, (c) => (
+        { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
+    ));
 }
 
 function pintarChipSesion() {
@@ -221,11 +221,11 @@ async function mostrarDetallesFactura(idFactura, boton) {
 
                 <div class="tabla-detalles">
                     ${detalles.map((detalle) => {
-                        const cantidad = Number(detalle.cantidadProducto);
-                        const precio = Number(detalle.precioProducto);
-                        const subtotal = cantidad * precio;
+                const cantidad = Number(detalle.cantidadProducto);
+                const precio = Number(detalle.precioProducto);
+                const subtotal = cantidad * precio;
 
-                        return `
+                return `
                             <div class="detalle-producto">
                                 <div>
                                     <strong>${escapeHtml(detalle.nombreProducto)}</strong>
@@ -237,7 +237,7 @@ async function mostrarDetallesFactura(idFactura, boton) {
                                 <strong>$${subtotal.toFixed(2)}</strong>
                             </div>
                         `;
-                    }).join("")}
+            }).join("")}
                 </div>
             `;
         }

@@ -40,9 +40,9 @@ function pintarChipSesion() {
 }
 
 function escapeHtml(texto) {
-  const div = document.createElement("div");
-  div.textContent = String(texto ?? "");
-  return div.innerHTML;
+  return String(texto ?? "").replace(/[&<>"']/g, (c) => (
+    { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
+  ));
 }
 
 // Alternar entre los paneles de info
@@ -156,13 +156,21 @@ async function cargarUsuarios() {
       item.innerHTML = `
         <div>
             <div class="item-nombre">${nombreEscapado} ${!esActivo ? '<span style="color: red; font-size:10px;">(Inactivo)</span>' : ''}</div>
-            <div class="item-detalle">${escapeHtml(usuario.email)} <span class="rol rol-pequeno">${escapeHtml(usuario.rol)}</span></div>
+            <div class="item-detalle">${escapeHtml(usuario.email || usuario.carnet)} <span class="rol rol-pequeno">${escapeHtml(usuario.rol)}</span></div>
         </div>
         <div class="item-acciones">
-            <button class="btn-salir" onclick="editarUsuarioVisual('${datosUsuarioStr}')">Editar</button>
-            <button class="${claseBtnActivo}" onclick="eliminarUsuario('${idUsuario}', ${!esActivo}, '${nombreEscapado}')">${textoBtnActivo}</button>
+            <button type="button" class="btn-salir btn-editar-usu">Editar</button>
+            <button type="button" class="${claseBtnActivo} btn-toggle-usu">${textoBtnActivo}</button>
         </div>
       `;
+
+      item.querySelector(".btn-editar-usu").addEventListener("click", () => {
+        editarUsuarioVisual(usuario);
+      });
+      item.querySelector(".btn-toggle-usu").addEventListener("click", () => {
+        eliminarUsuario(idUsuario, !esActivo, usuario.nombre);
+      });
+
       listaUsuarios.appendChild(item);
     });
 
@@ -223,10 +231,18 @@ async function buscarUsuarioVisual() {
             <div class="item-detalle">${escapeHtml(usuario.email || usuario.carnet)} <span class="rol rol-pequeno">${escapeHtml(usuario.rol)}</span></div>
         </div>
         <div class="item-acciones">
-            <button class="btn-salir" onclick="editarUsuarioVisual('${datosUsuarioStr}')">Editar</button>
-            <button class="${claseBtnActivo}" onclick="eliminarUsuario('${idUsuario}', ${!esActivo}, '${nombreEscapado}')">${textoBtnActivo}</button>
+            <button type="button" class="btn-salir btn-editar-usu">Editar</button>
+            <button type="button" class="${claseBtnActivo} btn-toggle-usu">${textoBtnActivo}</button>
         </div>
       `;
+
+      item.querySelector(".btn-editar-usu").addEventListener("click", () => {
+        editarUsuarioVisual(usuario);
+      });
+      item.querySelector(".btn-toggle-usu").addEventListener("click", () => {
+        eliminarUsuario(idUsuario, !esActivo, usuario.nombre);
+      });
+
       listaUsuarios.appendChild(item);
     });
 
@@ -256,8 +272,7 @@ function abrirModalNuevoUsuario() {
   document.getElementById("modalUsuario").classList.remove("oculto");
 }
 
-function editarUsuarioVisual(datosUsuarioStr) {
-  const usuario = JSON.parse(decodeURIComponent(datosUsuarioStr));
+function editarUsuarioVisual(usuario) {
   const iconoTachado = `<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line>`;
 
   // Resetear visualmente los campos de contraseña y limpiarlos por seguridad
@@ -384,10 +399,18 @@ async function cargarProductos() {
             </div>
         </div>
         <div style="display: flex; gap: 8px;">
-            <button class="btn-salir" style="background: var(--primario); color: white; border: none; padding: 5px 10px;" onclick="editarProductoVisual('${id}', '${nombreEscapado}', '${escapeHtml(prod.descripcion)}', '${prod.stock}', '${prod.precio}')">Editar</button>
-            <button class="${claseBtnActivo}" onclick="toggleEstadoProducto('${prod.idProducto}', ${!esActivo}, '${nombreEscapado}')">${textoBtnActivo}</button>        
+            <button type="button" class="btn-salir btn-editar-prod" style="background: var(--primario); color: white; border: none; padding: 5px 10px;">Editar</button>
+            <button type="button" class="${claseBtnActivo} btn-toggle-prod">${textoBtnActivo}</button>
         </div>
-        `;
+      `;
+
+      item.querySelector(".btn-editar-prod").addEventListener("click", () => {
+        editarProductoVisual(prod.idProducto, prod.nombre, prod.descripcion, prod.stock, prod.precio);
+      });
+      item.querySelector(".btn-toggle-prod").addEventListener("click", () => {
+        toggleEstadoProducto(prod.idProducto, !esActivo, prod.nombre);
+      });
+
       listaProductos.appendChild(item);
     });
 
@@ -464,9 +487,18 @@ async function buscarProductoVisual() {
             </div>
         </div>
         <div style="display: flex; gap: 8px;">
-            <button class="btn-salir" style="background: var(--primario); color: white; border: none; padding: 5px 10px;" onclick="editarProductoVisual('${prod.idProducto}', '${nombreEscapado}', '${escapeHtml(prod.descripcion)}', '${prod.stock}', '${prod.precio}')">Editar</button>
-<button class="${claseBtnActivo}" onclick="toggleEstadoProducto('${prod.idProducto}', ${!esActivo}, '${nombreEscapado}')">${textoBtnActivo}</button>        </div>
+            <button type="button" class="btn-salir btn-editar-prod" style="background: var(--primario); color: white; border: none; padding: 5px 10px;">Editar</button>
+            <button type="button" class="${claseBtnActivo} btn-toggle-prod">${textoBtnActivo}</button>
+        </div>
       `;
+
+      item.querySelector(".btn-editar-prod").addEventListener("click", () => {
+        editarProductoVisual(prod.idProducto, prod.nombre, prod.descripcion, prod.stock, prod.precio);
+      });
+      item.querySelector(".btn-toggle-prod").addEventListener("click", () => {
+        toggleEstadoProducto(prod.idProducto, !esActivo, prod.nombre);
+      });
+
       listaProductos.appendChild(item);
     });
 
@@ -597,10 +629,18 @@ async function cargarFacturas() {
             <div class="item-detalle">Cliente: ${escapeHtml(fac.nombreCliente || "Cliente")} • Total: $${escapeHtml(fac.totalPagar)} • Pago: ${escapeHtml(fac.metodoPago || "N/D")}</div>
         </div>
         <div style="display: flex; gap: 8px; align-items: center;">
-            <button class="btn-salir" style="background: var(--primario); color: white; border: none; padding: 5px 10px;" onclick="abrirModalFactura('${datosFacturaStr}')">Ver detalles</button>
-            <button class="${claseBotonEstado}" onclick="toggleEstadoFactura('${fac.idFactura}', ${!esActiva})">${textoBotonEstado}</button>
+            <button type="button" class="btn-salir btn-ver-fac" style="background: var(--primario); color: white; border: none; padding: 5px 10px;">Ver detalles</button>
+            <button type="button" class="${claseBotonEstado} btn-toggle-fac">${textoBotonEstado}</button>
         </div>
       `;
+
+      item.querySelector(".btn-ver-fac").addEventListener("click", () => {
+        abrirModalFactura(fac);
+      });
+      item.querySelector(".btn-toggle-fac").addEventListener("click", () => {
+        toggleEstadoFactura(fac.idFactura, !esActiva);
+      });
+
       listaFacturas.appendChild(item);
     });
 
@@ -654,10 +694,18 @@ async function buscarFacturaVisual() {
             <div class="item-detalle">Cliente: ${escapeHtml(fac.nombreCliente || "Cliente")} • Total: $${escapeHtml(fac.totalPagar)} • Pago: ${escapeHtml(fac.metodoPago || "N/D")}</div>
         </div>
         <div style="display: flex; gap: 8px; align-items: center;">
-            <button class="btn-salir" style="background: var(--primario); color: white; border: none; padding: 5px 10px;" onclick="abrirModalFactura('${datosFacturaStr}')">Ver detalles</button>
-            <button class="${claseBotonEstado}" onclick="toggleEstadoFactura('${fac.idFactura}', ${!esActiva})">${textoBotonEstado}</button>
+            <button type="button" class="btn-salir btn-ver-fac" style="background: var(--primario); color: white; border: none; padding: 5px 10px;">Ver detalles</button>
+            <button type="button" class="${claseBotonEstado} btn-toggle-fac">${textoBotonEstado}</button>
         </div>
-    `;
+      `;
+
+    item.querySelector(".btn-ver-fac").addEventListener("click", () => {
+      abrirModalFactura(data);
+    });
+    item.querySelector(".btn-toggle-fac").addEventListener("click", () => {
+      toggleEstadoFactura(fac.idFactura, !esActiva);
+    });
+
     listaFacturas.appendChild(item);
     inputBuscar.value = "";
 
@@ -668,8 +716,7 @@ async function buscarFacturaVisual() {
 }
 
 // Funciones para manejar el Modal
-function abrirModalFactura(datosStr) {
-  const data = JSON.parse(decodeURIComponent(datosStr));
+function abrirModalFactura(data) {
   const fac = data.factura || data;
   const detalles = data.detalles || [];
 
