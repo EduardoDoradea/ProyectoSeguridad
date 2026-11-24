@@ -12,6 +12,16 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="vistaAdmin.css" />
+
+  <script>
+    document.documentElement.style.display = "none";
+  </script>
+  <script src="../api.js"></script>
+  <script>
+    if (exigirRol("admin")) {
+      document.documentElement.style.display = "";
+    }
+  </script>
 </head>
 
 <body>
@@ -368,7 +378,6 @@
     </div>
   </div>
 
-  <script src="../api.js"></script>
   <script src="vistaAdmin.js"></script>
 
 </body>
