@@ -36,9 +36,9 @@ function cerrarSesion() {
 /* ---------- Seguridad HTML ---------- */
 
 function escapeHtml(texto) {
-    const div = document.createElement("div");
-    div.textContent = String(texto ?? "");
-    return div.innerHTML;
+    return String(texto ?? "").replace(/[&<>"']/g, (c) => (
+        { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
+    ));
 }
 
 /* ---------- Mensajes ---------- */
@@ -48,9 +48,8 @@ function mostrar(texto, tipo = "info") {
 
     mensaje.textContent = texto;
 
-    mensaje.className = `mensaje ${
-        tipo === "error" ? "mensaje-error" : "mensaje-info"
-    }`;
+    mensaje.className = `mensaje ${tipo === "error" ? "mensaje-error" : "mensaje-info"
+        }`;
 }
 
 /* ---------- Información de sesión ---------- */
@@ -395,4 +394,6 @@ function iniciar() {
     pintarMisProductos();
 }
 
-iniciar();
+if (exigirRol("vendedor")) {
+    iniciar();
+}
