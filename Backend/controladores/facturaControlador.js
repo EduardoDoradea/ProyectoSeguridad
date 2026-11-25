@@ -30,6 +30,16 @@ export const postFactura = async (req, res) => {
             return res.status(400).json({ error: "Datos de factura o productos incompletos." });
         }
 
+        if (!Array.isArray(productos) || productos.length === 0) {
+            return res.status(400).json({ error: "La factura debe incluir al menos un producto." });
+        }
+        for (const item of productos) {
+            const cant = Number(item.cantidadProducto);
+            if (!Number.isInteger(cant) || cant <= 0) {
+                return res.status(400).json({ error: "La cantidad de cada producto debe ser un entero mayor a 0." });
+            }
+        }
+
         const facturaInsertada = await facturaDao.insertarFactura({
             FK_idUsuario,
             FK_idMetodoPago,
@@ -69,10 +79,10 @@ export const getFacturaById = async (req, res) => {
         const idDuenioFactura = resultado.factura?.FK_idUsuario || resultado.factura?.fk_idusuario;
 
         // Se valida si quien consulta es el dueño legítimo
-       const esDuenio =
-    idUsuarioSesion &&
-    idDuenioFactura &&
-    String(idDuenioFactura) === String(idUsuarioSesion);
+        const esDuenio =
+            idUsuarioSesion &&
+            idDuenioFactura &&
+            String(idDuenioFactura) === String(idUsuarioSesion);
         // Si no es admin y tampoco es el dueño de la factura, se bloquea el acceso con 403
         if (rolUsuarioSesion !== "admin" && !esDuenio) {
             return res.status(403).json({

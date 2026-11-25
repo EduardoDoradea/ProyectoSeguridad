@@ -11,7 +11,10 @@ export const registrarUsuarioCliente = async (registroCliente) => {
         `;
 
         const values = [nombre, email, contrasenia, telefono];
-
+        
+        if (!contrasenia || contrasenia.length < 8) {
+            return res.status(400).json({ error: "La contraseña debe tener al menos 8 caracteres." });
+        }
         const resultado = await pool.query(query, values);
 
         console.log(`Usuario insertado con éxito. Filas afectadas: ${resultado.rowCount}`);

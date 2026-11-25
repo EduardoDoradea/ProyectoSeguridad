@@ -6,7 +6,6 @@ const router = Router();
 
 // Rutas para Cliente
 router.post('/registroAdmin', verificarToken, controladorUsuario.registrarUsuario);
-router.post('/inicioSesion', controladorUsuario.inicioSesionCliente);
 
 // Rutas para el administrador metodos CRUD de usuarios
 router.get('/usuarios', verificarToken, controladorUsuario.getClientes);
