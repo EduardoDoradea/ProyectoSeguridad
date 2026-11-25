@@ -33,34 +33,6 @@ export const registrarUsuarioCliente = async (registroCliente) => {
         throw error;
     }
 };
-export const inicioSesionCliente = async (sesionCliente) => {
-    try {
-        const { email } = sesionCliente;
-
-        const query = `
-        SELECT "idUsuario", nombre, email, contrasenia, rol
-        FROM usuario
-        WHERE email = $1 AND activo = true 
-        `;
-
-        const values = [email];
-
-        const resultado = await pool.query(query, values);
-
-        if (resultado.rowCount === 0) {
-            console.log("Intento de inicio de sesión: Correo no encontrado.");
-            return null;
-        }
-
-        console.log("Usuario encontrado en la BD. Listo para verificar credenciales.");
-
-        return resultado.rows[0];
-
-    } catch (error) {
-        console.error("Error crítico en el inicio de sesion cliente:", error);
-        throw error;
-    }
-};
 
 // FUNCIONES DE MOSTRAR TODOS LOS USUARIOS, ELIMINAR Y BUSCAR UN USUARIO PARA ADMIN
 export const mostrarUsuarios = async () => {

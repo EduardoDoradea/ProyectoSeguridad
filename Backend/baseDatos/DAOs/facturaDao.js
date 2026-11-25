@@ -17,50 +17,78 @@ export const mostrarMetodosPago = async () => {
 };
 
 // Generacion de la factura con sus detalles y descuenta las unidades del inventario 
-export const insertarFactura = async ({ FK_idUsuario, FK_idMetodoPago, totalPagar, productos }) => {
+export const insertarFactura = async ({ FK_idUsuario, FK_idMetodoPago, productos }) => {
     const client = await pool.connect();
     try {
-        await client.query('BEGIN'); // Inicia la transacción
+        await client.query('BEGIN');
+        let totalCalculado = 0;
+        const detallesValidados = [];
 
-        // Inserta la cabecera de la factura
+        // 1. Validar stock, bloquear fila y calcular precios reales desde la BD
+        for (const item of productos) {
+            const idProd = item.FK_idProducto || item.idProducto;
+            const cantidad = Number(item.cantidadProducto);
+
+            if (!Number.isInteger(cantidad) || cantidad <= 0) {
+                throw new Error("La cantidad debe ser un número entero mayor a 0.");
+            }
+
+            const { rows } = await client.query(
+                `SELECT precio, stock FROM "producto" WHERE "idProducto" = $1 AND activo = true FOR UPDATE`,
+                [idProd]
+            );
+
+            if (rows.length === 0) throw new Error("Producto no disponible.");
+            if (rows[0].stock < cantidad) throw new Error("Stock insuficiente.");
+
+            const precioReal = Number(rows[0].precio);
+            totalCalculado += precioReal * cantidad;
+
+            detallesValidados.push({
+                FK_idProducto: idProd,
+                cantidadProducto: cantidad,
+                precioReal
+            });
+        }
+
+        // 2. Insertar la cabecera usando totalCalculado (NUNCA el del frontend)
         const queryFactura = `
             INSERT INTO "factura" ("totalPagar", "fecha", "FK_idUsuario", "FK_idMetodoPago")
             VALUES ($1, NOW(), $2, $3)
             RETURNING "idFactura", "totalPagar", "fecha", "FK_idUsuario", "FK_idMetodoPago";
         `;
-        const resFactura = await client.query(queryFactura, [totalPagar, FK_idUsuario, FK_idMetodoPago]);
+        const resFactura = await client.query(queryFactura, [totalCalculado, FK_idUsuario, FK_idMetodoPago]);
         const nuevaFactura = resFactura.rows[0];
         const idFacturaGenerada = nuevaFactura.idFactura;
 
-        // Inserta cada ítem comprado en la tabla detalleFactura
+        // 3. Insertar detalles con precioReal y descontar stock una sola vez
         const queryDetalle = `
             INSERT INTO "detallefactura" ("cantidadProducto", "precioProducto", "FK_idProducto", "FK_idFactura")
             VALUES ($1, $2, $3, $4);
         `;
 
-        for (const item of productos) {
+        for (const item of detallesValidados) {
             await client.query(queryDetalle, [
                 item.cantidadProducto,
-                item.precioProducto,
+                item.precioReal,
                 item.FK_idProducto,
                 idFacturaGenerada
             ]);
 
-            // Descuenta las unidades del inventario
             await client.query(
-                'UPDATE "producto" SET stock = stock - $1 WHERE "idProducto" = $2;',
+                `UPDATE "producto" SET stock = stock - $1 WHERE "idProducto" = $2;`,
                 [item.cantidadProducto, item.FK_idProducto]
             );
         }
 
-        await client.query('COMMIT'); // Guarda todos los cambios en la BD
+        await client.query('COMMIT');
         return nuevaFactura;
     } catch (error) {
-        await client.query('ROLLBACK'); // Deshace todos los cambios si ocurre un error 
+        await client.query('ROLLBACK');
         console.error("Error en insertar factura en la base de datos:", error);
         throw error;
     } finally {
-        client.release(); // Libera el cliente de la conexion 
+        client.release();
     }
 };
 

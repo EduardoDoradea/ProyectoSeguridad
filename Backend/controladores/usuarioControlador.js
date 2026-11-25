@@ -61,43 +61,6 @@ export const registrarUsuario = async (req, res) => {
     }
 };
 
-export const inicioSesionCliente = async (req, res) => {
-    try {
-        const { email, contrasenia } = req.body;
-
-        const clienteEncontrado = await usuarioDao.inicioSesionCliente({ email });
-
-        if (!clienteEncontrado) {
-            return res.status(404).json({
-                message: "Cliente no encontrado."
-            });
-        }
-
-        const esValida = await comparePassword(contrasenia, clienteEncontrado.contrasenia);
-
-        if (esValida) {
-            const jsonWebToken = jwt.sign(
-                { idUsuario: clienteEncontrado.idUsuario, email: clienteEncontrado.email, rol: clienteEncontrado.rol },
-                process.env.JWT_SECRET,
-                { expiresIn: "1h" }
-            );
-
-            return res.status(200).json({
-                message: "Login exitoso",
-                rol: clienteEncontrado.rol,
-                nombre: clienteEncontrado.nombre,
-                token: jsonWebToken
-            });
-        } else {
-            return res.status(401).json({ message: "Contraseña incorrecta." });
-        }
-
-    } catch (error) {
-        console.error("Error en el login backend:", error);
-        res.status(500).json({ message: "Error en el servidor al iniciar sesión." });
-    }
-};
-
 // CONTROLADORES DE USUARIO MOSTRAR TODOS, ELIMINAR Y BUSCAR USUARIOS ESTO ES PARA EL ADMINISTRADOR DEL SISTEMA
 
 export const getClientes = async (req, res) => {
@@ -128,7 +91,7 @@ export const putClientes = async (req, res) => {
 
         const { contrasenia, email, ...restoDatos } = req.body;
 
-        console.log("--- DEBUG ACTUALIZAR CLIENTES ---", { idUsuario, ...req.body });
+        console.log("--- DEBUG ACTUALIZAR CLIENTES ---", { idUsuario, ...datosSeguros });
 
         if (email) {
             const validacionCorreo = validarFormatoUCA(email);

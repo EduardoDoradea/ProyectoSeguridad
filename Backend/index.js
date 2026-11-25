@@ -14,8 +14,24 @@ const __dirname = path.dirname(__filename);
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-app.use(cors());
+app.set('trust proxy', 'loopback');
 app.disable('x-powered-by');
+const origenesPermitidos = [
+    'http://localhost',
+    'http://localhost:3000',
+    'http://127.0.0.1:3000',
+    'http://127.0.0.1:5500',
+    process.env.FRONTEND_URL // ej: http://192.168.x.x (sin barra "/" al final)
+].filter(Boolean);
+
+app.use(cors({
+    origin: (origin, callback) => {
+        if (!origin || origenesPermitidos.includes(origin)) {
+            return callback(null, true);
+        }
+        callback(new Error('Origen no permitido por CORS'));
+    }
+}));
 
 app.use((req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -24,10 +40,22 @@ app.use((req, res, next) => {
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+// Imágenes subidas
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
-// Servir los archivos estáticos del Frontend
-app.use(express.static(path.join(__dirname, '../Frontend')));
+// Bloquear acceso a archivos de configuración dentro de Frontend/
+app.use((req, res, next) => {
+    const bloqueados = /^\/(package\.json|package-lock\.json|pnpm-lock\.yaml|\.gitignore)/i;
+    if (bloqueados.test(req.path)) {
+        return res.status(404).end();
+    }
+    next();
+});
+
+// Servir los archivos estáticos del Frontend (sin exponer dotfiles)
+app.use(express.static(path.join(__dirname, '../Frontend'), { dotfiles: 'ignore' }));
+
 app.get('/', (req, res) => {
     res.redirect('/index/index.html');
 });
@@ -38,15 +66,16 @@ app.use('/api/usuario', usuarioRuta);
 app.use('/api/producto', productoRuta);
 app.use('/api/factura', facturaRuta);
 
-// Manejador global para errores de Multer u otros errores
+// Manejador global de errores sin filtrar detalles internos
 app.use((err, req, res, next) => {
-    if (err && err.code === 'LIMIT_FILE_SIZE') {
+    if (err?.code === 'LIMIT_FILE_SIZE') {
         return res.status(400).json({ error: "El archivo es demasiado grande. El límite máximo es 2MB." });
     }
-    if (err) {
-        return res.status(400).json({ error: err.message });
+    if (err?.name === 'MulterError' || err?.message?.includes('Formato no válido')) {
+        return res.status(400).json({ error: "Archivo no válido. Solo se permiten imágenes JPG, PNG o WEBP." });
     }
-    next();
+    console.error(err);
+    return res.status(err?.status || 500).json({ error: "Error interno del servidor." });
 });
 
 app.listen(PORT, '0.0.0.0', () => console.log(`Server running at http://0.0.0.0:${PORT}`));
