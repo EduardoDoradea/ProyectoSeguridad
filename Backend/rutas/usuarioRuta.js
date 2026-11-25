@@ -1,16 +1,14 @@
 import { Router } from "express";
-import { verificarToken } from '../middleware/jwt.js'
+import { verificarToken, autorizarRoles } from '../middleware/jwt.js';
 import * as controladorUsuario from "../controladores/usuarioControlador.js";
 
 const router = Router();
 
-// Rutas para Cliente
-router.post('/registroAdmin', verificarToken, controladorUsuario.registrarUsuario);
-
-// Rutas para el administrador metodos CRUD de usuarios
-router.get('/usuarios', verificarToken, controladorUsuario.getClientes);
-router.post('/buscarUsuario', verificarToken, controladorUsuario.getClienteByEmail);
-router.put('/actualizarUsuario/:idUsuario', verificarToken, controladorUsuario.putClientes);
-router.put('/deshabilitarUsuario/:idUsuario', verificarToken, controladorUsuario.putClienteActivo);
+// Rutas exclusivas para el administrador (CRUD de usuarios)
+router.post('/registroAdmin', verificarToken, autorizarRoles('admin'), controladorUsuario.registrarUsuario);
+router.get('/usuarios', verificarToken, autorizarRoles('admin'), controladorUsuario.getClientes);
+router.post('/buscarUsuario', verificarToken, autorizarRoles('admin'), controladorUsuario.getClienteByEmail);
+router.put('/actualizarUsuario/:idUsuario', verificarToken, autorizarRoles('admin'), controladorUsuario.putClientes);
+router.put('/deshabilitarUsuario/:idUsuario', verificarToken, autorizarRoles('admin'), controladorUsuario.putClienteActivo);
 
 export default router;

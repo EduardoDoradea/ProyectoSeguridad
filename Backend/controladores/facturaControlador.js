@@ -1,50 +1,66 @@
 import * as facturaDao from "../baseDatos/DAOs/facturaDao.js";
 
-// Endpoint para obtener los métodos de pago disponibles 
+const REGEX_ID_POSITIVO = /^[1-9]\d*$/;
+
 export const getMetodosPago = async (req, res) => {
     try {
-        console.log("--- DEBUG MOSTRAR METODOS DE PAGO ---");
         const metodosPago = await facturaDao.mostrarMetodosPago();
         res.status(200).json({ mensaje: "Métodos de pago obtenidos exitosamente.", metodosPago });
     } catch (error) {
-        console.error("Error en encontrar métodos de pago:", error);
+        console.error("Error en encontrar métodos de pago:", error.message);
         res.status(500).json({ error: "No se pudieron obtener los métodos de pago." });
     }
 };
 
-// Endpoint que permite registrar una factura y sus detalles, descontando stock
-// Eliminamos la verificación de rol, ya que cualquier usuario autenticado puede registrar una factura
+// Registra una factura validando rol comprador, stock real y recalculando precios/total en el servidor
 export const postFactura = async (req, res) => {
     try {
-        console.log("--- DEBUG REGISTRAR FACTURA ---");
-        const { FK_idMetodoPago, totalPagar, productos } = req.body;
-
-        // Se extrae el ID del usuario directamente del token autenticado por el middleware
         const FK_idUsuario = req.user?.idusuario || req.user?.idUsuario;
+        const rolUsuario = String(req.user?.rol || "").toLowerCase();
 
         if (!FK_idUsuario) {
             return res.status(401).json({ error: "Usuario no autenticado o token inválido." });
         }
 
-        if (!FK_idMetodoPago || !totalPagar || !productos || productos.length === 0) {
-            return res.status(400).json({ error: "Datos de factura o productos incompletos." });
+        if (rolUsuario !== "comprador" && rolUsuario !== "cliente") {
+            return res.status(403).json({ error: "Solo los usuarios con rol comprador pueden generar facturas." });
         }
 
-        if (!Array.isArray(productos) || productos.length === 0) {
-            return res.status(400).json({ error: "La factura debe incluir al menos un producto." });
+        const { FK_idMetodoPago, productos } = req.body || {};
+        const metodoPagoNum = Number(FK_idMetodoPago);
+
+        if (
+            !Number.isInteger(metodoPagoNum) ||
+            metodoPagoNum <= 0 ||
+            !Array.isArray(productos) ||
+            productos.length === 0 ||
+            productos.length > 100
+        ) {
+            return res.status(400).json({ error: "Datos de factura o productos inválidos." });
         }
+
+        // Validar que cada ítem tenga ID y cantidad enteros estrictamente positivos y consolidar duplicados
+        const mapaCantidades = new Map();
         for (const item of productos) {
-            const cant = Number(item.cantidadProducto);
-            if (!Number.isInteger(cant) || cant <= 0) {
-                return res.status(400).json({ error: "La cantidad de cada producto debe ser un entero mayor a 0." });
+            const idProd = Number(item?.FK_idProducto);
+            const cant = Number(item?.cantidadProducto);
+
+            if (!Number.isInteger(idProd) || idProd <= 0 || !Number.isInteger(cant) || cant <= 0) {
+                return res.status(400).json({ error: "Cantidades o identificadores de producto inválidos." });
             }
+
+            mapaCantidades.set(idProd, (mapaCantidades.get(idProd) || 0) + cant);
         }
+
+        const productosValidados = Array.from(mapaCantidades.entries()).map(([FK_idProducto, cantidadProducto]) => ({
+            FK_idProducto,
+            cantidadProducto
+        }));
 
         const facturaInsertada = await facturaDao.insertarFactura({
             FK_idUsuario,
-            FK_idMetodoPago,
-            totalPagar,
-            productos
+            FK_idMetodoPago: metodoPagoNum,
+            productos: productosValidados
         });
 
         res.status(201).json({
@@ -52,19 +68,21 @@ export const postFactura = async (req, res) => {
             facturaInsertada
         });
     } catch (error) {
-        console.error("Error en registrar factura:", error);
+        if (error.status === 400) {
+            return res.status(400).json({ error: error.message });
+        }
+        console.error("Error en registrar factura:", error.message);
         res.status(500).json({ error: "No se pudo procesar la compra." });
     }
 };
 
-// Endpoint que permite consultar una factura por su ID
-// Control de Acceso: Solo el administrador o el dueño de la factura tienen autorización
+// Control de Acceso: Solo el administrador o el dueño legítimo pueden consultar la factura
 export const getFacturaById = async (req, res) => {
-    console.log("ENTRÓ A GET FACTURA BY ID");
-
     try {
-        console.log("--- DEBUG MOSTRAR FACTURA POR ID ---");
         const { idFactura } = req.params;
+        if (!REGEX_ID_POSITIVO.test(String(idFactura || ""))) {
+            return res.status(400).json({ error: "ID de factura inválido." });
+        }
 
         const resultado = await facturaDao.mostrarFacturaPorId({ idFactura });
 
@@ -73,21 +91,17 @@ export const getFacturaById = async (req, res) => {
         }
 
         const idUsuarioSesion = req.user?.idusuario || req.user?.idUsuario;
-        const rolUsuarioSesion = req.user?.rol;
-
-        // Se busca el ID del dueño dentro del objeto factura retornado por el DAO
+        const rolUsuarioSesion = String(req.user?.rol || "").toLowerCase();
         const idDuenioFactura = resultado.factura?.FK_idUsuario || resultado.factura?.fk_idusuario;
 
-        // Se valida si quien consulta es el dueño legítimo
         const esDuenio =
             idUsuarioSesion &&
             idDuenioFactura &&
             String(idDuenioFactura) === String(idUsuarioSesion);
-        // Si no es admin y tampoco es el dueño de la factura, se bloquea el acceso con 403
+
+        // Respuesta 404 uniforme para no administradores si la factura es ajena (evita enumeración de IDs)
         if (rolUsuarioSesion !== "admin" && !esDuenio) {
-            return res.status(403).json({
-                error: "Acceso denegado: no cuentas con los permisos suficientes para ver esta factura."
-            });
+            return res.status(404).json({ error: "Factura no encontrada." });
         }
 
         res.status(200).json({
@@ -95,17 +109,13 @@ export const getFacturaById = async (req, res) => {
             resultado
         });
     } catch (error) {
-        console.error("Error en consultar factura:", error);
+        console.error("Error en consultar factura:", error.message);
         res.status(500).json({ error: "No se pudo consultar la factura." });
     }
 };
 
-// Obtener el historial de compras del usuario autenticado
 export const getMisCompras = async (req, res) => {
-    console.log("ENTRÓ A GET MIS COMPRAS");
     try {
-        console.log("--- DEBUG MOSTRAR MIS COMPRAS ---");
-
         const idUsuario = req.user?.idusuario || req.user?.idUsuario;
 
         if (!idUsuario) {
@@ -122,8 +132,7 @@ export const getMisCompras = async (req, res) => {
         });
 
     } catch (error) {
-        console.error("Error en mostrar mis compras:", error);
-
+        console.error("Error en mostrar mis compras:", error.message);
         res.status(500).json({
             error: "No se pudo obtener el historial de compras."
         });
@@ -132,7 +141,7 @@ export const getMisCompras = async (req, res) => {
 
 export const getFacturas = async (req, res) => {
     try {
-        if (req.user.rol !== "admin") {
+        if (req.user?.rol !== "admin") {
             return res.status(403).json({ error: "No tienes acceso para observar las facturas." });
         }
 
@@ -144,20 +153,23 @@ export const getFacturas = async (req, res) => {
         });
 
     } catch (error) {
-        console.error("Error en obtener facturas:", error);
+        console.error("Error en obtener facturas:", error.message);
         res.status(500).json({ error: "No se pudieron cargar las facturas." });
     }
 };
 
 export const putEstadoFactura = async (req, res) => {
     try {
-        if (req.user.rol !== "admin") {
+        if (req.user?.rol !== "admin") {
             return res.status(403).json({ error: "No tienes permisos para anular facturas." });
         }
 
         const { idFactura } = req.params;
+        if (!REGEX_ID_POSITIVO.test(String(idFactura || ""))) {
+            return res.status(400).json({ error: "ID de factura inválido." });
+        }
 
-        const { emitida } = req.body;
+        const { emitida } = req.body || {};
 
         if (typeof emitida !== "boolean") {
             return res.status(400).json({ error: "Debes enviar un estado 'emitida' válido (true o false)." });
@@ -175,7 +187,7 @@ export const putEstadoFactura = async (req, res) => {
         });
 
     } catch (error) {
-        console.error("Error al cambiar el estado de la factura:", error);
+        console.error("Error al cambiar el estado de la factura:", error.message);
         res.status(500).json({ error: "Error interno del servidor." });
     }
 };

@@ -1,23 +1,51 @@
 import { Router } from "express";
-import { verificarToken } from '../middleware/jwt.js';
-import  { upload }  from '../middleware/multer.js';
+import { verificarToken, autorizarRoles } from '../middleware/jwt.js';
+import { upload, validarContenidoImagen } from '../middleware/multer.js';
 import * as controladorProducto from "../controladores/productoControlador.js";
 
 const router = Router();
 
-// Rutas para Producto
+const validarIdProductoParam = (req, res, next) => {
+    if (!/^[1-9]\d*$/.test(String(req.params.idProducto || ""))) {
+        return res.status(400).json({ error: "ID de producto inválido." });
+    }
+    next();
+};
+
+// Rutas públicas para Producto
 router.get('/productos', controladorProducto.getProductos);
-// Debe ser POST para poder recibir el req.body
 router.post('/buscarProducto', controladorProducto.getProductoByNombre);
-router.post('/buscarProductoAdmin', verificarToken, controladorProducto.getProductoByNombreAdmin);
 
-// Rutas del Vendedor
-router.get('/productosVendedor', verificarToken, controladorProducto.getProductosVendedor); 
+// Rutas protegidas por rol (la autorización ocurre ANTES de procesar archivos en Multer)
+router.post('/buscarProductoAdmin', verificarToken, autorizarRoles('admin'), controladorProducto.getProductoByNombreAdmin);
+router.get('/productosVendedor', verificarToken, autorizarRoles('vendedor'), controladorProducto.getProductosVendedor);
+router.get('/productosAdmin', verificarToken, autorizarRoles('admin'), controladorProducto.getProductosAdmin);
 
-// Rutas para el administrador metodos CRUD de productos
-router.get('/productosAdmin', verificarToken, controladorProducto.getProductosAdmin);
-router.post('/insertarProducto', verificarToken, upload.single('imagenProducto'), controladorProducto.postProducto);
-router.put('/actualizarProducto/:idProducto', verificarToken, upload.single('imagenProducto'), controladorProducto.putProducto);
-router.put('/actualizarProductoActivo/:idProducto', verificarToken, controladorProducto.putProductoActivo);
+router.post(
+    '/insertarProducto',
+    verificarToken,
+    autorizarRoles('vendedor', 'admin'),
+    upload.single('imagenProducto'),
+    validarContenidoImagen,
+    controladorProducto.postProducto
+);
+
+router.put(
+    '/actualizarProducto/:idProducto',
+    verificarToken,
+    autorizarRoles('admin'),
+    validarIdProductoParam,
+    upload.single('imagenProducto'),
+    validarContenidoImagen,
+    controladorProducto.putProducto
+);
+
+router.put(
+    '/actualizarProductoActivo/:idProducto',
+    verificarToken,
+    autorizarRoles('admin'),
+    validarIdProductoParam,
+    controladorProducto.putProductoActivo
+);
 
 export default router;

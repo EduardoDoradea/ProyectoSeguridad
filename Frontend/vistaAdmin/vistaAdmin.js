@@ -196,7 +196,7 @@ async function buscarUsuarioVisual() {
   }
 
   const listaUsuarios = document.getElementById("listaUsuarios");
-  listaUsuarios.innerHTML = `<div class="vacio"><p>Buscando carnet "${carnetBusqueda}"...</p></div>`;
+  listaUsuarios.innerHTML = `<div class="vacio"><p>Buscando carnet "${escapeHtml(carnetBusqueda)}"...</p></div>`;
 
   try {
     const respuesta = await apiFetch("/usuario/buscarUsuario", {
@@ -664,7 +664,7 @@ async function buscarFacturaVisual() {
   }
 
   const listaFacturas = document.getElementById("listaAdminFacturas");
-  listaFacturas.innerHTML = `<div class="vacio"><p>Buscando factura #${id}...</p></div>`;
+  listaFacturas.innerHTML = `<div class="vacio"><p>Buscando factura #${escapeHtml(id)}...</p></div>`;
 
   try {
     const respuesta = await apiFetch(`/factura/${id}`);
@@ -711,7 +711,7 @@ async function buscarFacturaVisual() {
 
   } catch (error) {
     console.error("Error al buscar factura:", error);
-    listaFacturas.innerHTML = `<div class="vacio"><p style="color: var(--peligro);">No se encontró la factura #${id} o no tienes permisos (Error 404/403).</p></div>`;
+    listaFacturas.innerHTML = `<div class="vacio"><p style="color: var(--peligro);">No se encontró la factura #${escapeHtml(id)} o no tienes permisos (Error 404/403).</p></div>`;
   }
 }
 

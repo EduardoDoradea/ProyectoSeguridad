@@ -10,11 +10,25 @@ const DUMMY_HASH = "$2a$06$p4B2YGMDPImpAPGQJPp1oe51ZGdJzihS/HiTewdPAZW/0wKTdepCm
 const registroIntentosPorIP = new Map();
 const VENTANA_REGISTRO_MS = 60 * 60 * 1000;
 const MAX_REGISTROS_POR_IP = 3;
+const MAX_IPS_EN_MEMORIA = 5000;
+
+const limpiarIntentosExpirados = (ahora) => {
+    for (const [ip, datos] of registroIntentosPorIP.entries()) {
+        if (ahora > datos.reinicio) {
+            registroIntentosPorIP.delete(ip);
+        }
+    }
+};
 
 export const registrarUsuario = async (req, res) => {
     try {
         const ipCliente = req.ip || req.socket?.remoteAddress || "desconocida";
         const ahora = Date.now();
+
+        if (registroIntentosPorIP.size >= MAX_IPS_EN_MEMORIA) {
+            limpiarIntentosExpirados(ahora);
+        }
+
         const registroIP = registroIntentosPorIP.get(ipCliente) || { conteo: 0, reinicio: ahora + VENTANA_REGISTRO_MS };
 
         if (ahora > registroIP.reinicio) {
@@ -40,7 +54,22 @@ export const registrarUsuario = async (req, res) => {
             return res.status(400).json({ error: "Datos inválidos." });
         }
 
-        const validacionCorreo = validarFormatoUCA(email);
+        const nombreLimpio = nombre.trim();
+        const emailLimpio = email.trim();
+        const telefonoLimpio = typeof telefono === "string" && telefono.trim() !== "" ? telefono.trim() : null;
+
+        // Validar longitudes de nombre, contraseña (8 a 72 bytes de bcrypt) y formato de teléfono opcional
+        if (
+            nombreLimpio.length < 3 ||
+            nombreLimpio.length > 150 ||
+            contrasenia.length < 8 ||
+            Buffer.byteLength(contrasenia, "utf8") > 72 ||
+            (telefonoLimpio !== null && !/^\d{4}-\d{4}$/.test(telefonoLimpio))
+        ) {
+            return res.status(400).json({ error: "Datos inválidos." });
+        }
+
+        const validacionCorreo = validarFormatoUCA(emailLimpio);
         if (!validacionCorreo.valido) {
             // Respuesta genérica para no filtrar reglas de negocio (Mitigación H-06)
             return res.status(400).json({ error: "Datos inválidos." });
@@ -49,17 +78,13 @@ export const registrarUsuario = async (req, res) => {
         const contraseniaHasheada = await hashPassword(contrasenia);
 
         const nuevoCliente = {
-            nombre: nombre.trim(),
-            email: email.trim(),
+            nombre: nombreLimpio,
+            email: emailLimpio,
             contrasenia: contraseniaHasheada,
-            telefono: typeof telefono === "string" ? telefono.trim() : null
+            telefono: telefonoLimpio
         };
 
         const usuarioCreado = await authDao.registrarUsuarioCliente(nuevoCliente);
-
-        if (usuarioCreado) {
-            delete usuarioCreado.contrasenia;
-        }
 
         res.status(201).json({
             mensaje: "Usuario registrado exitosamente.",
@@ -97,15 +122,17 @@ export const inicioSesionCliente = async (req, res) => {
             return res.status(401).json({ message: "Credenciales inválidas." });
         }
 
+        const rolNormalizado = String(clienteEncontrado.rol || "comprador").toLowerCase();
+
         const jsonWebToken = jwt.sign(
-            { idUsuario: clienteEncontrado.idUsuario, email: clienteEncontrado.email, rol: clienteEncontrado.rol },
+            { idUsuario: clienteEncontrado.idUsuario, email: clienteEncontrado.email, rol: rolNormalizado },
             process.env.JWT_SECRET,
-            { expiresIn: "1h" }
+            { algorithm: "HS256", expiresIn: "1h" }
         );
 
         return res.status(200).json({
             message: "Login exitoso",
-            rol: clienteEncontrado.rol,
+            rol: rolNormalizado,
             nombre: clienteEncontrado.nombre,
             token: jsonWebToken
         });
