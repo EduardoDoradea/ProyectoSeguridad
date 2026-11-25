@@ -1,24 +1,19 @@
 import { pool } from "../configSQL.js";
 
-// Consultas de SQL a la Base de datos de login y register de los usuarios en la pag web 
-
-// REGISTRO DE USUARIO CLIENTE/COMPRADOR AUTH
+const escaparLike = (texto) => String(texto).replace(/[\\%_]/g, "\\$&");
 
 export const registrarUsuarioCliente = async (registroCliente) => {
     try {
-        const { nombre, email, contrasenia, telefono } = registroCliente;
+        const { nombre, email, contrasenia, telefono, rol } = registroCliente;
 
         const query = `
-            INSERT INTO usuario (nombre, email, contrasenia, telefono) 
-            VALUES ($1, $2, $3, $4) 
-            RETURNING *;
+            INSERT INTO usuario (nombre, email, contrasenia, telefono, rol) 
+            VALUES ($1, $2, $3, $4, COALESCE($5, 'comprador')) 
+            RETURNING "idUsuario", nombre, email, telefono, activo, LOWER(rol) AS rol;
         `;
 
-        const values = [nombre, email, contrasenia, telefono];
-
+        const values = [nombre, email, contrasenia, telefono, rol ? rol.toLowerCase() : null];
         const resultado = await pool.query(query, values);
-
-        console.log(`Usuario insertado con éxito. Filas afectadas: ${resultado.rowCount}`);
 
         return resultado.rows[0];
 
@@ -33,56 +28,35 @@ export const registrarUsuarioCliente = async (registroCliente) => {
         throw error;
     }
 };
-export const inicioSesionCliente = async (sesionCliente) => {
-    try {
-        const { email } = sesionCliente;
 
-        const query = `
-        SELECT "idUsuario", nombre, email, contrasenia, rol
-        FROM usuario
-        WHERE email = $1 AND activo = true 
-        `;
-
-        const values = [email];
-
-        const resultado = await pool.query(query, values);
-
-        if (resultado.rowCount === 0) {
-            console.log("Intento de inicio de sesión: Correo no encontrado.");
-            return null;
-        }
-
-        console.log("Usuario encontrado en la BD. Listo para verificar credenciales.");
-
-        return resultado.rows[0];
-
-    } catch (error) {
-        console.error("Error crítico en el inicio de sesion cliente:", error);
-        throw error;
-    }
+export const obtenerUsuarioPorId = async (idUsuario) => {
+    const resultado = await pool.query(
+        'SELECT "idUsuario", nombre, email, telefono, activo, LOWER(rol) AS rol FROM usuario WHERE "idUsuario" = $1;',
+        [idUsuario]
+    );
+    return resultado.rows[0] || null;
 };
 
-// FUNCIONES DE MOSTRAR TODOS LOS USUARIOS, ELIMINAR Y BUSCAR UN USUARIO PARA ADMIN
 export const mostrarUsuarios = async () => {
     try {
-        const query = `SELECT 
-        "idUsuario",
-        nombre, 
-        email,
-        telefono,
-        activo,
-        rol 
-        FROM usuario
-        WHERE activo = true`;
+        const query = `
+            SELECT 
+                "idUsuario",
+                nombre, 
+                email,
+                telefono,
+                activo,
+                LOWER(rol) AS rol
+            FROM usuario
+            WHERE activo = true
+            ORDER BY "idUsuario" ASC;
+        `;
 
         const resultado = await pool.query(query);
-
-        console.log(`Usuarios de la base de datos ${resultado.rowCount}`);
-
         return resultado.rows;
 
     } catch (error) {
-        console.error("Error en mostrar usuarios en la base de datos:", error);
+        console.error("Error en mostrar usuarios en la base de datos:", error.message);
         throw error;
     }
 };
@@ -91,7 +65,6 @@ export const actualizarUsuario = async (cliente) => {
     try {
         const { idUsuario, nombre, email, contrasenia, telefono, rol } = cliente;
 
-        // 2. Usamos COALESCE para permitir actualizaciones parciales y agregamos el WHERE
         const query = `
             UPDATE usuario 
             SET 
@@ -101,7 +74,7 @@ export const actualizarUsuario = async (cliente) => {
                 telefono = COALESCE($4, telefono),
                 rol = COALESCE($5, rol)
             WHERE "idUsuario" = $6 AND activo = true
-            RETURNING *;
+            RETURNING "idUsuario", nombre, email, telefono, activo, LOWER(rol) AS rol;
         `;
 
         const values = [
@@ -109,14 +82,11 @@ export const actualizarUsuario = async (cliente) => {
             email || null,
             contrasenia || null,
             telefono || null,
-            rol || null,
+            rol ? rol.toLowerCase() : null,
             idUsuario
         ];
 
         const resultado = await pool.query(query, values);
-
-        console.log(`Usuario actualizado con éxito. Filas afectadas: ${resultado.rowCount}`);
-
         return resultado.rows[0];
 
     } catch (error) {
@@ -130,16 +100,12 @@ export const deshabilitarUsuario = async ({ idUsuario, activo }) => {
         const query = `
             UPDATE usuario
             SET activo = $2
-            WHERE "idUsuario" = $1 AND rol IN ('comprador', 'vendedor')
-            RETURNING "idUsuario", nombre, email, activo, rol;
+            WHERE "idUsuario" = $1 AND LOWER(rol) IN ('comprador', 'vendedor')
+            RETURNING "idUsuario", nombre, email, activo, LOWER(rol) AS rol;
         `;
 
-        const values = [idUsuario, activo];
-        const resultado = await pool.query(query, values);
-        
-        console.log(`Usuario actualizado con éxito. Filas afectadas: ${resultado.rowCount}`);
-
-        return resultado.rows[0]; 
+        const resultado = await pool.query(query, [idUsuario, activo]);
+        return resultado.rows[0];
     } catch (error) {
         console.error("Error crítico en deshabilitar el usuario:", error.message);
         throw error;
@@ -151,26 +117,24 @@ export const buscarUsuario = async (correoUsuario) => {
         const { email } = correoUsuario;
 
         const query = `
-        SELECT 
-        "idUsuario",
-        nombre, 
-        email, 
-        telefono, 
-        rol
-        FROM usuario
-        WHERE email ILIKE $1`;
+            SELECT 
+                "idUsuario",
+                nombre, 
+                email, 
+                telefono, 
+                LOWER(rol) AS rol,
+                activo
+            FROM usuario
+            WHERE email ILIKE $1 ESCAPE '\\';
+        `;
 
-        const valorBusqueda = `%${email}%`;
-        const values = [valorBusqueda];
-
-        const resultado = await pool.query(query, values);
-
-        console.log(`Usuario encontrado con éxito. Filas encontradas: ${resultado.rowCount}`);
+        const valorBusqueda = `%${escaparLike(email)}%`;
+        const resultado = await pool.query(query, [valorBusqueda]);
 
         return resultado.rows;
 
     } catch (error) {
-        console.error("Error en buscar usuario en la base de datos:", error);
+        console.error("Error en buscar usuario en la base de datos:", error.message);
         throw error;
     }
 };

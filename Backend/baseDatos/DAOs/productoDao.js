@@ -1,5 +1,7 @@
 import { pool } from "../configSQL.js";
 
+const escaparLike = (texto) => String(texto).replace(/[\\%_]/g, "\\$&");
+
 // MOSTRAR TODOS LOS PRODUCTOS PARA QUE SE VEAN EN LA WEB PUBLICO 
 export const mostrarProductos = async () => {
     try {
@@ -18,13 +20,10 @@ export const mostrarProductos = async () => {
         WHERE p.activo = true`;
 
         const resultado = await pool.query(query);
-
-        console.log(`Productos de la base de datos ${resultado.rowCount}`);
-
         return resultado.rows;
 
     } catch (error) {
-        console.error("Error en mostrar productos en la base de datos:", error);
+        console.error("Error en mostrar productos en la base de datos:", error.message);
         throw error;
     }
 };
@@ -46,17 +45,13 @@ export const mostrarProductosAdmin = async () => {
         ON u."idUsuario" = p."idVendedor"`;
 
         const resultado = await pool.query(query);
-
-        console.log(`Productos de la base de datos ${resultado.rowCount}`);
-
         return resultado.rows;
 
     } catch (error) {
-        console.error("Error en mostrar productos en la base de datos:", error);
+        console.error("Error en mostrar productos en la base de datos:", error.message);
         throw error;
     }
 };
-
 
 // ESTA FUNCION SOLO PUEDE UTILIZARLA EL VENDEDOR Y ADMINISTRADOR PARA PODER INSERTAR UN PRODUCTO
 export const insertarProducto = async (datosProducto) => {
@@ -70,10 +65,7 @@ export const insertarProducto = async (datosProducto) => {
         `;
 
         const values = [nombre, descripcion, stock, precio, imagen, idVendedor];
-
         const resultado = await pool.query(query, values);
-
-        console.log(`Producto insertado con éxito. Filas afectadas: ${resultado.rowCount}`);
 
         return resultado.rows[0];
 
@@ -86,7 +78,7 @@ export const insertarProducto = async (datosProducto) => {
 // FUNCION DONDE ACTUALIZAMOS EL PRODUCTO EXCEPTO SU ATRIBUTO ACTIVO
 export const actualizarProducto = async (datosProductoActualizar) => {
     try {
-        const { idProducto, nombre, descripcion, stock, precio, imagen, idVendedor } = datosProductoActualizar;
+        const { idProducto, nombre, descripcion, stock, precio, imagen } = datosProductoActualizar;
 
         const query = `
             UPDATE producto
@@ -103,16 +95,13 @@ export const actualizarProducto = async (datosProductoActualizar) => {
         const values = [
             nombre || null,
             descripcion || null,
-            stock || null,
-            precio || null,
+            stock ?? null,
+            precio ?? null,
             imagen || null,
             idProducto,
         ];
 
         const resultado = await pool.query(query, values);
-
-        console.log(`Producto actualizado con éxito. Filas afectadas: ${resultado.rowCount}`);
-
         return resultado.rows[0];
 
     } catch (error) {
@@ -132,15 +121,7 @@ export const actualizarProductoActivo = async ({ idProducto, activo }) => {
             RETURNING *;
         `;
 
-        const values = [
-            activo,
-            idProducto
-        ];
-
-        const resultado = await pool.query(query, values);
-
-        console.log(`Producto actualizado con éxito. Filas afectadas: ${resultado.rowCount}`);
-
+        const resultado = await pool.query(query, [activo, idProducto]);
         return resultado.rows[0];
 
     } catch (error) {
@@ -166,77 +147,71 @@ export const mostrarProductosVendedor = async (idVendedor) => {
             WHERE p."idVendedor" = $1 AND p.activo = true
         `;
 
-        const values = [idVendedor];
-
-        const resultado = await pool.query(query, values);
-
+        const resultado = await pool.query(query, [idVendedor]);
         return resultado.rows;
 
     } catch (error) {
-        console.error("Error al obtener los productos del vendedor en la base de datos:", error);
+        console.error("Error al obtener los productos del vendedor en la base de datos:", error.message);
         throw error;
     }
-}
+};
 
-//FUNCION PARA BUSCAR PRODUCTO POR NOMBRE LOS QUE ESTAN ACTIVOS 
+// FUNCION PARA BUSCAR PRODUCTO POR NOMBRE LOS QUE ESTAN ACTIVOS 
 export const buscarProducto = async ({ nombreProducto }) => {
     try {
         const query = `
-        SELECT 
-            "idProducto", 
-            nombre, 
-            descripcion, 
-            stock,
-            precio,
-            imagen,
-            activo
-        FROM producto 
-        WHERE nombre ILIKE $1 AND activo = true 
+            SELECT 
+                p."idProducto", 
+                p.nombre, 
+                p.descripcion, 
+                p.stock,
+                p.precio,
+                p.imagen,
+                p.activo,
+                SPLIT_PART(u.email, '@', 1) AS carnet_vendedor
+            FROM producto AS p
+            INNER JOIN usuario AS u
+                ON u."idUsuario" = p."idVendedor"
+            WHERE p.nombre ILIKE $1 ESCAPE '\\' AND p.activo = true
         `;
 
-        const valorBusqueda = `%${nombreProducto}%`;
-        const values = [valorBusqueda];
-
-        const resultado = await pool.query(query, values);
-
-        console.log(`Producto(s) encontrado(s) con éxito. Filas encontradas: ${resultado.rowCount}`);
+        const valorBusqueda = `%${escaparLike(nombreProducto)}%`;
+        const resultado = await pool.query(query, [valorBusqueda]);
 
         return resultado.rows;
 
     } catch (error) {
-        console.error("Error en buscar producto en la base de datos:", error);
+        console.error("Error en buscar producto en la base de datos:", error.message);
         throw error;
     }
 };
 
 // FUNCION PARA BUSCAR PRODUCTO POR NOMBRE TODOS ADMIN
-//FUNCION PARA BUSCAR PRODUCTO POR NOMBRE 
 export const buscarProductoAdmin = async ({ nombreProducto }) => {
     try {
         const query = `
-        SELECT 
-            "idProducto", 
-            nombre, 
-            descripcion, 
-            stock,
-            precio,
-            imagen,
-            activo
-        FROM producto 
-        WHERE nombre ILIKE $1 
+            SELECT 
+                p."idProducto", 
+                p.nombre, 
+                p.descripcion, 
+                p.stock,
+                p.precio,
+                p.imagen,
+                p.activo,
+                SPLIT_PART(u.email, '@', 1) AS carnet_vendedor
+            FROM producto AS p
+            INNER JOIN usuario AS u
+                ON u."idUsuario" = p."idVendedor"
+            WHERE p.nombre ILIKE $1 ESCAPE '\\'
         `;
 
-        const valorBusqueda = `%${nombreProducto}%`;
-        const values = [valorBusqueda];
-
-        const resultado = await pool.query(query, values);
-
-        console.log(`Producto(s) encontrado(s) con éxito. Filas encontradas: ${resultado.rowCount}`);
+        const valorBusqueda = `%${escaparLike(nombreProducto)}%`;
+        const resultado = await pool.query(query, [valorBusqueda]);
 
         return resultado.rows;
 
     } catch (error) {
-        console.error("Error en buscar producto en la base de datos:", error);
+        console.error("Error en buscar producto en la base de datos:", error.message);
         throw error;
     }
 };
