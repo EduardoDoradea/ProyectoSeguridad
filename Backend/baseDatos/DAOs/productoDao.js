@@ -104,7 +104,7 @@ export const actualizarProducto = async (datosProductoActualizar) => {
             nombre || null,
             descripcion || null,
             stock ?? null,
-            precio || null,
+            precio ?? null,
             imagen || null,
             idProducto,
         ];

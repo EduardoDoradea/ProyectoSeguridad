@@ -7,10 +7,22 @@ import { validarFormatoUCA } from "../utils/validacionCorreo.js";
 
 export const registrarUsuario = async (req, res) => {
     try {
+        // 1. Validar que solo un administrador pueda crear usuarios con rol desde este endpoint
+        if (req.user.rol !== "admin") {
+            return res.status(403).json({ error: "No tienes permisos para registrar usuarios desde el panel." });
+        }
+
         const { nombre, email, contrasenia, telefono, rol } = req.body;
 
         if (!nombre || !email || !contrasenia) {
             return res.status(400).json({ error: "Nombre, correo y contraseña son obligatorios." });
+        }
+
+        // 2. Validar que el rol enviado sea uno de los permitidos en la BD
+        const rolesPermitidos = ["comprador", "vendedor", "admin"];
+        const rolAsignado = rol || "comprador";
+        if (!rolesPermitidos.includes(rolAsignado)) {
+            return res.status(400).json({ error: "Rol inválido. Debe ser comprador, vendedor o admin." });
         }
 
         const validacionCorreo = validarFormatoUCA(email);
@@ -25,7 +37,7 @@ export const registrarUsuario = async (req, res) => {
             email,
             contrasenia: contraseniaHasheada,
             telefono: telefono || null,
-            rol
+            rol: rolAsignado
         };
 
         const usuarioCreado = await usuarioDao.registrarUsuarioCliente(nuevoCliente);
@@ -51,26 +63,19 @@ export const registrarUsuario = async (req, res) => {
 
 export const inicioSesionCliente = async (req, res) => {
     try {
-        console.log("--- DEBUG INICIO DE SESION ---");
-
         const { email, contrasenia } = req.body;
-
-        console.log("Email recibido del front:", email);
-        console.log("Password recibida del front:", contrasenia);
 
         const clienteEncontrado = await usuarioDao.inicioSesionCliente({ email });
 
         if (!clienteEncontrado) {
             return res.status(404).json({
-                message: "Cliente no encontrado. "
+                message: "Cliente no encontrado."
             });
         }
 
         const esValida = await comparePassword(contrasenia, clienteEncontrado.contrasenia);
 
         if (esValida) {
-
-            //creacion del token con el email y el rol 
             const jsonWebToken = jwt.sign(
                 { idUsuario: clienteEncontrado.idUsuario, email: clienteEncontrado.email, rol: clienteEncontrado.rol },
                 process.env.JWT_SECRET,
@@ -78,7 +83,7 @@ export const inicioSesionCliente = async (req, res) => {
             );
 
             return res.status(200).json({
-                message: "Login exitoso ",
+                message: "Login exitoso",
                 rol: clienteEncontrado.rol,
                 nombre: clienteEncontrado.nombre,
                 token: jsonWebToken
@@ -91,7 +96,7 @@ export const inicioSesionCliente = async (req, res) => {
         console.error("Error en el login backend:", error);
         res.status(500).json({ message: "Error en el servidor al iniciar sesión." });
     }
-}
+};
 
 // CONTROLADORES DE USUARIO MOSTRAR TODOS, ELIMINAR Y BUSCAR USUARIOS ESTO ES PARA EL ADMINISTRADOR DEL SISTEMA
 

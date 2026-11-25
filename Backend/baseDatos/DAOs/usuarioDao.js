@@ -6,15 +6,15 @@ import { pool } from "../configSQL.js";
 
 export const registrarUsuarioCliente = async (registroCliente) => {
     try {
-        const { nombre, email, contrasenia, telefono } = registroCliente;
+        const { nombre, email, contrasenia, telefono, rol } = registroCliente;
 
         const query = `
-            INSERT INTO usuario (nombre, email, contrasenia, telefono) 
-            VALUES ($1, $2, $3, $4) 
-            RETURNING *;
+            INSERT INTO usuario (nombre, email, contrasenia, telefono, rol) 
+            VALUES ($1, $2, $3, $4, COALESCE($5, 'comprador')) 
+            RETURNING "idUsuario", nombre, email, telefono, activo, rol;
         `;
 
-        const values = [nombre, email, contrasenia, telefono];
+        const values = [nombre, email, contrasenia, telefono, rol || null];
 
         const resultado = await pool.query(query, values);
 
@@ -91,7 +91,6 @@ export const actualizarUsuario = async (cliente) => {
     try {
         const { idUsuario, nombre, email, contrasenia, telefono, rol } = cliente;
 
-        // 2. Usamos COALESCE para permitir actualizaciones parciales y agregamos el WHERE
         const query = `
             UPDATE usuario 
             SET 
@@ -101,7 +100,7 @@ export const actualizarUsuario = async (cliente) => {
                 telefono = COALESCE($4, telefono),
                 rol = COALESCE($5, rol)
             WHERE "idUsuario" = $6 AND activo = true
-            RETURNING *;
+            RETURNING "idUsuario", nombre, email, telefono, activo, rol;
         `;
 
         const values = [
