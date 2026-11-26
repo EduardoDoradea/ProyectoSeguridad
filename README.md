@@ -150,7 +150,7 @@ ProyectoSeguridad/
 
 ### 2.4. Diagrama Entidad-Relación de la Base de Datos
 
-![alt text](image-1.png)
+<img width="1037" height="701" alt="image" src="https://github.com/user-attachments/assets/6c29c49c-5658-4837-8f48-396ad67dda9d" />
 
 ---
 
