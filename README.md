@@ -482,9 +482,10 @@ Esta sección documenta las dos únicas vulnerabilidades introducidas deliberada
 
 #### Evidencia de Auditoría e Impacto (Prueba de Concepto DoS):
 
-1. **Reconocimiento de puertos y omisión del Reverse Proxy (*Proxy Bypass*):**
-   * Durante la fase de reconocimiento con **Nmap** sobre `192.168.1.96`, se identificaron abiertos los puertos `22/tcp` (SSH), `80/tcp` (HTTP/Nginx) y `3000/tcp open ppp?` (correspondiente al proceso Node.js/Express).
-   * Al realizar una consulta HTTP directa al puerto `3000` (`/api/producto/productos`) omitiendo Nginx, el backend respondió directamente con **`HTTP 200`** (devolviendo el catálogo JSON en `0.02s`).
+1. **Reconocimiento de puertos, *fingerprinting* y omisión del Reverse Proxy (*Proxy Bypass*):**
+   * Durante la fase de reconocimiento con **Nmap** sobre `192.168.1.96`, se identificaron abiertos los puertos `22/tcp` (SSH), `80/tcp` (HTTP/Nginx) y `3000/tcp open ppp?` (puerto por defecto asociado a aplicaciones Node.js/Express).
+   * **Indicio en cabeceras HTTP:** Al realizar una consulta HTTP directa al puerto `3000` (`/api/producto/productos`) omitiendo Nginx, el backend respondió con **`HTTP 200`** (`0.02s`), desapareciendo la cabecera `Server: nginx` presente en el puerto `80` y exponiendo en su lugar **`Keep-Alive: timeout=5`** (firma característica del motor HTTP nativo de Node.js), lo que confirma la exposición directa de un servicio *single-threaded* sin amortiguación perimetral.
+   * **Indicio de bloqueo del *Event Loop* por CPU:** Al enviar peticiones concurrentes al endpoint de autenticación (por ejemplo, durante el *fuzzing* de `V1`), se percibe un encolamiento progresivo en la latencia y una degradación transversal en rutas ligeras no relacionadas (`index.html` o `/api/producto/productos`), evidenciando que el cálculo de hashes se ejecuta de forma síncrona bloqueando el único hilo de ejecución del servidor.
 2. **Impacto y pruebas de estrés (Denegación de Servicio / DoS):**
    * **Evasión de controles perimetrales:** Al estar expuesto directamente el puerto `3000`, cualquier regla de filtrado, *rate-limiting* o WAF configurada en Nginx es evadida.
    * **Colapso por concurrencia con `ApacheBench` (`ab`):** Durante la prueba de estrés enviando `2,000` peticiones concurrentes al endpoint de login (`/api/auth/inicioSesion`), el procesamiento síncrono (`bcrypt.compareSync`) saturó el hilo único (*Event Loop*) de Node.js, provocando el colapso de conexiones con el error **`Connection reset by peer (104)`** tras `2,541` peticiones y generando *timeouts* para los usuarios legítimos a nivel general.
