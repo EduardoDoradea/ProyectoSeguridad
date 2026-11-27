@@ -79,7 +79,7 @@ El entorno de laboratorio simula una arquitectura de comercio electrónico en ca
 
 ### Pasos para Explotar (Generar el Golpe):
 
-![alt text](flujograma-v1-ausencia-de-rate-limiting-en-inicio-de-sesión-cwe-307.png)
+<img width="4840" height="3288" alt="flujograma-v1-ausencia-de-rate-limiting-en-inicio-de-sesión-cwe-307" src="https://github.com/user-attachments/assets/ae0a4c2d-e0bf-4035-964d-3e7589c351af" />
 
 **Paso 1: Configurar el Proxy e Interceptar**
 1. Abrir OWASP ZAP y verificar que escuche en `127.0.0.1:8080`.
@@ -124,7 +124,7 @@ Implementar un *middleware* limitador de intentos en `POST /api/auth/inicioSesio
 
 ### Pasos para Explotar (Generar el Golpe):
 
-![alt text](flujograma-v2-exposición-del-puerto-3000-y-saturación-del-event-loop-cwe-668-cwe-400.png)
+<img width="3882" height="2460" alt="flujograma-v2-exposición-del-puerto-3000-y-saturación-del-event-loop-cwe-668-cwe-400" src="https://github.com/user-attachments/assets/a86b9ddc-4373-41e4-8e42-2bb943154a09" />
 
 **Paso 1: Confirmar el Bypass del Proxy**
 Ejecutar una petición directa al puerto 3000 desde la terminal:
